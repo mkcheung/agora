@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import json
 import math
+import os
 import time
 from collections import Counter
 from pathlib import Path
@@ -34,6 +35,27 @@ WORKS = [
 ]
 REQUIRED_METADATA = ("author", "work", "source_id", "work_id", "block_id",
                      "passage_id", "locator", "source_href", "source_block", "corpus_version")
+# One retrieval question per logical work (or per source when it holds a single work).
+QUESTIONS = {
+    "pg3300": "How does the division of labour increase the productive powers of labour?",
+    "pg3420": "Why does Wollstonecraft argue that women should be educated as rational beings rather than to please men?",
+    "pg4280": "How are synthetical judgements a priori possible?",
+    "pg5682": "What is the categorical imperative?",
+    "pg9662": "Is our belief in cause and effect founded on reasoning or on custom?",
+    "pg7370": "How is political power different from paternal power?",
+    "pg10615": "Does Locke believe that people have innate principles?",
+    "pg11224": "What is the greatest happiness principle?",
+    "pg27083": "Why does Mill oppose the legal subordination of women?",
+    "pg3207": "Why do people authorize a sovereign to maintain peace?",
+    "pg34901": "When may society interfere with individual liberty?",
+    "pg15679:nabob_of_arcots_private_debts": "How do the Nabob of Arcot's debts affect the Carnatic?",
+    "pg15679:substance_of_the_speech": "What does Burke say about the French Revolution and the British constitution?",
+    "pg15679:reflections": "Why does Burke criticize the French Revolution?",
+}
+
+
+def verification_question(metadata):
+    return QUESTIONS.get(metadata["work_id"], QUESTIONS.get(metadata["source_id"]))
 
 
 def fingerprint(path):
@@ -85,7 +107,8 @@ def prepare_records(sources=None):
             continue
         details = {"file": work["file"]}
         paragraphs = parse_epub(ROOT / work["file"], work["profile"], details)
-        if len(details["works"]) != work["works"]:
+        # Logical works are identified by work_id (as in QUESTIONS and logical_works), not by title.
+        if len({d.metadata["work_id"] for d in paragraphs}) != work["works"]:
             raise ValueError(f"Unexpected logical-work coverage in {work['file']}")
         pieces, piece_ids = chunk_paragraphs(paragraphs)
         for piece in pieces:
@@ -98,9 +121,11 @@ def prepare_records(sources=None):
         report["sources"].append(details)
         chunks.extend(pieces)
         ids.extend(piece_ids)
-    validate_records(chunks, ids)
-    for doc in chunks:
-        if not QUESTIONS.get(doc.metadata["work_id"], QUESTIONS.get(doc.metadata["source_id"])):
+    # Each source was fully validated above; only cross-source ID uniqueness remains.
+    if len(set(ids)) != len(ids):
+        raise ValueError("Duplicate passage IDs across sources")
+    for doc in {d.metadata["work_id"]: d for d in chunks}.values():
+        if not verification_question(doc.metadata):
             raise ValueError(f"No verification question for {doc.metadata['work_id']}")
     report.update(chunks=len(chunks), logical_works=len({d.metadata["work_id"] for d in chunks}),
                   longest_chunk=max(len(d.page_content) for d in chunks),
@@ -109,30 +134,32 @@ def prepare_records(sources=None):
     return chunks, ids, report
 
 
-def build_records(sources=None):
-    chunks, ids, _ = prepare_records(sources)
-    return chunks, ids
+def _write_temp(path, data):
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    content = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
+    temp = path.with_suffix(path.suffix + ".tmp")
+    temp.write_text(content, encoding="utf-8")
+    return path, temp, content
 
 
 def save_json(path, data):
-    path = Path(path)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    temp = path.with_suffix(path.suffix + ".tmp")
-    temp.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n")
+    path, temp, _ = _write_temp(path, data)
     temp.replace(path)
 
 
 def save_report(path, data):
     """Write once, accepting identical reruns without replacing evidence."""
-    path = Path(path)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    content = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
+    path, temp, content = _write_temp(path, data)
     try:
-        with path.open("x") as stream:
-            stream.write(content)
+        # Hard-linking a complete temp file is atomic and fails if the report exists,
+        # so an interrupted write can never leave a truncated report that blocks reruns.
+        os.link(temp, path)
     except FileExistsError:
-        if path.read_text() != content:
+        if path.read_text(encoding="utf-8") != content:
             raise ValueError(f"Refusing to overwrite different report: {path}")
+    finally:
+        temp.unlink(missing_ok=True)
 
 
 def report_path(report, kind="preparation"):
@@ -164,7 +191,7 @@ def upload_records(chunks, ids, report, namespace, batch_size=50, progress_path=
     progress_path = Path(progress_path or ROOT / "reports" / f"{namespace}-progress.json")
     progress = {"namespace": namespace, "index": INDEX_NAME, "completed_ids": [], "failures": []}
     if progress_path.exists():
-        progress = json.loads(progress_path.read_text())
+        progress = json.loads(progress_path.read_text(encoding="utf-8"))
         if progress.get("namespace") != namespace or progress.get("index") != INDEX_NAME:
             raise ValueError("Progress belongs to a different upload destination")
     completed = set(progress["completed_ids"])
@@ -199,29 +226,13 @@ def upload_records(chunks, ids, report, namespace, batch_size=50, progress_path=
     return progress
 
 
-QUESTIONS = {
-    "pg3300": "How does the division of labour increase the productive powers of labour?",
-    "pg3420": "Why does Wollstonecraft argue that women should be educated as rational beings rather than to please men?",
-    "pg4280": "How are synthetical judgements a priori possible?",
-    "pg5682": "What is the categorical imperative?",
-    "pg9662": "Is our belief in cause and effect founded on reasoning or on custom?",
-    "pg7370": "How is political power different from paternal power?",
-    "pg10615": "Does Locke believe that people have innate principles?",
-    "pg11224": "What is the greatest happiness principle?",
-    "pg27083": "Why does Mill oppose the legal subordination of women?",
-    "pg3207": "Why do people authorize a sovereign to maintain peace?",
-    "pg34901": "When may society interfere with individual liberty?",
-    "pg15679:nabob_of_arcots_private_debts": "How do the Nabob of Arcot's debts affect the Carnatic?",
-    "pg15679:substance_of_the_speech": "What does Burke say about the French Revolution and the British constitution?",
-    "pg15679:reflections": "Why does Burke criticize the French Revolution?",
-}
-
-
 def verify_namespace(chunks, ids, report, namespace, attempts=12, interval=5):
     if namespace != report["corpus_version"]:
         raise ValueError("Verification target does not match the prepared corpus")
     if len(report["selected_sources"]) != len(WORKS):
         raise ValueError("Verify the full corpus before activation")
+    if attempts < 1:
+        raise ValueError("Verification needs at least one count attempt")
     index = remote_index()
     for attempt in range(attempts):
         stats = index.describe_index_stats()
@@ -229,7 +240,8 @@ def verify_namespace(chunks, ids, report, namespace, attempts=12, interval=5):
         count = entry.vector_count if entry else 0
         if count == len(ids):
             break
-        if attempt == attempts - 1:
+        # Extra vectors never go away by waiting; only a short count can still be indexing.
+        if count > len(ids) or attempt == attempts - 1:
             raise ValueError(f"Staged count {count} != prepared count {len(ids)}")
         time.sleep(interval)
     # Fetch every record's ID. Compare complete text and metadata for each record,
@@ -249,7 +261,7 @@ def verify_namespace(chunks, ids, report, namespace, attempts=12, interval=5):
     results = []
     work_docs = {doc.metadata["work_id"]: doc for doc in chunks}
     for work_id, example in work_docs.items():
-        question = QUESTIONS.get(work_id, QUESTIONS.get(example.metadata["source_id"]))
+        question = verification_question(example.metadata)
         docs = store.similarity_search(question, k=3, filter={"work_id": work_id})
         if not docs or any(d.metadata.get("work_id") != work_id for d in docs):
             raise ValueError(f"No correctly attributed retrieval for {work_id}")
@@ -281,6 +293,8 @@ def main():
         parser.error("--upload/--verify require an explicit --namespace")
     if args.verify and args.source:
         parser.error("--verify requires the complete corpus")
+    if not 1 <= args.batch_size <= 100:
+        parser.error("--batch-size must be between 1 and 100")
     chunks, ids, report = prepare_records(args.source)
     print(f"Prepared {len(chunks)} chunks from {len(report['sources'])} sources / {report['logical_works']} works")
     for source in report["sources"]:
