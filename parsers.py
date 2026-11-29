@@ -3,11 +3,13 @@
 import hashlib
 import posixpath
 import re
+import textwrap
 from collections import Counter
 from copy import copy
 from urllib.parse import unquote, urlsplit
 
 from bs4 import BeautifulSoup, NavigableString, Tag
+from bs4.element import PreformattedString
 from ebooklib import epub
 from langchain_core.documents import Document
 
@@ -20,6 +22,20 @@ PROFILES = {"pg7370": "treatise", "pg10615": "essay", "pg3207": "hobbes",
             "pg11224": "mill", "pg27083": "mill", "pg34901": "mill",
             "pg15679": "burke", "pg3300": "smith", "pg3420": "wollstonecraft",
             "pg4280": "critique", "pg5682": "groundwork", "pg9662": "hume"}
+# Legacy profiles share one heading/text path; new profiles use profile_heading/new_text.
+LEGACY_PROFILES = {"treatise", "essay", "hobbes", "mill", "burke"}
+NEW_PROFILES = {"smith", "wollstonecraft", "critique", "groundwork", "hume"}
+TITLE_OVERRIDES = {"pg3420": "A Vindication of the Rights of Woman"}
+# Page numbers, note anchors and note backlinks are navigation, not prose.
+NOISE_SELECTOR = ".x-ebookmaker-pageno, .pagenum, .fnanchor, .fnref, .label, .mnumtag"
+NAV_LINK_PREFIXES = ("fnanchor", "ref_", "footnote", "linknote-", "linknoteref-")
+NOTE_LINK_PREFIXES = ("fnanchor", "ref_")
+# Locator components in order, with how each one is printed.
+LOCATOR_FORMATS = {"division": "{}", "volume": "{}", "book": "{}", "part": "{}",
+                   "chapter": "Chapter {}", "heading": "{}", "section": "§{}"}
+# Owner metadata that describes the owner block itself, so a note must not inherit it.
+BLOCK_ONLY_METADATA = {"block_id", "source_href", "source_block", "source_anchor",
+                       "content_type", "literary_form"}
 BURKE_WORKS = {
     "NABOB_OF_ARCOTS_PRIVATE_DEBTS": "Speech on the Nabob of Arcot's Debts",
     "SUBSTANCE_OF_THE_SPEECH": "Substance of Speech on the Army Estimates",
@@ -33,10 +49,50 @@ BURKE_OTHER_SPEAKERS = (
     "MR. FOX THEN ROSE", "MR. SHERIDAN THEN ROSE",
     "N.B. AS TO THE PARTICULAR GENTLEMEN", "MR. PITT CONCLUDED THE DEBATE",
 )
+# Explicitly translator glosses / bibliographic identifications, not Kant's prose.
+CRITIQUE_TRANSLATOR_NOTES = {"linknote-28", "linknote-29", "linknote-30", "linknote-31",
+                             "linknote-33", "linknote-70"}
+EXCLUDED_NOTES = {"burke": ("editorial/transcriber note", BURKE_EDITORIAL_NOTES),
+                  "critique": ("translator note", CRITIQUE_TRANSLATOR_NOTES)}
+WOLLSTONECRAFT_VERSE = {"id00116", "id00119", "id00142", "id00177", "id00255",
+                        "id00267", "id00391", "id00519", "id00814", "id00531"}
+WOLLSTONECRAFT_NOTE_RE = re.compile(r"^\(\*?Footnote\.\s*")
 
 
 def clean(text: str) -> str:
     return " ".join(text.split())
+
+
+def clean_lines(text: str) -> str:
+    """Normalise whitespace within each line and drop blank lines."""
+    return "\n".join(line for line in map(clean, text.splitlines()) if line)
+
+
+def href_fragment(href: str) -> str:
+    return urlsplit(href).fragment.lower()
+
+
+def anchor_ids(element: Tag) -> list[str]:
+    """IDs on the element and its descendants, outermost first."""
+    return [a["id"] for a in [element, *element.find_all(id=True)] if a.get("id")]
+
+
+def is_verse(element: Tag) -> bool:
+    return "poem" in element.get("class", []) or element.select_one(".poem") is not None
+
+
+def is_wollstonecraft_verse(profile: str, element: Tag) -> bool:
+    return profile == "wollstonecraft" and element.get("id") in WOLLSTONECRAFT_VERSE
+
+
+def strip_navigation(node: Tag) -> Tag:
+    """Remove page numbers and note anchors/backlinks from ``node`` in place."""
+    for noise in node.select(NOISE_SELECTOR):
+        noise.decompose()
+    for link in node.find_all("a", href=True):
+        if href_fragment(link["href"]).startswith(NAV_LINK_PREFIXES):
+            link.decompose()
+    return node
 
 
 def roman_to_int(numeral: str) -> int:
@@ -67,36 +123,39 @@ def table_text(table: Tag) -> str:
 
 
 def block_text(element: Tag) -> str:
-    element = copy(element)
-    for noise in element.select(".x-ebookmaker-pageno, .pagenum, .fnanchor, .fnref, .label"):
-        noise.decompose()
-    for link in element.find_all("a", href=True):
-        if urlsplit(link["href"]).fragment.lower().startswith(("fnanchor", "ref_", "footnote")):
-            link.decompose()  # a note's backlink/number is navigation
+    element = strip_navigation(copy(element))
     if element.name == "table":
         return table_text(element)
     if element.name == "pre":
         return preserved_lines(element)
-    tables = list(element.find_all("table"))
+    tables = element.find_all("table")
     for table in tables:
         table.replace_with("\n" + table_text(table) + "\n")
-    verse = "poem" in element.get("class", []) or element.select_one(".poem") is not None
+    verse = is_verse(element)
     if verse:
         for br in element.find_all("br"):
             br.replace_with("\n")
     if verse or tables:
-        return "\n".join(clean(line) for line in element.get_text().splitlines() if clean(line))
+        return clean_lines(element.get_text())
     return inline_text(element)
+
+
+def is_body(child: Tag, classes: set[str]) -> bool:
+    if child.name in {"p", "pre", "table"} or "poem" in classes:
+        return True
+    if child.name == "div":
+        return "pre" in classes
+    return child.name == "li" and not child.find(["p", "table", "ul", "ol"])
 
 
 def blocks(node: Tag):
     """Yield atomic blocks once, including non-paragraph verse and notes."""
     for child in node.children:
+        if isinstance(child, PreformattedString):
+            continue  # comments, CDATA and processing instructions are not text
         if isinstance(child, NavigableString):
             if clean(str(child)):
                 yield "text", child
-            continue
-        if not isinstance(child, Tag):
             continue
         classes = set(child.get("class", []))
         if child.name in {"script", "style", "nav", "header", "footer", "svg"} or classes & {
@@ -109,9 +168,9 @@ def blocks(node: Tag):
             yield "heading", child
         elif "xhtml_center" in classes:
             yield "title", child
-        elif child.name == "a" and child.get("href") and urlsplit(child["href"]).fragment.lower().startswith(("fnanchor", "ref_")):
+        elif child.name == "a" and child.get("href") and href_fragment(child["href"]).startswith(NOTE_LINK_PREFIXES):
             yield "note_link", child
-        elif child.name == "div" and "pre" in classes or child.name in {"p", "pre", "table"} or "poem" in classes or child.name == "li" and not child.find(["p", "table", "ul", "ol"]):
+        elif is_body(child, classes):
             yield "body", child
         elif child.name in {"img", "hr", "br"}:
             yield "excluded", child
@@ -127,55 +186,36 @@ def resolve_href(href: str, target: str) -> str | None:
     return path + "#" + unquote(parsed.fragment)
 
 
-NEW_PROFILES = {'smith', 'wollstonecraft', 'critique', 'groundwork', 'hume'}
-TITLE_OVERRIDES = {'pg3420': 'A Vindication of the Rights of Woman'}
-# Explicitly translator glosses / bibliographic identifications, not Kant's prose.
-CRITIQUE_TRANSLATOR_NOTES = {'linknote-28', 'linknote-29', 'linknote-30', 'linknote-31', 'linknote-33', 'linknote-70'}
-
-
-WOLLSTONECRAFT_VERSE = {'id00116', 'id00119', 'id00142', 'id00177', 'id00255',
-                        'id00267', 'id00391', 'id00519', 'id00814', 'id00531'}
-
-
 def inline_text(element, preserve_lines=False):
     """Keep inline words intact; separate only actual line/block boundaries."""
-    node = copy(element)
-    for noise in node.select('.x-ebookmaker-pageno, .pagenum, .fnanchor, .fnref, .label, .mnumtag'):
-        noise.decompose()
-    for link in node.find_all('a', href=True):
-        if urlsplit(link['href']).fragment.lower().startswith(('fnanchor', 'ref_', 'footnote', 'linknote-', 'linknoteref-')):
-            link.decompose()
+    node = strip_navigation(copy(element))
     for br in node.find_all('br'):
         br.replace_with('\n')
     for tag in node.find_all(['p', 'div', 'li']):
         tag.insert_before('\n')
         tag.insert_after('\n')
-    if preserve_lines:
-        return '\n'.join(clean(line) for line in node.get_text().splitlines() if clean(line))
-    return clean(node.get_text())
+    return clean_lines(node.get_text()) if preserve_lines else clean(node.get_text())
 
 
 def preserved_lines(element):
-    import textwrap
     if element.name == 'div' and element.find(True):
         raise ValueError('Selected div.pre contains markup')
-    node = copy(element)
-    for link in node.find_all('a', href=True):
-        if urlsplit(link['href']).fragment.lower().startswith(('linknote-', 'linknoteref-')):
-            link.decompose()
+    node = strip_navigation(copy(element))
     return '\n'.join(line.rstrip() for line in textwrap.dedent(node.get_text()).splitlines()).strip('\n')
 
 
 def new_text(element, profile):
     if element.name == 'table':
-        return table_text(element)
+        return block_text(element)
     if element.name == 'pre' and profile == 'critique' or 'pre' in element.get('class', []):
         return preserved_lines(element)
-    if 'poem' in element.get('class', []) or element.select_one('.poem'):
+    if is_verse(element):
         return block_text(element)
-    text = inline_text(element, preserve_lines=profile == 'wollstonecraft' and element.get('id') in WOLLSTONECRAFT_VERSE)
+    text = inline_text(element, preserve_lines=is_wollstonecraft_verse(profile, element))
     if profile == 'wollstonecraft':
-        text = re.sub(r'^\(\*?Footnote\.\s*', '', text).rstrip(')') if re.match(r'^\(\*?Footnote\.', text) else text
+        if WOLLSTONECRAFT_NOTE_RE.match(text):
+            # Drop the "(*Footnote." opener and only its matching closing parenthesis.
+            text = WOLLSTONECRAFT_NOTE_RE.sub('', text, count=1).removesuffix(')')
         text = text.replace('*', '').replace('>From', 'From')
     if profile == 'groundwork':
         text = text.replace('*', '').strip()
@@ -194,6 +234,21 @@ def roman_label(number):
     return result
 
 
+def set_chapter(state, match):
+    """Record a CHAPTER_RE match; a heading without a printed title keeps none."""
+    state['chapter'] = roman_to_int(match[1])
+    state.pop('chapter_title', None)
+    if match[2]:
+        state['chapter_title'] = match[2]
+
+
+def set_critique_section(state, number):
+    """A § number replaces a 'Section N' heading as the finer locator."""
+    state['section'] = number
+    if state.get('heading', '').startswith('Section '):
+        state.pop('heading')
+
+
 def profile_heading(profile, element, state, context):
     """Interpret only the printed structures supported by each source edition."""
     text = inline_text(element)
@@ -201,9 +256,11 @@ def profile_heading(profile, element, state, context):
     def clear(*keys):
         for key in keys:
             state.pop(key, None)
-    def division(label):
-        clear('division', 'book', 'part', 'chapter', 'chapter_title', 'heading', 'section', 'subheading', 'voice')
-        state['division'] = label
+    def division(label=None):
+        clear('division', 'division_title', 'book', 'part', 'chapter', 'chapter_title',
+              'heading', 'section', 'subheading')
+        if label:
+            state['division'] = label
         context['base'] = None
         context['active'] = True
     chapter = CHAPTER_RE.match(text)
@@ -218,8 +275,7 @@ def profile_heading(profile, element, state, context):
             state['book'] = 'Book ' + match[1]
         elif chapter and element.name == 'h2':
             clear('heading')
-            state['chapter'] = roman_to_int(chapter[1])
-            state['chapter_title'] = chapter[2]
+            set_chapter(state, chapter)
         elif match := re.match(r'^PART[.\s]+([IVX]+)\b', upper):
             if 'chapter' not in state:
                 raise ValueError('Smith PART outside chapter')
@@ -275,7 +331,6 @@ def profile_heading(profile, element, state, context):
     elif profile == 'hume':
         if match := re.match(r'^SECTION\s+([IVX]+|\d+)\.?$', upper):
             division('Section ' + roman_label(roman_to_int(match[1])))
-            clear('division_title')
         elif not context['active']:
             return
         elif upper == 'INDEX.':
@@ -297,35 +352,33 @@ def profile_heading(profile, element, state, context):
         elif upper == 'INTRODUCTION' and element.name == 'h2':
             division('Introduction')
         elif re.match(r'^(I|II)\. TRANSCENDENTAL DOCTRINE OF (ELEMENTS|METHOD)', upper):
-            division('Doctrine of Method' if 'METHOD' in upper else '')
-            if not state['division']:
-                del state['division']
+            # The Doctrine of Elements has no label of its own; its Parts name the division.
+            division('Doctrine of Method' if 'METHOD' in upper else None)
         elif re.match(r'^(FIRST|SECOND) PART', upper):
             division('Transcendental Aesthetic' if 'ÆSTHETIC' in upper else 'Transcendental Logic')
         elif re.match(r'^(FIRST|SECOND) DIVISION', upper):
             division('Transcendental Analytic' if upper.startswith('FIRST') else 'Transcendental Dialectic')
         elif match := re.search(r'\bBOOK\s+([IVX]+)\b', upper):
-            clear('chapter', 'chapter_title', 'heading', 'section', 'voice')
+            clear('chapter', 'chapter_title', 'heading', 'section')
             state['book'] = 'Book ' + match[1]
             context['base'] = None
         elif chapter:
-            clear('heading', 'section', 'voice')
-            state['chapter'] = roman_to_int(chapter[1])
-            state['chapter_title'] = chapter[2]
+            clear('heading', 'section')
+            set_chapter(state, chapter)
             context['base'] = None
         elif upper.startswith('APPENDIX'):
-            clear('book', 'chapter', 'chapter_title', 'section', 'voice')
+            clear('book', 'chapter', 'chapter_title', 'section')
             state['heading'] = context['base'] = 'Appendix'
         elif match := re.match(r'^SECTION\s+([IVX]+)\b', upper):
-            clear('section', 'voice')
+            clear('section')
             state['heading'] = context['base'] = 'Section ' + match[1]
         elif re.match(r'^(TRANSCENDENTAL DIALECTIC\W+)?INTRODUCTION\b', upper):
-            clear('section', 'voice')
+            clear('section')
             state['heading'] = context['base'] = 'Introduction'
         elif section:
             pass
         elif match := re.match(r'^([IVX]+)\.\s+(.*)', text):
-            clear('section', 'voice')
+            clear('section')
             base = context.get('base')
             if base == 'Introduction':
                 state['heading'] = 'Introduction, Section ' + match[1]
@@ -336,14 +389,12 @@ def profile_heading(profile, element, state, context):
             else:
                 raise ValueError(f'Numbered Critique heading without parent: {text}')
         elif upper == 'TRANSCENDENTAL DOCTRINE OF THE FACULTY OF JUDGEMENT OR, ANALYTIC OF PRINCIPLES':
-            clear('heading', 'section', 'voice')
+            clear('heading', 'section')
             context['base'] = None
         else:
             raise ValueError(f'Unrecognised Critique heading: {text}')
         if section:
-            state['section'] = roman_to_int(section[1])
-            if state.get('heading', '').startswith('Section '):
-                clear('heading')
+            set_critique_section(state, roman_to_int(section[1]))
 
 
 def is_run_in(element, raw):
@@ -352,16 +403,37 @@ def is_run_in(element, raw):
         'center' in classes or raw.isupper() and len(raw.split()) <= 12)
 
 
+def selected_text(element, profile):
+    return new_text(element, profile) if profile in NEW_PROFILES else block_text(element)
+
+
+def content_type(element, profile):
+    if is_verse(element) or is_wollstonecraft_verse(profile, element):
+        return "verse"
+    if (element.name == "table" or "pre" in element.get("class", [])
+            or element.name == "pre" and profile in {"critique", "hobbes"}):
+        return "table"
+    return "prose"
+
+
+def locator(meta, paragraph):
+    labels = [fmt.format(meta[key]) for key, fmt in LOCATOR_FORMATS.items() if key in meta]
+    return ", ".join(labels + [f"paragraph {paragraph} (edition-specific)"])
+
+
+def gutenberg_id(identifiers, path):
+    """The first Gutenberg number in any dc:identifier, else in the file name."""
+    for value in [value for value, _ in identifiers] or [str(path)]:
+        if match := re.search(r"(?:gutenberg\.org/(?:ebooks/)?|pg)(\d+)", value):
+            return "pg" + match[1]
+    raise ValueError(f"No stable Gutenberg source identifier: {path}")
+
+
 def parse_epub(path: str, profile: str | None = None, report: dict | None = None) -> list[Document]:
     book = epub.read_epub(str(path))
-    identifiers = book.get_metadata("DC", "identifier")
-    match = re.search(r"(?:gutenberg\.org/(?:ebooks/)?|pg)(\d+)",
-                      identifiers[0][0] if identifiers else str(path))
-    if not match:
-        raise ValueError(f"No stable Gutenberg source identifier: {path}")
-    source_id = "pg" + match.group(1)
+    source_id = gutenberg_id(book.get_metadata("DC", "identifier"), path)
     profile = profile or PROFILES.get(source_id)
-    if profile not in {"treatise", "essay", "hobbes", "mill", "burke"} | NEW_PROFILES:
+    if profile not in LEGACY_PROFILES | NEW_PROFILES:
         raise ValueError(f"Choose an explicit structural profile for {source_id}")
     creators, titles = book.get_metadata("DC", "creator"), book.get_metadata("DC", "title")
     if not creators or not titles:
@@ -373,7 +445,7 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
     last_label_path = None
     documents, notes = [], []
     anchor_docs, references = {}, {}
-    exclusions, locations = Counter(), []
+    locations = []
     state = {"author": author, "work": collection, "source_id": source_id,
              "work_id": source_id + ":main"}
     if profile == "essay":
@@ -385,9 +457,14 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
     note_owner = None
 
     def exclude(reason, href, position, text):
-        exclusions[reason] += 1
         locations.append({"reason": reason, "source_href": href,
                           "source_block": position, "preview": clean(text)[:100]})
+
+    def drop_run_ins():
+        # A run-in with no following paragraph to join is a stray heading; record it.
+        for element, href, position in run_ins:
+            exclude("orphaned run-in heading", href, position, inline_text(element))
+        run_ins.clear()
 
     def reset(*fields):
         nonlocal paragraph
@@ -400,15 +477,13 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
         identity = f"{meta['work_id']}:{href}:{position}"
         meta.update(block_id=meta["work_id"] + ":" + hashlib.sha256(identity.encode()).hexdigest()[:20],
                     source_href=href, source_block=position, content_type=content_type)
-        anchor = element.get("id") or next((a["id"] for a in element.find_all(id=True)), None)
-        if anchor:
-            meta["source_anchor"] = anchor
+        if anchors := anchor_ids(element):
+            meta["source_anchor"] = anchors[0]
         return Document(page_content=text, metadata=meta)
 
     def register(element, href, doc):
-        for a in [element] + list(element.find_all(id=True)):
-            if a.get("id"):
-                anchor_docs[href + "#" + a["id"]] = doc
+        for ident in anchor_ids(element):
+            anchor_docs[href + "#" + ident] = doc
         for a in element.find_all("a", href=True):
             target = resolve_href(href, a["href"])
             if target:
@@ -424,13 +499,14 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
         soup = BeautifulSoup(item.get_content(), "html.parser")
         for position, (kind, element) in enumerate(blocks(soup.body or soup), 1):
             raw = inline_text(element) if isinstance(element, Tag) else clean(str(element))
-            if kind == 'body' and profile == 'hobbes' and raw.upper().startswith('TO MY MOST HONOR’D FRIEND'):
+            upper = raw.upper()
+            if kind == 'body' and profile == 'hobbes' and upper.startswith('TO MY MOST HONOR’D FRIEND'):
                 reset('part', 'chapter', 'chapter_title', 'heading', 'section', 'section_title')
                 state['heading'] = 'THE EPISTLE DEDICATORY'
                 active = True
                 exclude('dedication address', href, position, raw)
                 continue
-            if kind == 'body' and profile == 'mill' and raw.upper().startswith('TO THE BELOVED AND DEPLORED MEMORY'):
+            if kind == 'body' and profile == 'mill' and upper.startswith('TO THE BELOVED AND DEPLORED MEMORY'):
                 reset('chapter', 'chapter_title', 'heading', 'section', 'section_title')
                 state['heading'] = 'DEDICATION'
                 active = True
@@ -444,13 +520,12 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
                 continue
             if not raw:
                 continue
-            upper = raw.upper()
             if kind == "heading" and new:
                 profile_heading(profile, element, state, context)
                 active = context['active']
                 if active:
-                    pending_headings.append((copy(element), href))
-                run_ins.clear()
+                    pending_headings.append((element, href))
+                drop_run_ins()
                 exclude("structural heading", href, position, raw)
                 continue
             if kind == "heading":
@@ -463,7 +538,7 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
                 if profile == 'mill' and state.get('heading') == 'DEDICATION':
                     state.pop('heading')
                     active = False  # Courtney's introduction follows Mill's dedication.
-                if profile in {'essay', 'hobbes'} and state.get('heading') == 'THE EPISTLE DEDICATORY' and upper == 'JOHN LOCKE':
+                if profile == 'essay' and state.get('heading') == 'THE EPISTLE DEDICATORY' and upper == 'JOHN LOCKE':
                     exclude('author signature', href, position, raw)
                     continue
                 chapter, division = CHAPTER_RE.match(raw), DIVISION_RE.match(raw)
@@ -477,10 +552,8 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
                 elif profile == "burke" and (anchor == "APPENDIX" or upper == "ADVERTISEMENT."):
                     active = False
                 elif chapter:
-                    reset("section", "section_title", "heading", "chapter_title")
-                    state["chapter"] = roman_to_int(chapter.group(1))
-                    if chapter.group(2):
-                        state["chapter_title"] = chapter.group(2)
+                    reset("section", "section_title", "heading")
+                    set_chapter(state, chapter)
                     active = True
                 elif division:
                     reset("chapter", "chapter_title", "section", "section_title", "heading")
@@ -520,24 +593,23 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
                 if raw == 'M. W.' or not raw.replace('*', '').strip():
                     exclude('signature/asterisk rule', href, position, raw)
                     continue
-                if re.match(r'^\(\*?Footnote\.', raw):
+                if WOLLSTONECRAFT_NOTE_RE.match(raw):
                     notes.append((element, href, position, last_doc))
                     continue
             if profile == 'groundwork' and element.name == 'pre' and raw.startswith('*'):
                 notes.append((element, href, position, last_doc))
                 continue
             if profile == 'critique' and element.name == 'p':
-                if re.fullmatch(r'§\s*\d+\.?', raw):
-                    state['section'] = int(re.search(r'\d+', raw)[0])
-                    if state.get('heading', '').startswith('Section '):
-                        state.pop('heading')
+                if section_mark := re.fullmatch(r'§\s*(\d+)\.?', raw):
+                    set_critique_section(state, int(section_mark[1]))
                     continue
                 if is_run_in(element, raw):
-                    run_ins.append((element, href))
+                    run_ins.append((element, href, position))
                     continue
             if profile == 'hume' and (number := element.select_one('.mnum')):
                 state['section'] = int(re.search(r'\d+', number.get_text())[0])
-            if profile == 'burke' and state['work_id'] == 'pg15679:substance_of_the_speech' and upper.startswith(BURKE_OTHER_SPEAKERS):
+            if (profile == 'burke' and state['work'] == BURKE_WORKS['SUBSTANCE_OF_THE_SPEECH']
+                    and upper.startswith(BURKE_OTHER_SPEAKERS)):
                 exclude('editor/other speaker', href, position, raw)
                 continue
             section = None if new else SECTION_RE.match(raw)
@@ -552,53 +624,39 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
                     continue
             if section:
                 state["section"] = int(section.group(1))
-            text = new_text(element, profile) if new else block_text(element)
+            text = selected_text(element, profile)
             if not text:
                 exclude("empty/navigation block", href, position, raw)
                 continue
             if run_ins:
-                text = ' '.join([new_text(e, profile) for e, _ in run_ins] + [text])
-            label_path = tuple(state.get(k) for k in ('division', 'volume', 'book', 'part', 'chapter', 'heading', 'section', 'voice'))
+                text = ' '.join([selected_text(e, profile) for e, _, _ in run_ins] + [text])
+            label_path = tuple(state.get(k) for k in LOCATOR_FORMATS)
             if new and label_path != last_label_path:
                 paragraph = 0
             last_label_path = label_path
             paragraph += 1
             meta = dict(state, paragraph=paragraph)
-            labels = [str(meta[k]) for k in ("division", "volume", "book", "part") if k in meta]
-            if "chapter" in meta:
-                labels.append(f"Chapter {meta['chapter']}")
-            if "heading" in meta:
-                labels.append(meta["heading"])
-            if "section" in meta:
-                labels.append(f"§{meta['section']}")
-            if "voice" in meta:
-                labels.append(meta["voice"])
-            labels.append(f"paragraph {paragraph} (edition-specific)")
-            meta["locator"] = ", ".join(labels)
-            doc = make_doc(element, text, href, position, meta,
-                           "verse" if "poem" in element.get("class", []) or profile == "wollstonecraft" and element.get("id") in WOLLSTONECRAFT_VERSE else
-                           "table" if element.name == "table" or "pre" in element.get("class", [])
-                           or profile in {"critique", "hobbes"} and element.name == "pre" else "prose")
+            meta["locator"] = locator(meta, paragraph)
+            doc = make_doc(element, text, href, position, meta, content_type(element, profile))
             documents.append(doc)
             last_doc = doc
             register(element, href, doc)
-            for pending, pending_href in pending_headings + run_ins:
+            for pending, pending_href, *_ in pending_headings + run_ins:
                 register(pending, pending_href, doc)
             pending_headings.clear()
             run_ins.clear()
+    drop_run_ins()
 
     while notes:
         pending = []
         for element, href, position, preceding in notes:
-            if profile == "burke" and any(a.get("id") in BURKE_EDITORIAL_NOTES
-                                          for a in [element] + list(element.find_all(id=True))):
-                exclude("editorial/transcriber note", href, position, element.get_text(" "))
-                continue
-            if profile == 'critique' and any(a.get('id') in CRITIQUE_TRANSLATOR_NOTES
-                                            for a in [element] + list(element.find_all(id=True))):
-                exclude('translator note', href, position, element.get_text())
-                continue
-            targets = [href + "#" + a["id"] for a in [element] + list(element.find_all(id=True)) if a.get("id")]
+            ids = anchor_ids(element)
+            if profile in EXCLUDED_NOTES:
+                reason, excluded_ids = EXCLUDED_NOTES[profile]
+                if excluded_ids.intersection(ids):
+                    exclude(reason, href, position, element.get_text(" "))
+                    continue
+            targets = [href + "#" + ident for ident in ids]
             owner = next((references[t] for t in targets if t in references), None)
             if owner is None:
                 owner = next((anchor_docs[t] for a in element.find_all("a", href=True)
@@ -608,18 +666,16 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
             if owner is None:
                 pending.append((element, href, position, preceding))
                 continue
-            text = new_text(element, profile) if new else block_text(element)
+            text = selected_text(element, profile)
             if profile == 'mill':
                 text = text.removeprefix(': ')
             if not text:
                 raise ValueError(f"Empty selected note: {href}:{position}")
-            meta = {k: v for k, v in owner.metadata.items()
-                    if k not in {"block_id", "source_href", "source_block", "source_anchor", "content_type"}}
-            label = next((a["id"] for a in element.find_all(id=True)
-                          if "footnote" in a["id"].lower()), f"block {position}")
+            meta = {k: v for k, v in owner.metadata.items() if k not in BLOCK_ONLY_METADATA}
+            label = next((ident for ident in ids if "footnote" in ident.lower()), f"block {position}")
             meta.update(locator=f"Note {label} to {owner.metadata['locator']}",
                         reference_block_id=owner.metadata["block_id"])
-            if profile == 'wollstonecraft' and element.get('id') in WOLLSTONECRAFT_VERSE:
+            if is_wollstonecraft_verse(profile, element):
                 meta['literary_form'] = 'verse'
             doc = make_doc(element, text, href, position, meta, "note")
             documents.append(doc)
@@ -633,7 +689,8 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
     if report is not None:
         report.update(source_id=source_id, profile=profile, blocks=len(documents),
                       works=sorted({d.metadata['work'] for d in documents}),
-                      exclusions=dict(exclusions), excluded_locations=locations)
+                      exclusions=dict(Counter(loc["reason"] for loc in locations)),
+                      excluded_locations=locations)
     return documents
 
 

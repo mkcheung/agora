@@ -1,0 +1,24 @@
+%% Export of the question-answering graph previously shared in the conversation.
+%% 2026-11-29: Current source also contains an unfinished translation route.
+%% The PDF explains that observation; no working translation node is implied here.
+flowchart TD
+    START([START: Your question]) --> C["classify<br/>Identify topic and authors"]
+    C --> P{"Is it philosophical?"}
+    P -->|No| D["deny<br/>Return out-of-scope message"]
+    D --> END([END: Display result])
+    P -->|Yes| A{"Any recognized authors named?"}
+    A -->|Yes| RA["retrieve_author<br/>Search Pinecone separately for each author<br/>Up to 8 passages per author"]
+    A -->|No| RN["retrieve_node<br/>Search across the whole corpus<br/>Up to 8 passages"]
+    RA --> G["grade_documents<br/>Check each new passage for relevance"]
+    RN --> G
+    G --> O{"Question includes thinkers<br/>outside the corpus?"}
+    O -->|Yes| W["web_search<br/>Add web results to corpus evidence"]
+    O -->|No| E{"At least 3 relevant<br/>passages in total?"}
+    E -->|Yes| GEN["generate<br/>Write answer with citations<br/>Check sources and quotations"]
+    E -->|No| R{"Already rewritten once?"}
+    R -->|No| RW["rewrite_question<br/>Create a better search query"]
+    RW --> A
+    R -->|Yes| W
+    W --> GEN
+    GEN --> M["modernize<br/>Add modern-English explanations<br/>after historical quotations"]
+    M --> END
