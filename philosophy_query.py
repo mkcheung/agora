@@ -1,26 +1,34 @@
 import argparse
+import json
+import operator
+import re
+from typing import Annotated, Literal
 
 from dotenv import load_dotenv
 from langchain.chat_models import init_chat_model
-from langchain_core.prompts import ChatPromptTemplate
-from pydantic import BaseModel, Field
 from langchain_core.documents import Document
 from langchain_core.messages import AnyMessage
-from langgraph.graph.message import add_messages
-from typing import Annotated, Literal
-from typing_extensions import TypedDict
-from langchain_openai import ChatOpenAI
-from langgraph.graph import END, START, StateGraph, MessagesState 
-from ask import answer_from_documents, AttemptCounter, build_verification_index, ResearchedResponse, assemble_context, invoke_with_verification
-from retrieval import retrieve
-from rich.console import Console
-from langgraph.types import Send
-import operator
-import langchain_tavily
 from langchain_core.output_parsers import StrOutputParser
-from reader import load_work, place_notes, list_sections, select_sections
-import re
-import json
+from langchain_core.prompts import ChatPromptTemplate
+from langchain_openai import ChatOpenAI
+import langchain_tavily
+from langgraph.graph import END, MessagesState, START, StateGraph
+from langgraph.graph.message import add_messages
+from langgraph.types import Send
+from pydantic import BaseModel, Field
+from rich.console import Console
+from typing_extensions import TypedDict
+
+from ask import (
+    answer_from_documents,
+    assemble_context,
+    AttemptCounter,
+    build_verification_index,
+    invoke_with_verification,
+    ResearchedResponse,
+)
+from reader import list_sections, load_work, place_notes, select_sections
+from retrieval import retrieve
 
 ANSWER_MODEL = "anthropic:claude-sonnet-5-5"
 
