@@ -60,7 +60,7 @@ def run_request(prompt: str, runner: Runner) -> ServiceResult:
         'question': prompt.strip()
     }
 
-    raw_result = runner(graph_input)
+    raw_result = runner.invoke(graph_input)
 
     if not isinstance(raw_result, dict):
         raise AgoraServiceError(
