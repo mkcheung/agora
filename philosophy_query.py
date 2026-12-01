@@ -620,7 +620,7 @@ def deny(state):
     message = f"Agora only answer questions related to philosophy. {state['reason']}"
 
     return {
-        'response': ResearchedResponse(Answer=message, Citations=[])
+        'display_answer': message
     }
 
 class AgentState(TypedDict):
