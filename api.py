@@ -2,7 +2,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 
-from agora_service import AgoraServiceError, ServiceResult, run_request
+from agora_service import INVALID_REQUEST, AgoraServiceError, ServiceResult, run_request
 from philosophy_query import app as philo_graph
 
 api = FastAPI(title="Agora API")
@@ -15,8 +15,8 @@ class InquiryRequest(BaseModel):
 
 @api.exception_handler(AgoraServiceError)
 def service_error(request: Request, exc: AgoraServiceError) -> JSONResponse:
-    # Pydantic rejects bad input with a 422 before the service runs, so a service error here is a server fault.
-    return JSONResponse(status_code=500, content={"code": exc.code, "message": exc.message})
+    status_code = 400 if exc.code == INVALID_REQUEST else 500
+    return JSONResponse(status_code=status_code, content={"code": exc.code, "message": exc.message})
 
 
 @api.get("/api/health")
