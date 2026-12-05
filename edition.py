@@ -2,12 +2,12 @@
 from __future__ import annotations
 
 import argparse
-import ast
 import fcntl
 import hashlib
 import json
 import math
 import re
+import textwrap
 import threading
 import time
 import uuid
@@ -117,11 +117,9 @@ def edition_id(spec):
 
 
 def drift(spec):
-    for node in ast.parse((ROOT / 'philosophy_query.py').read_text()).body:
-        if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == 'sys_message_input' for t in node.targets):
-            current = ast.literal_eval(node.value).split('Map names to their full form')[0].strip()
-            return sha(current) != spec['prompt_sha256']
-    return True
+    # The query prompt is indented in its .md file; dedent so re-indenting alone doesn't count as drift.
+    current = textwrap.dedent((ROOT / 'system_prompts/translate_prose.md').read_text(encoding='utf-8'))
+    return sha(current.strip()) != spec['prompt_sha256']
 
 
 def corpus():
