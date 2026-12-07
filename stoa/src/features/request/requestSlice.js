@@ -1,0 +1,40 @@
+import { createSlice } from '@reduxjs/toolkit'
+
+const initialState = {
+    status: 'idle',
+    requestId: null,
+    submittedPrompt: '',
+    result: null,
+    error: null
+}
+
+const requestSlice = createSlice({
+    name: 'request',
+    initialState,
+    reducers: {
+        requestSubmitted() { },
+        requestStarted(state, action) {
+            const { requestId, prompt } = action.payload
+            state.status = 'loading'
+            state.requestId = requestId
+            state.submittedPrompt = prompt
+            state.result = null
+            state.error = null
+        },
+        requestSucceeded(state, action) {
+            const { result } = action.payload
+            state.status = 'succeeded'
+            state.result = result
+        },
+        requestFailed(state, action) { }
+    }
+})
+
+export const {
+    requestSubmitted,
+    requestStarted,
+    requestSucceeded,
+    requestFailed
+} = requestSlice.actions
+
+export default requestSlice.reducer
