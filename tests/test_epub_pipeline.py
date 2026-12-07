@@ -176,7 +176,7 @@ def test_chunk_identity_metadata_and_repeatability():
 
 def test_full_corpus_coverage_and_clean_metadata(corpus):
     chunks, ids, report = corpus
-    assert len(report['sources']) == 12 and report['logical_works'] == 14
+    assert len(report['sources']) == 15 and report['logical_works'] == 17
     ingest.validate_records(chunks, ids)
     assert all('PROJECT GUTENBERG' not in d.page_content.upper() for d in chunks)
     assert all('THE END.' != d.page_content for d in chunks)

@@ -31,7 +31,8 @@ WORKS = [
     {"file": "pg15679-images-3.epub", "profile": "burke", "works": 3},
     *[{"file": f"pg{n}-images-3.epub", "profile": profile, "works": 1}
       for n, profile in [(3300, "smith"), (3420, "wollstonecraft"), (4280, "critique"),
-                         (5682, "groundwork"), (9662, "hume")]],
+                         (5682, "groundwork"), (9662, "hume"),
+                         (10616, "essay"), (4320, "hume"), (5669, "mill")]],
 ]
 REQUIRED_METADATA = ("author", "work", "source_id", "work_id", "block_id",
                      "passage_id", "locator", "source_href", "source_block", "corpus_version")
@@ -42,6 +43,9 @@ QUESTIONS = {
     "pg4280": "How are synthetical judgements a priori possible?",
     "pg5682": "What is the categorical imperative?",
     "pg9662": "Is our belief in cause and effect founded on reasoning or on custom?",
+    "pg10616": "What is knowledge, according to Locke, and how far does it extend?",
+    "pg4320": "Why does utility please, and is justice founded on public utility?",
+    "pg5669": "Why is representative government the ideally best form of government?",
     "pg7370": "How is political power different from paternal power?",
     "pg10615": "Does Locke believe that people have innate principles?",
     "pg11224": "What is the greatest happiness principle?",

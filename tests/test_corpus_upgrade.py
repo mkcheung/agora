@@ -19,10 +19,17 @@ def record_hashes(chunks):
 
 
 def test_golden_corpus(require_epubs):
-    expected = json.loads((Path(__file__).parent / 'golden/g4_hashes.json').read_text())
+    expected = json.loads((Path(__file__).parent / 'golden/g5_hashes.json').read_text())
     chunks, _, _ = ingest.prepare_records()
     actual = record_hashes(chunks)
     assert actual == expected
+
+
+def test_g5_keeps_every_g4_record(require_epubs):
+    g4 = json.loads((Path(__file__).parent / 'golden/g4_hashes.json').read_text())
+    actual = record_hashes(ingest.prepare_records()[0])
+    assert {k: actual.get(k) for k in g4} == g4
+    assert all(k.startswith(('pg10616:', 'pg4320:', 'pg5669:')) for k in set(actual) - set(g4))
 
 
 @pytest.mark.parametrize('field', ['chapter', 'section'])

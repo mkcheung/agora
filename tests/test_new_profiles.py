@@ -10,7 +10,10 @@ from parsers import parse_epub
 
 @pytest.fixture(scope='module')
 def books(require_epubs):
-    return {w['profile']: parse_epub(ROOT / w['file'], w['profile']) for w in WORKS[7:]}
+    # Keyed by profile, so pin the five G1 books: pg4320 also uses 'hume'.
+    g1 = {'pg3300-images-3.epub', 'pg3420-images-3.epub', 'pg4280-images-3.epub',
+          'pg5682-images-3.epub', 'pg9662-images-3.epub'}
+    return {w['profile']: parse_epub(ROOT / w['file'], w['profile']) for w in WORKS if w['file'] in g1}
 
 
 def body(docs):

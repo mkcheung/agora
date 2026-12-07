@@ -13,7 +13,7 @@ from bs4.element import PreformattedString
 from ebooklib import epub
 from langchain_core.documents import Document
 
-PARSER_VERSION = "4"
+PARSER_VERSION = "5"
 ROMAN = {"I": 1, "V": 5, "X": 10, "L": 50, "C": 100, "D": 500, "M": 1000}
 CHAPTER_RE = re.compile(r"^CHAPTER\.?\s+([IVXLCDM]+|\d+)\b\.?\s*(.*)$", re.IGNORECASE)
 DIVISION_RE = re.compile(r"^(BOOK|PART)\s+([IVXLCDM]+|\d+)\b\.?\s*(.*)$", re.IGNORECASE)
@@ -21,11 +21,20 @@ SECTION_RE = re.compile(r"^Sec(?:t)?[.,]\s*(\d+)\.", re.IGNORECASE)
 PROFILES = {"pg7370": "treatise", "pg10615": "essay", "pg3207": "hobbes",
             "pg11224": "mill", "pg27083": "mill", "pg34901": "mill",
             "pg15679": "burke", "pg3300": "smith", "pg3420": "wollstonecraft",
-            "pg4280": "critique", "pg5682": "groundwork", "pg9662": "hume"}
+            "pg4280": "critique", "pg5682": "groundwork", "pg9662": "hume",
+            "pg10616": "essay", "pg4320": "hume", "pg5669": "mill"}
 # Legacy profiles share one heading/text path; new profiles use profile_heading/new_text.
 LEGACY_PROFILES = {"treatise", "essay", "hobbes", "mill", "burke"}
 NEW_PROFILES = {"smith", "wollstonecraft", "critique", "groundwork", "hume"}
 TITLE_OVERRIDES = {"pg3420": "A Vindication of the Rights of Woman"}
+# The Essay ships as two Gutenberg volumes that share the essay profile.
+ESSAY_VOLUMES = {"pg10615": "Volume 1", "pg10616": "Volume 2"}
+# pg5669 endnotes read "N () [ text ]" once the return link is stripped; a note may
+# run over several p.foot paragraphs, and only the last one closes the bracket.
+MILL_ENDNOTE_OPEN = re.compile(r"^\d+\s*\(\)\s*\[\s*")
+# pg4320 prints Hume's longer notes as <pre>[Footnote: ...]</pre> between paragraphs;
+# one note runs on through two <p>s and closes with "]".
+HUME_NOTE_OPEN = re.compile(r"^\[Footnote\b[^:]*:\s*")
 # Page numbers, note anchors and note backlinks are navigation, not prose.
 NOISE_SELECTOR = ".x-ebookmaker-pageno, .pagenum, .fnanchor, .fnref, .label, .mnumtag"
 NAV_LINK_PREFIXES = ("fnanchor", "ref_", "footnote", "linknote-", "linknoteref-")
@@ -329,10 +338,15 @@ def profile_heading(profile, element, state, context):
         else:
             raise ValueError(f'Unrecognised Groundwork heading: {text}')
     elif profile == 'hume':
-        if match := re.match(r'^SECTION\s+([IVX]+|\d+)\.?$', upper):
+        if match := re.match(r'^SECTION\s+([IVX]+|\d+)\.?(?:\s+(.+?))?\.?$', upper):
             division('Section ' + roman_label(roman_to_int(match[1])))
+            if match[2]:  # pg4320 prints the title on the SECTION line itself
+                state['division_title'] = match[2]
         elif not context['active']:
             return
+        elif match := re.match(r'^APPENDIX\s+([IVX]+)\.\s+(.+?)\.?$', upper):
+            division('Appendix ' + roman_label(roman_to_int(match[1])))
+            state['division_title'] = match[2]
         elif upper == 'INDEX.':
             context['active'] = False
         elif upper == 'FOOTNOTES.':
@@ -449,12 +463,13 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
     state = {"author": author, "work": collection, "source_id": source_id,
              "work_id": source_id + ":main"}
     if profile == "essay":
-        state["volume"] = "Volume 1"
+        state["volume"] = ESSAY_VOLUMES[source_id]
     if profile == "burke":
         state.update(collection=collection, volume="Volume III")
     active, paragraph = False, 0
     last_doc = None
     note_owner = None
+    hume_note_open = False
 
     def exclude(reason, href, position, text):
         locations.append({"reason": reason, "source_href": href,
@@ -599,6 +614,13 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
             if profile == 'groundwork' and element.name == 'pre' and raw.startswith('*'):
                 notes.append((element, href, position, last_doc))
                 continue
+            if profile == 'mill' and 'foot' in element.get('class', []):
+                notes.append((element, href, position, last_doc))
+                continue
+            if profile == 'hume' and (hume_note_open or element.name == 'pre' and HUME_NOTE_OPEN.match(raw)):
+                notes.append((element, href, position, last_doc))
+                hume_note_open = not raw.rstrip().endswith((']', '].'))
+                continue
             if profile == 'critique' and element.name == 'p':
                 if section_mark := re.fullmatch(r'§\s*(\d+)\.?', raw):
                     set_critique_section(state, int(section_mark[1]))
@@ -649,6 +671,7 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
 
     while notes:
         pending = []
+        previous_owner = None
         for element, href, position, preceding in notes:
             ids = anchor_ids(element)
             if profile in EXCLUDED_NOTES:
@@ -663,12 +686,22 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
                               if (t := resolve_href(href, a["href"])) in anchor_docs), None)
             if owner is None and ("note" in element.get("class", []) or profile in {"wollstonecraft", "groundwork"}):
                 owner = preceding
+            if owner is None and profile == 'hume' and source_id == 'pg4320':
+                owner = preceding
+            if (owner is None and profile == 'mill' and 'foot' in element.get('class', [])
+                    and element.find('a', href=True) is None):
+                owner = previous_owner  # an unnumbered paragraph continues the note before it
+            previous_owner = owner
             if owner is None:
                 pending.append((element, href, position, preceding))
                 continue
             text = selected_text(element, profile)
             if profile == 'mill':
                 text = text.removeprefix(': ')
+                if 'foot' in element.get('class', []):
+                    text = MILL_ENDNOTE_OPEN.sub('', text, count=1).removesuffix(']').rstrip()
+            if profile == 'hume' and source_id == 'pg4320':
+                text = HUME_NOTE_OPEN.sub('', text, count=1).removesuffix(']').rstrip()
             if not text:
                 raise ValueError(f"Empty selected note: {href}:{position}")
             meta = {k: v for k, v in owner.metadata.items() if k not in BLOCK_ONLY_METADATA}
