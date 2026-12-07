@@ -11,3 +11,15 @@
 .app p {
   margin: 0;
 }
+
+.result-text {
+  white-space:
+    pre-wrap;
+  /* keep the model's paragraph breaks */
+  overflow-wrap:
+    anywhere;
+  /* very long words or URLs still wrap */
+  max-width:
+    70 ch;
+  /* comfortable reading line length */
+}

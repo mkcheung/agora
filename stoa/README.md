@@ -55,7 +55,7 @@ src/
 3. Add RequestStatus and ResultView using fixed example text passed through props.
 4. Then follow the learning plan for controlled inputs, Redux, and Redux Saga.
 
-The repository's `FRONTEND_LEARNING_PLAN.md` calls its proposed directory `frontend/`; this implementation uses `stoa/`. The lesson sequence still applies. The backend currently exposes `POST /api/inquiry`; the plan's background job endpoints are a later step.
+Follow the repository's `FRONTEND_LEARNING_PLAN.md` (also `output/pdf/FRONTEND_LEARNING_PLAN.pdf`). Lessons 1–5 use a fake API in the browser; Lessons 6–7 connect to the existing synchronous `POST /api/inquiry`; the background job endpoints for whole-book translations come in Part 3.
 
 Use fake data while learning the UI. Connect submission through Redux Saga when you reach that lesson. The backend's credentials stay in Agora's Python environment.
 
