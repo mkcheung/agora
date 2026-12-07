@@ -1,6 +1,6 @@
 # Corpus G5 Plan: three more books, one upload, one quiz
 
-**Status (2026-12-07): executed and live.** Namespace `epub-v1-af3618240dd4d0fc` is active (commit c431d94); quiz `r-20261207-011357` is the new baseline. Known gap: two Hume footnotes (`[FOOTNOTE:` in Section V Part II, `[Footenote:` in Section VI Part II) are stored as prose paragraphs; fixing them needs a new namespace and a re-upload.
+**Status (2026-12-07): executed and live.** Namespace `epub-v1-2d7ac7a37513e391` is active (commit ad8bf19). It replaced the first G5 namespace `epub-v1-af3618240dd4d0fc` (commit c431d94), which stored two Hume footnotes (`[FOOTNOTE:`, `[Footenote:`) as prose; the fix is in 315bd56. Quiz baseline `r-20261207-011357` was run on the first namespace and was not repeated: the two differ in 46 of 10,448 chunks, all in pg4320 (2 reclassified as notes, 44 with a paragraph label shifted down by one in Section V Part II and Section VI Part II, embeddings unchanged). No sheet card anchors in pg4320.
 
 **Reviewed (2026-12-06):** an independent offline review applied this plan word for word to a fresh copy of the repo and ran all of Phase 4. It found two problems, both fixed below:
 - Phase 4 step 2 expected 0 failures before the golden file exists.
@@ -60,7 +60,7 @@ I applied exactly the code in this plan to a scratch copy of the repo. That copy
 - **Test suite:** 667 passed. The only failure, `test_m2_regrade_sees_a_key_that_only_lives_in_dotenv`, needs a real `.env`. It fails the same way on the unmodified copy, so it doesn't count against the change. In your repo, with your `.env`, it passes.
 - **Quiz cards:** `integrity sheet check` gives 62 of 62 v002 cards "ok". Card text is unchanged, so no re-anchoring, no new sheet and no new baseline are needed.
 - **Authors:** `scripts/check_activation.py` gives "Authors absent from Author: none".
-- **Prototype namespace:** `epub-v1-af3618240dd4d0fc`, with the §1.2b footnote fix. It was `epub-v1-3389837abbc5e032` before that fix. Yours will differ unless your edits and EPUBs are byte-identical. Always use the name your own preparation prints.
+- **Prototype namespace:** `epub-v1-2d7ac7a37513e391`, with the §1.2b footnote fix as written here. Earlier versions of this plan gave `epub-v1-3389837abbc5e032` (no footnote fix) and `epub-v1-af3618240dd4d0fc` (footnote fix that missed two notes). Yours will differ unless your edits and EPUBs are byte-identical. Always use the name your own preparation prints.
 
 ---
 
