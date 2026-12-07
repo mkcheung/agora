@@ -32,9 +32,10 @@ ESSAY_VOLUMES = {"pg10615": "Volume 1", "pg10616": "Volume 2"}
 # pg5669 endnotes read "N () [ text ]" once the return link is stripped; a note may
 # run over several p.foot paragraphs, and only the last one closes the bracket.
 MILL_ENDNOTE_OPEN = re.compile(r"^\d+\s*\(\)\s*\[\s*")
-# pg4320 prints Hume's longer notes as <pre>[Footnote: ...]</pre> between paragraphs;
-# one note runs on through two <p>s and closes with "]".
-HUME_NOTE_OPEN = re.compile(r"^\[Footnote\b[^:]*:\s*")
+# pg4320 prints Hume's longer notes as standalone blocks between paragraphs, usually
+# <pre>[Footnote: ...]</pre>, once as a <p>[FOOTNOTE: ...] and once misspelled
+# "[Footenote:". One note runs on through two <p>s and closes with "]".
+HUME_NOTE_OPEN = re.compile(r"^\[\s*Foot(?:e)?note\b[^:]*:\s*", re.IGNORECASE)
 # Page numbers, note anchors and note backlinks are navigation, not prose.
 NOISE_SELECTOR = ".x-ebookmaker-pageno, .pagenum, .fnanchor, .fnref, .label, .mnumtag"
 NAV_LINK_PREFIXES = ("fnanchor", "ref_", "footnote", "linknote-", "linknoteref-")
@@ -617,7 +618,7 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
             if profile == 'mill' and 'foot' in element.get('class', []):
                 notes.append((element, href, position, last_doc))
                 continue
-            if profile == 'hume' and (hume_note_open or element.name == 'pre' and HUME_NOTE_OPEN.match(raw)):
+            if profile == 'hume' and source_id == 'pg4320' and (hume_note_open or HUME_NOTE_OPEN.match(raw)):
                 notes.append((element, href, position, last_doc))
                 hume_note_open = not raw.rstrip().endswith((']', '].'))
                 continue

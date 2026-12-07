@@ -54,7 +54,7 @@ I applied exactly the code in this plan to a scratch copy of the repo. That copy
 | Source | Blocks | Chunks | Content |
 |---|---|---|---|
 | pg10616 | 598 | 698 | prose |
-| pg4320 | 347 | 364 | 318 prose + 29 notes |
+| pg4320 | 347 | 364 | 316 prose + 31 notes |
 | pg5669 | 301 | 450 | 288 prose + 13 notes |
 
 - **Test suite:** 667 passed. The only failure, `test_m2_regrade_sees_a_key_that_only_lives_in_dotenv`, needs a real `.env`. It fails the same way on the unmodified copy, so it doesn't count against the change. In your repo, with your `.env`, it passes.
@@ -107,9 +107,10 @@ ESSAY_VOLUMES = {"pg10615": "Volume 1", "pg10616": "Volume 2"}
 # pg5669 endnotes read "N () [ text ]" once the return link is stripped; a note may
 # run over several p.foot paragraphs, and only the last one closes the bracket.
 MILL_ENDNOTE_OPEN = re.compile(r"^\d+\s*\(\)\s*\[\s*")
-# pg4320 prints Hume's longer notes as <pre>[Footnote: ...]</pre> between paragraphs;
-# one note runs on through two <p>s and closes with "]".
-HUME_NOTE_OPEN = re.compile(r"^\[Footnote\b[^:]*:\s*")
+# pg4320 prints Hume's longer notes as standalone blocks between paragraphs, usually
+# <pre>[Footnote: ...]</pre>, once as a <p>[FOOTNOTE: ...] and once misspelled
+# "[Footenote:". One note runs on through two <p>s and closes with "]".
+HUME_NOTE_OPEN = re.compile(r"^\[\s*Foot(?:e)?note\b[^:]*:\s*", re.IGNORECASE)
 ```
 
 ### 1.1 Locke: the "Volume 1" line
@@ -149,7 +150,7 @@ Then insert the appendix rule *after* `elif not context['active']: return` and *
 
 **The problem.** This EPUB prints Hume's notes in two ways:
 - **31 short references** sit inside paragraphs, such as `[Footnote: See Appendix I]`. Leave them; they're inline and harmless.
-- **27 substantive notes** are separate `<pre>[Footnote: …]</pre>` blocks between paragraphs. The longest is 4,133 characters.
+- **29 substantive notes** are separate blocks between paragraphs. 27 are `<pre>[Footnote: …]</pre>`; one is a `<p>` in capitals (`[FOOTNOTE: …`, Section V Part II) and one is misspelled (`[Footenote: …`, Section VI Part II). The longest is 4,133 characters. The first version of this plan only matched the 27 exact `[Footnote:` blocks, and the post-execution review caught the other two.
 
 Without a fix, each of those 27 becomes a numbered *prose* paragraph, which causes three problems:
 - every citation label after a note is off by one;
@@ -164,7 +165,7 @@ None of the 12 existing EPUBs has a `<pre>` that starts with `[Footnote`, and bo
 - In `parse_epub`, add `hume_note_open = False` right after `note_owner = None` (`parsers.py:457`).
 - Add this branch right after the Mill branch from §1.3(a):
 ```python
-            if profile == 'hume' and (hume_note_open or element.name == 'pre' and HUME_NOTE_OPEN.match(raw)):
+            if profile == 'hume' and source_id == 'pg4320' and (hume_note_open or HUME_NOTE_OPEN.match(raw)):
                 notes.append((element, href, position, last_doc))
                 hume_note_open = not raw.rstrip().endswith((']', '].'))
                 continue
@@ -183,7 +184,7 @@ The `'].'` covers one note that ends `…cap 20].`, because Gutenberg left out i
                 text = HUME_NOTE_OPEN.sub('', text, count=1).removesuffix(']').rstrip()
 ```
 
-**Result:** 29 note blocks (27 notes, one of them spread over 3 blocks) and 318 prose blocks. No block starts with `[Footnote`, and citation labels are unique.
+**Result:** 31 note blocks (29 notes, one of them spread over 3 blocks) and 316 prose blocks. No block starts with a bracketed `Foot…note` opener, and citation labels are unique.
 
 The sentence split by the Appendix IV note stays as two passages: "Appendix IV, paragraph 3" ends mid-sentence and paragraph 4 continues it. The EPUB itself splits that paragraph, and joining the halves isn't worth another rule.
 
@@ -307,8 +308,13 @@ The 11 numbered endnotes sit at the end of the book as `<p class="foot">`, after
    def test_hume_morals_sections_and_appendices():
        ds = parse_epub(ROOT / 'pg4320-images-3.epub', 'hume')
        notes = [d for d in ds if d.metadata['content_type'] == 'note']
-       assert len(ds) == 347 and len(notes) == 29
-       assert not any(d.page_content.startswith('[Footnote') for d in ds)
+       assert len(ds) == 347 and len(notes) == 31
+       # No block may start with a bracketed opener, however it is spelled or cased:
+       # the EPUB has '[FOOTNOTE:' (a <p>) and the typo '[Footenote:' besides '[Footnote:'.
+       assert not any(re.match(r'^\s*\[\s*foot', d.page_content, re.I) for d in ds)
+       by_start = {n.page_content[:25]: n for n in notes}
+       assert by_start['It is needless to push ou'].metadata['locator'].endswith('to Section V, Part II, paragraph 2 (edition-specific)')
+       assert by_start['All men are equally liabl'].metadata['locator'].endswith('to Section VI, Part II, paragraph 6 (edition-specific)')
        assert not any(n.page_content.endswith(']') for n in notes)
        cicero = [n.metadata['reference_block_id'] for n in notes if n.page_content.startswith(
            ('The following passage of', "'Virtus autem", 'I suppose, if Cicero'))]
@@ -346,7 +352,7 @@ Run everything from the repo root. None of these steps creates an API client.
 
 1. **Prepare:** `.venv/bin/python ingest.py`. Expect:
    - 10448 chunks from 15 sources / 17 works;
-   - lines for the three new books: 598 → 698; 347 → 364 with `{'prose': 318, 'note': 29}`; 301 → 450 with `{'prose': 288, 'note': 13}`;
+   - lines for the three new books: 598 → 698; 347 → 364 with `{'prose': 316, 'note': 31}`; 301 → 450 with `{'prose': 288, 'note': 13}`;
    - "Offline preparation only".
 
    Write down the printed staging namespace; it is `<G5>` below.

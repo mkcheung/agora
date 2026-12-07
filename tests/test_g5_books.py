@@ -28,8 +28,13 @@ def test_locke_volume_two_labels():
 def test_hume_morals_sections_and_appendices():
     ds = parse_epub(ROOT / 'pg4320-images-3.epub', 'hume')
     notes = [d for d in ds if d.metadata['content_type'] == 'note']
-    assert len(ds) == 347 and len(notes) == 29
-    assert not any(d.page_content.startswith('[Footnote') for d in ds)
+    assert len(ds) == 347 and len(notes) == 31
+    # No block may start with a bracketed opener, however it is spelled or cased:
+    # the EPUB has '[FOOTNOTE:' (a <p>) and the typo '[Footenote:' besides '[Footnote:'.
+    assert not any(re.match(r'^\s*\[\s*foot', d.page_content, re.I) for d in ds)
+    by_start = {n.page_content[:25]: n for n in notes}
+    assert by_start['It is needless to push ou'].metadata['locator'].endswith('to Section V, Part II, paragraph 2 (edition-specific)')
+    assert by_start['All men are equally liabl'].metadata['locator'].endswith('to Section VI, Part II, paragraph 6 (edition-specific)')
     assert not any(n.page_content.endswith(']') for n in notes)
     cicero = [n.metadata['reference_block_id'] for n in notes if n.page_content.startswith(
         ('The following passage of', "'Virtus autem", 'I suppose, if Cicero'))]
