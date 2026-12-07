@@ -97,7 +97,7 @@ the active namespace and live validation results.
 
 New-book paragraph counters restart at each printed label path; the original
 profiles count across section changes within a chapter. All paragraph numbers
-are edition-specific. The twelve Gutenberg sources contain fourteen works by
+are edition-specific. The fifteen Gutenberg sources contain seventeen works by
 eight authors. Sam Harris remains deferred. See CORPUS_UPGRADE_PLAN.md for the
 generation and review sequence. Tables are preserved as tables and translator
 material is excluded from author-attributed passages.

@@ -1,6 +1,6 @@
 # Corpus G5 Plan: three more books, one upload, one quiz
 
-**Status (2026-12-06):** plan only. No repo code has been changed. You implement it by hand.
+**Status (2026-12-07): executed and live.** Namespace `epub-v1-af3618240dd4d0fc` is active (commit c431d94); quiz `r-20261207-011357` is the new baseline. Known gap: two Hume footnotes (`[FOOTNOTE:` in Section V Part II, `[Footenote:` in Section VI Part II) are stored as prose paragraphs; fixing them needs a new namespace and a re-upload.
 
 **Reviewed (2026-12-06):** an independent offline review applied this plan word for word to a fresh copy of the repo and ran all of Phase 4. It found two problems, both fixed below:
 - Phase 4 step 2 expected 0 failures before the golden file exists.
@@ -477,12 +477,12 @@ Revert the activation commit, or set `AGORA_NAMESPACE=epub-v1-493ca312bc082c7e`.
 
 ## Acceptance checklist
 
-- [ ] Phase 0: branch and tag; EPUBs downloaded, hashed and backed up.
-- [ ] Phase 1: `parsers.py` fixes, including §1.2b (Hume footnotes).
-- [ ] Phase 2: `ingest.py` entries.
-- [ ] Phase 3: tests.
-- [ ] Phase 4: `ingest.py` prints 15/17 and 10,448; suite has 0 failed and 0 skipped; `sheet check` gives 62 ok; activation check finds no missing authors; `g5_hashes.json` committed; namespace stable after commit.
-- [ ] Phase 5: upload complete; verify receipt written.
-- [ ] Phase 6: probes report saved and read.
-- [ ] Phase 7: one quiz; `compare` against r-20261125-185316; decision recorded.
-- [ ] Phase 8: merged, `config.py` switched, processes restarted.
+- [x] Phase 0: branch and tag; EPUBs downloaded, hashed and backed up.
+- [x] Phase 1: `parsers.py` fixes, including §1.2b (Hume footnotes).
+- [x] Phase 2: `ingest.py` entries.
+- [x] Phase 3: tests.
+- [x] Phase 4: `ingest.py` prints 15/17 and 10,448; suite has 0 failed and 0 skipped; `sheet check` gives 62 ok; activation check finds no missing authors; `g5_hashes.json` committed; namespace stable after commit.
+- [x] Phase 5: upload complete; verify receipt written.
+- [x] Phase 6: probes report saved and read.
+- [x] Phase 7: one quiz; `compare` against r-20261125-185316; decision recorded.
+- [x] Phase 8: merged, `config.py` switched, processes restarted.
