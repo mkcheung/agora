@@ -9,10 +9,10 @@ import {
 } from '../features/request/requestSlice'
 
 const MAX_PROMPT = 4000
-const dispatch = useDispatch()
-const canSubmit = useSelector()
 
 const RequestForm = () => {
+    const dispatch = useDispatch()
+    const canSubmit = useSelector()
     const [draft, setDraft] = useState('')
     const [validationError, setValidationError] = useState('')
     const handleChange = (e) => {
@@ -31,7 +31,7 @@ const RequestForm = () => {
             return setValidationError('Prompt length exceeded.')
         }
         dispatch(requestSubmitted({
-            requestId: crypto.randomUUID, prompt
+            requestId: crypto.randomUUID(), prompt
         }))
     }
 
