@@ -1,10 +1,18 @@
 import {
     useState
 } from 'react'
+import {
+    useDispatch, useSelector
+} from 'react-redux'
+import {
+    requestSubmitted
+} from '../features/request/requestSlice'
 
 const MAX_PROMPT = 4000
+const dispatch = useDispatch()
+const canSubmit = useSelector()
 
-const RequestForm = ({ onSubmitPrompt }) => {
+const RequestForm = () => {
     const [draft, setDraft] = useState('')
     const [validationError, setValidationError] = useState('')
     const handleChange = (e) => {
@@ -22,7 +30,9 @@ const RequestForm = ({ onSubmitPrompt }) => {
         if (prompt.length > MAX_PROMPT) {
             return setValidationError('Prompt length exceeded.')
         }
-        onSubmitPrompt(prompt)
+        dispatch(requestSubmitted({
+            requestId: crypto.randomUUID, prompt
+        }))
     }
 
     return (
@@ -30,7 +40,7 @@ const RequestForm = ({ onSubmitPrompt }) => {
             <label htmlFor='prompt'>Enter your question here:</label>
             <textarea id="prompt" value={draft} onChange={handleChange} rows={5} />
             {validationError && <p role="alert">{validationError}</p>}
-            <button type="submit">Send Request:</button>
+            <button type="submit" disabled={!canSubmit}>Send Request:</button>
         </form >
     )
 }
