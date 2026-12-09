@@ -7,12 +7,15 @@ import {
 import {
     requestSubmitted
 } from '../features/request/requestSlice'
+import {
+    selectCanSubmit
+} from '../features/request/selectors'
 
 const MAX_PROMPT = 4000
 
 const RequestForm = () => {
     const dispatch = useDispatch()
-    const canSubmit = useSelector()
+    const canSubmit = useSelector(selectCanSubmit)
     const [draft, setDraft] = useState('')
     const [validationError, setValidationError] = useState('')
     const handleChange = (e) => {

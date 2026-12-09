@@ -27,7 +27,11 @@ const requestSlice = createSlice({
             state.status = 'succeeded'
             state.result = result
         },
-        requestFailed(state, action) { }
+        requestFailed(state, action) {
+            if (action.payload.requestId !== state.requestId) return
+            state.status = 'failed'
+            state.error = action.payload.error
+        }
     }
 })
 

@@ -1,8 +1,9 @@
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Request, Depends
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
+from functools import cache
 
-from agora_service import INVALID_REQUEST, AgoraServiceError, ServiceResult, run_request
+from agora_service import INVALID_REQUEST, AgoraServiceError, Runner, ServiceResult, run_request
 from philosophy_query import app as philo_graph
 
 api = FastAPI(title="Agora API")
@@ -23,8 +24,13 @@ def service_error(request: Request, exc: AgoraServiceError) -> JSONResponse:
 def health():
     return {"status": "ok"}
 
+@cache
+def get_runner() -> Runner:
+    from philosophy_query import app
+    return app    
+
 
 # Sync on purpose: FastAPI runs it in a worker thread, so the blocking graph call doesn't stall other requests.
 @api.post("/api/inquiry")
-def inquiry(req_body: InquiryRequest) -> ServiceResult:
-    return run_request(req_body.prompt, runner=philo_graph)
+def inquiry(req_body: InquiryRequest, runner: Runner = Depends(get_runner)) -> ServiceResult:
+    return run_request(req_body.prompt, runner=runner)
