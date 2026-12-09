@@ -13,7 +13,7 @@ from bs4.element import PreformattedString
 from ebooklib import epub
 from langchain_core.documents import Document
 
-PARSER_VERSION = "5"
+PARSER_VERSION = "6"
 ROMAN = {"I": 1, "V": 5, "X": 10, "L": 50, "C": 100, "D": 500, "M": 1000}
 CHAPTER_RE = re.compile(r"^CHAPTER\.?\s+([IVXLCDM]+|\d+)\b\.?\s*(.*)$", re.IGNORECASE)
 DIVISION_RE = re.compile(r"^(BOOK|PART)\s+([IVXLCDM]+|\d+)\b\.?\s*(.*)$", re.IGNORECASE)
@@ -22,11 +22,59 @@ PROFILES = {"pg7370": "treatise", "pg10615": "essay", "pg3207": "hobbes",
             "pg11224": "mill", "pg27083": "mill", "pg34901": "mill",
             "pg15679": "burke", "pg3300": "smith", "pg3420": "wollstonecraft",
             "pg4280": "critique", "pg5682": "groundwork", "pg9662": "hume",
-            "pg10616": "essay", "pg4320": "hume", "pg5669": "mill"}
+            "pg10616": "essay", "pg4320": "hume", "pg5669": "mill",
+            "pg989": "spinoza", "pg990": "spinoza", "pg991": "spinoza", "pg992": "spinoza",
+            "pg46333": "rousseau", "pg49726": "voltaire", "pg3742": "paine", "pg3743": "paine",
+            "pg67363": "tms", "pg58700": "beccaria"}
 # Legacy profiles share one heading/text path; new profiles use profile_heading/new_text.
 LEGACY_PROFILES = {"treatise", "essay", "hobbes", "mill", "burke"}
-NEW_PROFILES = {"smith", "wollstonecraft", "critique", "groundwork", "hume"}
-TITLE_OVERRIDES = {"pg3420": "A Vindication of the Rights of Woman"}
+NEW_PROFILES = {"smith", "wollstonecraft", "critique", "groundwork", "hume",
+                "spinoza", "rousseau", "voltaire", "paine", "tms", "beccaria"}
+TITLE_OVERRIDES = {"pg3420": "A Vindication of the Rights of Woman",
+                   # Spinoza's treatise ships as four Gutenberg files; they form one work.
+                   "pg989": "A Theologico-Political Treatise", "pg990": "A Theologico-Political Treatise",
+                   "pg991": "A Theologico-Political Treatise", "pg992": "A Theologico-Political Treatise",
+                   "pg49726": "A Treatise on Toleration", "pg3742": "Rights of Man",
+                   "pg3743": "The Age of Reason",
+                   # Gutenberg's only copy is the 1777 Dublin printing: the pre-1790 text, whose
+                   # Part VI is the 1790 edition's Part VII. The title keeps citations honest (no parentheses:
+                   # the classifier copies titles exactly and reads parentheses as other names).
+                   "pg67363": "The Theory of Moral Sentiments, 1777 Text",
+                   "pg58700": "On Crimes and Punishments"}
+# pg58700's dc:creator is the translator-commentator (Farrer); only Beccaria's text is selected.
+AUTHOR_OVERRIDES = {"pg58700": "Cesare Beccaria"}
+# Volunteer sentence numbers "(12)" / "(16:31)" open a sentence; Elwes' own "(1)," enumerations do not.
+SPINOZA_NUMBER_RE = re.compile(r"(?<!\w)\((?:\d+:)?\d+\)\s*(?=[A-Z0-9\"“‘'(\[])")
+SPINOZA_MARKER_RE = re.compile(r"\s*\[Endnote (\d+)\]")
+SPINOZA_NOTE_RE = re.compile(r"^\[?Endnote (\d+)\]?\.?\s*")  # "[Endnote 32]" has no period
+# Three endnotes are marked in the body only by a bare "(N)"; found by hand in pg989/pg990.
+SPINOZA_BARE_MARKERS = {"constancy(3)": 3, "self-evident (6)": 6, "writings (17)": 17}
+# Volunteer section markers "[16:1]" (pg992) are not Spinoza's text either.
+SPINOZA_SECTION_RE = re.compile(r"\s*\[\d+:\w+\]")
+# Conway's 1896 notes sit inline in square brackets, signed "—Editor." (Paine's own are signed
+# "—Author." and stay); the redactor also left one bracketed remark.
+PAINE_EDITOR_NOTE_RE = re.compile(r"\s*\[(?:Here Mr\. Paine includes[^\[\]]*|[^\[\]]*—\s*Editor\.(?:\s*\(Conway\))?)\]")
+PAINE_EDITOR_TAIL_RE = re.compile(r"—\s*Editor\.(?:\s*\(Conway\))?\]$")
+# Rights of Man prints these section titles as <pre> blocks rather than headings.
+PAINE_PRE_HEADINGS = {"DECLARATION OF THE RIGHTS OF MAN AND OF CITIZENS BY THE NATIONAL ASSEMBLY OF FRANCE":
+                          "Declaration of the Rights of Man and of Citizens",  # quoted by Paine, not his words
+                      "MISCELLANEOUS CHAPTER": "Miscellaneous Chapter", "CONCLUSION": "Conclusion",
+                      "TO M. DE LA FAYETTE": "Dedication to M. de la Fayette"}
+PAINE_END_LINES = {"END OF PART I.", "-END OF PART II.-", "END OF PART II"}
+ROUSSEAU_WORKS = {
+    "THE SOCIAL CONTRACT": ("social_contract", "The Social Contract"),
+    "HAS THE RESTORATION OF THE ARTS AND SCIENCES HAD A PURIFYING EFFECT UPON MORALS?":
+        ("arts_and_sciences", "A Discourse on the Arts and Sciences"),
+    "WHAT IS THE ORIGIN OF INEQUALITY AMONG MEN, AND IS IT AUTHORISED BY NATURAL LAW?":
+        ("inequality", "A Discourse on the Origin of Inequality"),
+    "A DISCOURSE ON POLITICAL ECONOMY": ("political_economy", "A Discourse on Political Economy"),
+}
+# Headings that are subtitles, epigraphs or imprint lines inside Rousseau's works.
+ROUSSEAU_PASS = {"OR", "PRINCIPLES OF POLITICAL", "RIGHT", "FŒDERIS ÆQUAS", "DICAMUS LEGES. (VERGIL, ÆNEID XI.)",
+                 "WHICH WON THE PRIZE AT THE ACADEMY OF DIJON IN 1750, ON THIS QUESTION PROPOSED BY THE ACADEMY:",
+                 "BARBARAS HIS EGO SUM, QUI NON INTELLIGOR ILLIS.—OVID.", "DECIPIMUR SPECIE RECTI.—HORACE.",
+                 "ON A SUBJECT PROPOSED BY THE ACADEMY OF DIJON:", "TO THE", "REPUBLIC OF GENEVA",
+                 "ON THE ORIGIN AND FOUNDATION OF THE INEQUALITY OF MANKIND"}
 # The Essay ships as two Gutenberg volumes that share the essay profile.
 ESSAY_VOLUMES = {"pg10615": "Volume 1", "pg10616": "Volume 2"}
 # pg5669 endnotes read "N () [ text ]" once the return link is stripped; a note may
@@ -63,7 +111,14 @@ BURKE_OTHER_SPEAKERS = (
 CRITIQUE_TRANSLATOR_NOTES = {"linknote-28", "linknote-29", "linknote-30", "linknote-31",
                              "linknote-33", "linknote-70"}
 EXCLUDED_NOTES = {"burke": ("editorial/transcriber note", BURKE_EDITORIAL_NOTES),
-                  "critique": ("translator note", CRITIQUE_TRANSLATOR_NOTES)}
+                  "critique": ("translator note", CRITIQUE_TRANSLATOR_NOTES),
+                  # Cole's English for Rousseau's Ovid epigraph (the epigraph is not selected).
+                  "rousseau": ("translator note", {"Footnote_1_49"}),
+                  # Farrer's textual note on chapter 30 ("In the original manuscript ...").
+                  "beccaria": ("editor note", {"Footnote_67"}),
+                  # Translator/1901 editor notes, not Voltaire's: fn05 explains Paris customs "for the
+                  # English reader", fn14/fn29 update the facts, fn51 corrects "the author".
+                  "voltaire": ("editor note", {"fn05", "fn14", "fn29", "fn51"})}
 WOLLSTONECRAFT_VERSE = {"id00116", "id00119", "id00142", "id00177", "id00255",
                         "id00267", "id00391", "id00519", "id00814", "id00531"}
 WOLLSTONECRAFT_NOTE_RE = re.compile(r"^\(\*?Footnote\.\s*")
@@ -217,7 +272,7 @@ def preserved_lines(element):
 def new_text(element, profile):
     if element.name == 'table':
         return block_text(element)
-    if element.name == 'pre' and profile == 'critique' or 'pre' in element.get('class', []):
+    if element.name == 'pre' and profile in ('critique', 'paine') or 'pre' in element.get('class', []):
         return preserved_lines(element)
     if is_verse(element):
         return block_text(element)
@@ -231,6 +286,17 @@ def new_text(element, profile):
         text = text.replace('*', '').strip()
     if profile == 'hume':
         text = re.sub(r'^Footnote\s+\d+:\s*(?:\(return\))?\s*', '', text)
+    if profile == 'spinoza':
+        text = SPINOZA_NOTE_RE.sub('', text, count=1)
+        for marker in SPINOZA_BARE_MARKERS:
+            text = text.replace(marker, marker.split('(')[0].rstrip())
+        text = text.replace(', [Endnore 6],', ',')  # a misspelt, misplaced copy of note 6's marker
+        text = SPINOZA_SECTION_RE.sub('', SPINOZA_MARKER_RE.sub('', text))
+        text = SPINOZA_NUMBER_RE.sub('', text).strip()
+    if profile == 'voltaire':
+        text = text.replace('\u00ad', '')
+    if profile == 'paine':
+        text = PAINE_EDITOR_NOTE_RE.sub('', text).strip()
     return text
 
 
@@ -273,8 +339,152 @@ def profile_heading(profile, element, state, context):
             state['division'] = label
         context['base'] = None
         context['active'] = True
+    if profile == 'voltaire':
+        text = text.replace('\u00ad', '')
+        upper = text.upper()
     chapter = CHAPTER_RE.match(text)
-    if profile == 'smith':
+    if profile == 'spinoza':
+        match = re.match(r'^(?:\[\d+:\d+\]\s*)?CHAPTER\s+([IVXL]+)\b\.?\s*(?:-\s*)?(.*?)\.?$', text, re.IGNORECASE)
+        if upper.startswith('PREFACE'):
+            division()
+            state['heading'] = 'Preface'
+        elif match:
+            division()
+            state['chapter'] = roman_to_int(match[1])
+            if match[2]:
+                state['chapter_title'] = match[2]
+        elif upper.startswith("AUTHOR'S ENDNOTES"):
+            context['endnotes'] = True  # the paragraphs that follow are notes, not prose
+        elif not context['active']:
+            return
+        else:
+            raise ValueError(f'Unrecognised Spinoza heading: {text}')
+    elif profile == 'rousseau':
+        if upper in ROUSSEAU_WORKS:
+            division()
+            work_key, work_title = ROUSSEAU_WORKS[upper]
+            state.update(work=work_title, work_id=state['source_id'] + ':' + work_key)
+            context['active'] = work_key == 'political_economy'  # the others open with a heading
+        elif upper == 'A DISCOURSE':
+            context['active'] = False  # the work-naming subtitle follows
+        elif upper in {'FOREWORD', 'PREFACE', 'DEDICATION'} and 'work_id' in state and state['work_id'] != state['source_id'] + ':main':
+            division()
+            state['heading'] = upper.title()
+        elif not context['active']:
+            return
+        elif upper in ROUSSEAU_PASS:
+            pass
+        elif match := re.match(r'^BOOK\s+([IVX]+)$', upper):
+            clear('chapter', 'chapter_title', 'heading')
+            state['book'] = 'Book ' + match[1]
+        elif chapter:
+            clear('heading', 'chapter_title')
+            set_chapter(state, chapter)
+            context['await_title'] = True
+        elif context.pop('await_title', False):
+            state['chapter_title'] = text
+        elif upper in {'THE FIRST PART', 'THE SECOND PART'}:
+            clear('heading')
+            state['part'] = 'Part I' if 'FIRST' in upper else 'Part II'
+        elif upper == 'APPENDIX':
+            clear('part')
+            state['heading'] = 'Appendix'
+        elif upper in {'MORAL EFFECTS OF THE ARTS AND SCIENCES', 'A DISSERTATION'}:
+            state['heading'] = 'Moral Effects of the Arts and Sciences' if upper.startswith('MORAL') else 'A Dissertation'
+        else:
+            raise ValueError(f'Unrecognised Rousseau heading: {text}')
+    elif profile == 'voltaire':
+        if upper == 'A TREATISE ON TOLERATION.':
+            division()
+        elif not context['active']:
+            return
+        elif chapter:
+            clear('heading')
+            set_chapter(state, chapter)
+            state['chapter_title'] = state.get('chapter_title', '').rstrip('.')
+        elif upper.startswith('FOOTNOTES TO A TREATISE ON TOLERATION'):
+            pass  # Voltaire's notes follow; they resolve to their paragraphs by link
+        elif element.name in {'h1', 'h2'}:
+            context['active'] = False  # the next work in the volume
+        else:
+            raise ValueError(f'Unrecognised Voltaire heading: {text}')
+    elif profile == 'paine':
+        # Part I/II are divisions and the prefaces and named sections are parts, so each is its own
+        # translation section (reader.STRUCTURAL_FIELDS); the locators read the same as headings would.
+        age = re.match(r'^THE AGE OF REASON\s*[—-]\s*PART (I|II)$', upper)
+        if upper.startswith("PAINE'S PREFACE TO THE ENGLISH EDITION"):
+            division('Part I')
+            state['part'] = 'Preface to the English Edition'
+        elif age:
+            division('Part ' + age[1])
+        elif upper.startswith('RIGHTS OF MAN. PART SECOND'):
+            division('Part II')
+            context['active'] = False  # the French translator's preface comes first
+        elif upper == 'PREFACE' and state.get('division') == 'Part II':
+            clear('chapter', 'chapter_title')
+            state['part'] = 'Preface'
+            context['active'] = True
+        elif not context['active']:
+            return
+        elif upper.startswith("PAINE'S PREFACE TO THE FRENCH EDITION"):
+            state['part'] = 'Preface to the French Edition'
+        elif upper.startswith('RIGHTS OF MAN. PART THE FIRST'):
+            clear('part')
+        elif upper == 'OBSERVATIONS ON THE DECLARATION OF RIGHTS':
+            state['part'] = 'Observations on the Declaration of Rights'
+        elif upper in {'BY THOMAS PAINE.', '(1792)', 'RIGHTS OF MAN PART II.', 'INTERSPERSED WITH MISCELLANEOUS OBSERVATIONS'}:
+            pass
+        elif upper == "FRENCH TRANSLATOR'S PREFACE.":
+            context['active'] = False
+        elif upper in {'INTRODUCTION.', 'RECAPITULATION', 'APPENDIX'}:
+            clear('chapter', 'chapter_title')
+            state['part'] = upper.rstrip('.').title()
+        elif chapter:
+            clear('part')
+            set_chapter(state, chapter)
+            state['chapter_title'] = state.get('chapter_title', '').rstrip('.')
+        elif upper.startswith("THE AUTHOR'S NOTES FOR PART ONE"):
+            pass  # Paine's endnotes follow as p.foot blocks
+        else:
+            raise ValueError(f'Unrecognised Paine heading: {text}')
+    elif profile == 'tms':
+        if match := re.match(r'^PART\s+([IVX]+)\.\s*(.*?)\.?$', text):
+            division('Part ' + match[1])
+            state['division_title'] = match[2]
+        elif not context['active']:
+            return
+        elif match := re.match(r'^SECTION\s+([IVX]+)\.', upper):
+            clear('part', 'chapter', 'chapter_title', 'heading')
+            state['part'] = 'Section ' + match[1]
+        elif match := re.match(r'^CHAP\.\s+([IVX]+)\.\s*(.*?)\.?$', text):
+            clear('heading')
+            state['chapter'] = roman_to_int(match[1])
+            state['chapter_title'] = match[2]
+        elif upper == 'INTRODUCTION.':
+            clear('chapter', 'chapter_title')
+            state['heading'] = 'Introduction'
+        elif upper.startswith('CONSIDERATIONS CONCERNING THE FIRST FORMATION OF LANGUAGES'):
+            context['active'] = False  # a separate dissertation, not the Theory
+        else:
+            raise ValueError(f'Unrecognised Theory of Moral Sentiments heading: {text}')
+    elif profile == 'beccaria':
+        if upper == 'DEI DELITTI E DELLE PENE.':
+            division()
+            context['active'] = False  # title-page lines and Bacon's epigraph come first
+        elif upper == 'TO THE READER.':
+            state['heading'] = 'To the Reader'
+            context['active'] = True
+        elif not context['active']:
+            return  # Farrer's preface, essays and their footnotes
+        elif chapter:
+            clear('heading')
+            set_chapter(state, chapter)
+            state['chapter_title'] = state.get('chapter_title', '').rstrip('.')
+        elif upper == 'FOOTNOTES':
+            pass
+        else:
+            raise ValueError(f'Unrecognised Beccaria heading: {text}')
+    elif profile == 'smith':
         if upper == 'INTRODUCTION AND PLAN OF THE WORK.':
             state['heading'] = 'Introduction and Plan of the Work'
             context['active'] = True
@@ -426,7 +636,7 @@ def content_type(element, profile):
     if is_verse(element) or is_wollstonecraft_verse(profile, element):
         return "verse"
     if (element.name == "table" or "pre" in element.get("class", [])
-            or element.name == "pre" and profile in {"critique", "hobbes"}):
+            or element.name == "pre" and profile in {"critique", "hobbes", "paine"}):
         return "table"
     return "prose"
 
@@ -454,6 +664,7 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
     if not creators or not titles:
         raise ValueError(f"Missing author/work metadata: {path}")
     author, collection = clean(creators[0][0]), TITLE_OVERRIDES.get(source_id, clean(titles[0][0]))
+    author = AUTHOR_OVERRIDES.get(source_id, author)
     new = profile in NEW_PROFILES
     context = {"active": False, "base": None}
     pending_headings, run_ins = [], []
@@ -471,6 +682,7 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
     last_doc = None
     note_owner = None
     hume_note_open = False
+    spinoza_markers, spinoza_last_note_owner = {}, None
 
     def exclude(reason, href, position, text):
         locations.append({"reason": reason, "source_href": href,
@@ -528,6 +740,18 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
                 active = True
             if kind == "excluded":
                 exclude("navigation/license/formatting", href, position, raw)
+                continue
+            if kind == "text" and active and profile == 'tms':
+                if upper in {'THE END.', 'THE END'}:
+                    active = context['active'] = False
+                exclude('unmarked line (structure note or verse fragment)', href, position, raw)
+                continue
+            if kind == "text" and profile == 'voltaire' and element.find_parent(class_='caption') is not None:
+                exclude('illustration caption', href, position, raw)
+                continue
+            if kind == "text" and profile == 'voltaire' and element.find_parent(class_='transnote') is not None:
+                active = context['active'] = False  # the transcriber's notes close the volume
+                exclude('transcriber note', href, position, raw)
                 continue
             if kind == "text":
                 if active:
@@ -588,6 +812,18 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
                         state["heading"] = raw
                 exclude("structural heading", href, position, raw)
                 continue
+            if profile == 'paine' and element.name == 'pre' and upper in PAINE_PRE_HEADINGS:
+                reset('chapter', 'chapter_title', 'part')
+                state['part'] = PAINE_PRE_HEADINGS[upper]
+                active = context['active'] = True  # the Lafayette dedication follows an unselected preface
+                exclude('structural heading', href, position, raw)
+                continue
+            if profile == 'paine' and active and upper in PAINE_END_LINES:
+                exclude('end marker', href, position, raw)
+                continue
+            if profile == 'paine' and active and upper in {'THOMAS PAINE', 'THOMAS PAINE.'}:
+                exclude('author signature', href, position, raw)
+                continue
             if not active:
                 exclude("unselected front matter/editorial/appendix", href, position, raw)
                 continue
@@ -615,8 +851,21 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
             if profile == 'groundwork' and element.name == 'pre' and raw.startswith('*'):
                 notes.append((element, href, position, last_doc))
                 continue
-            if profile == 'mill' and 'foot' in element.get('class', []):
+            if profile in ('mill', 'paine') and 'foot' in element.get('class', []):
                 notes.append((element, href, position, last_doc))
+                continue
+            if profile == 'paine' and PAINE_EDITOR_TAIL_RE.search(raw) and '[' not in raw:
+                exclude('editor note', href, position, raw)  # the tail of a note opened earlier
+                continue
+            if profile == 'spinoza' and context.get('endnotes'):
+                if number := SPINOZA_NOTE_RE.match(raw):
+                    owner = spinoza_markers.get(int(number[1]))  # None leaves the note unresolved: loud
+                    notes.append((element, href, position, owner))
+                    spinoza_last_note_owner = owner
+                elif re.match(r'^\((?:\d+:)?\d+\)', raw) and spinoza_last_note_owner is not None:
+                    notes.append((element, href, position, spinoza_last_note_owner))  # a note's next paragraph
+                else:
+                    exclude('endnote area label', href, position, raw)
                 continue
             if profile == 'hume' and source_id == 'pg4320' and (hume_note_open or HUME_NOTE_OPEN.match(raw)):
                 notes.append((element, href, position, last_doc))
@@ -663,6 +912,12 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
             doc = make_doc(element, text, href, position, meta, content_type(element, profile))
             documents.append(doc)
             last_doc = doc
+            if profile == 'spinoza':
+                for marker in SPINOZA_MARKER_RE.findall(raw):
+                    spinoza_markers.setdefault(int(marker), doc)
+                for marker, number in SPINOZA_BARE_MARKERS.items():
+                    if marker in raw:
+                        spinoza_markers.setdefault(number, doc)
             register(element, href, doc)
             for pending, pending_href, *_ in pending_headings + run_ins:
                 register(pending, pending_href, doc)
@@ -685,11 +940,11 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
             if owner is None:
                 owner = next((anchor_docs[t] for a in element.find_all("a", href=True)
                               if (t := resolve_href(href, a["href"])) in anchor_docs), None)
-            if owner is None and ("note" in element.get("class", []) or profile in {"wollstonecraft", "groundwork"}):
+            if owner is None and ("note" in element.get("class", []) or profile in {"wollstonecraft", "groundwork", "spinoza"}):
                 owner = preceding
             if owner is None and profile == 'hume' and source_id == 'pg4320':
                 owner = preceding
-            if (owner is None and profile == 'mill' and 'foot' in element.get('class', [])
+            if (owner is None and profile in ('mill', 'paine') and 'foot' in element.get('class', [])
                     and element.find('a', href=True) is None):
                 owner = previous_owner  # an unnumbered paragraph continues the note before it
             previous_owner = owner
@@ -697,6 +952,10 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
                 pending.append((element, href, position, preceding))
                 continue
             text = selected_text(element, profile)
+            if profile in ('tms', 'voltaire'):
+                text = re.sub(r'^\d+\.?\s+', '', text, count=1)  # the printed note number
+            if profile == 'paine' and 'foot' in element.get('class', []):
+                text = MILL_ENDNOTE_OPEN.sub('', text, count=1).removesuffix(']').rstrip()
             if profile == 'mill':
                 text = text.removeprefix(': ')
                 if 'foot' in element.get('class', []):

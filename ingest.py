@@ -33,6 +33,12 @@ WORKS = [
       for n, profile in [(3300, "smith"), (3420, "wollstonecraft"), (4280, "critique"),
                          (5682, "groundwork"), (9662, "hume"),
                          (10616, "essay"), (4320, "hume"), (5669, "mill")]],
+    # G6. Spinoza's treatise is four files in reading order; reader.py joins them by title.
+    *[{"file": f"pg{n}-images-3.epub", "profile": "spinoza", "works": 1} for n in (989, 990, 991, 992)],
+    {"file": "pg46333-images-3.epub", "profile": "rousseau", "works": 4},
+    *[{"file": f"pg{n}-images-3.epub", "profile": profile, "works": 1}
+      for n, profile in [(49726, "voltaire"), (3742, "paine"), (3743, "paine"),
+                         (67363, "tms"), (58700, "beccaria")]],
 ]
 REQUIRED_METADATA = ("author", "work", "source_id", "work_id", "block_id",
                      "passage_id", "locator", "source_href", "source_block", "corpus_version")
@@ -55,6 +61,19 @@ QUESTIONS = {
     "pg15679:nabob_of_arcots_private_debts": "How do the Nabob of Arcot's debts affect the Carnatic?",
     "pg15679:substance_of_the_speech": "What does Burke say about the French Revolution and the British constitution?",
     "pg15679:reflections": "Why does Burke criticize the French Revolution?",
+    "pg989": "How did the prophets know that what they perceived came from God?",
+    "pg990": "Can a miracle contrary to the order of nature prove the existence of God?",
+    "pg991": "Is theology the handmaid of reason, or reason the handmaid of theology?",
+    "pg992": "Why should a free state let every man think what he likes and say what he thinks?",
+    "pg46333:social_contract": "How can a person unite with others and still obey only himself?",
+    "pg46333:arts_and_sciences": "Has the restoration of the arts and sciences purified morals?",
+    "pg46333:inequality": "What is the origin of inequality among men?",
+    "pg46333:political_economy": "How should public economy follow the general will?",
+    "pg49726": "Is intolerance a natural or a human right?",
+    "pg3742": "What natural rights does a man keep when he enters society?",
+    "pg3743": "Why does Paine reject revelation as a ground of religious belief?",
+    "pg67363": "How does sympathy shape our judgements of the conduct of others?",
+    "pg58700": "Why should punishments be certain and proportioned to crimes rather than severe?",
 }
 
 

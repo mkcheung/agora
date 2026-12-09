@@ -54,6 +54,9 @@ max_quoted_fraction = 0.5          # the transcriber turned Hobbes's italics int
 quoted_text_is_other_speaker = true
 three_points_min_chars = 900
 
+[authors."Thomas Paine"]
+quoted_text_is_other_speaker = true   # Rights of Man quotes Burke at length: quoted words are Burke's, not Paine's
+
 # Paragraph-level exclusions found by the survey (section 8). Phase A1 resolves and verifies every entry.
 [[eligibility.denylist]]
 work_id = "pg7370:main"
@@ -198,3 +201,9 @@ reason = "Fordyce quoted directly"
 work_id = "pg3420:main"
 locator_regex = "^Chapter 5, §3, paragraph (4|7|8|9|14|16|19|20) \\("
 reason = "Gregory quotation or mixed quotation/commentary"
+
+# G6: the Declaration of the Rights of Man is the National Assembly's text, quoted in full in Rights of Man.
+[[eligibility.denylist]]
+work_id = "pg3742:main"
+locator_regex = "^Part I, Declaration of the Rights of Man and of Citizens,"
+reason = "the National Assembly's Declaration, which Paine quotes in full"
