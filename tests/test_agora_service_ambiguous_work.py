@@ -1,6 +1,7 @@
-"""A read request that names an author with several readable works ("I want to read Adam Smith")
-makes translate raise ValueError("Only one work can be translated at a time."). The service turns
-exactly that error into a message asking for one work; every other ValueError still propagates."""
+"""When the classifier picks no single readable work, translate raises ValueError("Only one work can be
+translated at a time."): for an author with several readable works ("I want to read Adam Smith") and for
+a work that isn't in the corpus ("Translate Rousseau's Emile"). The service turns exactly that error into
+a message asking for one readable work; every other ValueError still propagates."""
 import importlib
 
 import pytest
@@ -34,13 +35,15 @@ def make_client(monkeypatch):
     api.api.dependency_overrides.clear()
 
 
-def test_ambiguous_work_error_becomes_a_message(make_client):
+@pytest.mark.parametrize("prompt", ["I want to read Adam Smith", "Translate Rousseau's Emile"])
+def test_ambiguous_work_error_becomes_a_message(make_client, prompt):
     runner = RaisingRunner(ValueError(AMBIGUOUS_WORK_ERROR))
-    response = make_client(runner).post("/api/inquiry", json={"prompt": "I want to read Adam Smith"})
+    response = make_client(runner).post("/api/inquiry", json={"prompt": prompt})
     assert response.status_code == 200
     body = response.json()
     assert body["kind"] == "message"
     assert "Translate Adam Smith's The Theory of Moral Sentiments" in body["text"]
+    assert "one work that can be read" in body["text"]  # neutral: right for an unlisted work too
     assert runner.calls == 1
 
 

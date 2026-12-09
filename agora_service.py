@@ -6,9 +6,11 @@ INTERNAL_ERROR = "INTERNAL_ERROR"
 ErrorCode = Literal["INVALID_REQUEST", "INTERNAL_ERROR"]
 
 AMBIGUOUS_WORK_ERROR = "Only one work can be translated at a time."
+# translate raises AMBIGUOUS_WORK_ERROR whenever the classifier picks no single readable work: an author
+# with several works ("I want to read Adam Smith") or a work that isn't in the corpus. The message covers both.
 AMBIGUOUS_WORK_MESSAGE = (
-    "Please name the one work you'd like to read, for example: "
-    "\"Translate Adam Smith's The Theory of Moral Sentiments\"."
+    "I couldn't tell which single work to open. Please name one work that can be read here, "
+    "for example: \"Translate Adam Smith's The Theory of Moral Sentiments\"."
 )
 
 
@@ -63,7 +65,7 @@ def run_request(prompt: str, runner: Runner) -> ServiceResult:
     try:
         raw_result = runner.invoke({"question": prompt})
     except ValueError as exc:
-        # translate raises this when the request names an author with several readable works but no title
+        # translate raises this when no single readable work was chosen
         if str(exc) != AMBIGUOUS_WORK_ERROR:
             raise
         return {"kind": "message", "text": AMBIGUOUS_WORK_MESSAGE}
