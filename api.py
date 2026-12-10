@@ -4,7 +4,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from functools import cache
 
 from agora_service import INTERNAL_ERROR, INVALID_REQUEST, AgoraServiceError, Runner, ServiceResult, run_request
-import logger
+import logging
 logger = logging.getLogger(__name__)
 
 api = FastAPI(title="Agora API")

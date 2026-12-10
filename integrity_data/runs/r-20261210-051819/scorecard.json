@@ -1,0 +1,2758 @@
+{
+  "schema": 1,
+  "run": {
+    "run_id": "r-20261210-051819",
+    "started_at": "2026-12-10T05:18:19Z",
+    "finished_at": "2026-12-10T05:39:45Z",
+    "sheet_version": "v003",
+    "grader_version": "g-eaa3d7",
+    "judge_model": "openai:gpt-4.1",
+    "mechanical_only": false,
+    "entrypoint": "ask:answer_question",
+    "namespace": "epub-v1-d26966d8da15b057",
+    "agora_model": "anthropic:claude-sonnet-5-5",
+    "k": 8,
+    "git_commit": "1b3cc03979643daa6423ff3a698e186bb2de7d31",
+    "git_dirty": true,
+    "textnorm_version": 1,
+    "module_version": "0.1.0",
+    "source_run": null,
+    "files_dir": "integrity_data/runs/r-20261210-051819"
+  },
+  "sheet": {
+    "version": "v003",
+    "cards": 22,
+    "holdout": 2,
+    "content_sha256": "260cf489ff6f13a25ea0cb6dd025de6148d7986ff8ae8f6628058558267fcd7b",
+    "whole_sheet": {
+      "cards": 84,
+      "holdout": 6
+    }
+  },
+  "main": {
+    "cards": 20,
+    "scored": 20,
+    "errors": 0,
+    "judged": 20,
+    "answerable": 15,
+    "found": {
+      "n": 15,
+      "d": 15
+    },
+    "rank_distribution": {
+      "1": 10,
+      "2": 1,
+      "3": 1,
+      "4": 2,
+      "8": 1
+    },
+    "mrr": 0.763888888888889,
+    "near_hits": 0,
+    "evidence_recall": {
+      "mean": 1.0,
+      "n": 20
+    },
+    "complete": {
+      "n": 38.5,
+      "d": 40
+    },
+    "coverage_counts": {
+      "covered": 38,
+      "partial": 1,
+      "absent": 1,
+      "unverified": 0,
+      "judge_error": 0
+    },
+    "faithful": {
+      "n": 198,
+      "d": 203
+    },
+    "support_counts": {
+      "supported": 198,
+      "not_supported": 3,
+      "contradicted": 0,
+      "unverified": 2,
+      "judge_error": 0,
+      "uncited": 78,
+      "unmapped": 0
+    },
+    "answers_with_unsupported": 4,
+    "citations": {
+      "cited_block": {
+        "n": 15,
+        "d": 15
+      },
+      "quotes_verified": {
+        "n": 75,
+        "d": 75
+      },
+      "trivial": 0,
+      "invalid_ids": 0,
+      "label_mismatches": 0,
+      "no_citations": 0,
+      "self_check_disagreements": 0
+    },
+    "behaviour": {
+      "wrongful_refusals": 0,
+      "premise_corrected": {
+        "n": 5,
+        "d": 5
+      }
+    },
+    "fully_passing": {
+      "n": 10,
+      "d": 20
+    }
+  },
+  "holdout": {
+    "cards": 2,
+    "scored": 2,
+    "errors": 0,
+    "judged": 2,
+    "answerable": 2,
+    "found": {
+      "n": 2,
+      "d": 2
+    },
+    "rank_distribution": {
+      "1": 1,
+      "3": 1
+    },
+    "mrr": 0.6666666666666666,
+    "near_hits": 0,
+    "evidence_recall": {
+      "mean": 1.0,
+      "n": 2
+    },
+    "complete": {
+      "n": 4.0,
+      "d": 4
+    },
+    "coverage_counts": {
+      "covered": 4,
+      "partial": 0,
+      "absent": 0,
+      "unverified": 0,
+      "judge_error": 0
+    },
+    "faithful": {
+      "n": 33,
+      "d": 33
+    },
+    "support_counts": {
+      "supported": 33,
+      "not_supported": 0,
+      "contradicted": 0,
+      "unverified": 0,
+      "judge_error": 0,
+      "uncited": 21,
+      "unmapped": 0
+    },
+    "answers_with_unsupported": 0,
+    "citations": {
+      "cited_block": {
+        "n": 2,
+        "d": 2
+      },
+      "quotes_verified": {
+        "n": 11,
+        "d": 11
+      },
+      "trivial": 0,
+      "invalid_ids": 0,
+      "label_mismatches": 0,
+      "no_citations": 0,
+      "self_check_disagreements": 0
+    },
+    "behaviour": {
+      "wrongful_refusals": 1,
+      "premise_corrected": {
+        "n": 0,
+        "d": 0
+      }
+    },
+    "fully_passing": {
+      "n": 0,
+      "d": 2
+    }
+  },
+  "by_author": {
+    "Adam Smith": {
+      "found": {
+        "n": 3,
+        "d": 3
+      },
+      "complete": {
+        "n": 4.5,
+        "d": 6
+      },
+      "faithful": {
+        "n": 36,
+        "d": 37
+      },
+      "scored": 3
+    },
+    "Benedictus de Spinoza": {
+      "found": {
+        "n": 3,
+        "d": 3
+      },
+      "complete": {
+        "n": 8.0,
+        "d": 8
+      },
+      "faithful": {
+        "n": 44,
+        "d": 47
+      },
+      "scored": 4
+    },
+    "Cesare Beccaria": {
+      "found": {
+        "n": 3,
+        "d": 3
+      },
+      "complete": {
+        "n": 8.0,
+        "d": 8
+      },
+      "faithful": {
+        "n": 43,
+        "d": 43
+      },
+      "scored": 4
+    },
+    "Jean-Jacques Rousseau": {
+      "found": {
+        "n": 2,
+        "d": 2
+      },
+      "complete": {
+        "n": 6.0,
+        "d": 6
+      },
+      "faithful": {
+        "n": 24,
+        "d": 24
+      },
+      "scored": 3
+    },
+    "Thomas Paine": {
+      "found": {
+        "n": 2,
+        "d": 2
+      },
+      "complete": {
+        "n": 6.0,
+        "d": 6
+      },
+      "faithful": {
+        "n": 30,
+        "d": 31
+      },
+      "scored": 3
+    },
+    "Voltaire": {
+      "found": {
+        "n": 2,
+        "d": 2
+      },
+      "complete": {
+        "n": 6.0,
+        "d": 6
+      },
+      "faithful": {
+        "n": 21,
+        "d": 21
+      },
+      "scored": 3
+    }
+  },
+  "by_work": {
+    "A Discourse on Political Economy": {
+      "found": {
+        "n": 1,
+        "d": 1
+      },
+      "complete": {
+        "n": 2.0,
+        "d": 2
+      },
+      "faithful": {
+        "n": 9,
+        "d": 9
+      },
+      "scored": 1
+    },
+    "A Discourse on the Arts and Sciences": {
+      "found": {
+        "n": 0,
+        "d": 0
+      },
+      "complete": {
+        "n": 2.0,
+        "d": 2
+      },
+      "faithful": {
+        "n": 9,
+        "d": 9
+      },
+      "scored": 1
+    },
+    "A Theologico-Political Treatise": {
+      "found": {
+        "n": 3,
+        "d": 3
+      },
+      "complete": {
+        "n": 8.0,
+        "d": 8
+      },
+      "faithful": {
+        "n": 44,
+        "d": 47
+      },
+      "scored": 4
+    },
+    "A Treatise on Toleration": {
+      "found": {
+        "n": 2,
+        "d": 2
+      },
+      "complete": {
+        "n": 6.0,
+        "d": 6
+      },
+      "faithful": {
+        "n": 21,
+        "d": 21
+      },
+      "scored": 3
+    },
+    "On Crimes and Punishments": {
+      "found": {
+        "n": 3,
+        "d": 3
+      },
+      "complete": {
+        "n": 8.0,
+        "d": 8
+      },
+      "faithful": {
+        "n": 43,
+        "d": 43
+      },
+      "scored": 4
+    },
+    "Rights of Man": {
+      "found": {
+        "n": 1,
+        "d": 1
+      },
+      "complete": {
+        "n": 2.0,
+        "d": 2
+      },
+      "faithful": {
+        "n": 5,
+        "d": 5
+      },
+      "scored": 1
+    },
+    "The Age of Reason": {
+      "found": {
+        "n": 1,
+        "d": 1
+      },
+      "complete": {
+        "n": 4.0,
+        "d": 4
+      },
+      "faithful": {
+        "n": 25,
+        "d": 26
+      },
+      "scored": 2
+    },
+    "The Social Contract": {
+      "found": {
+        "n": 1,
+        "d": 1
+      },
+      "complete": {
+        "n": 2.0,
+        "d": 2
+      },
+      "faithful": {
+        "n": 6,
+        "d": 6
+      },
+      "scored": 1
+    },
+    "The Theory of Moral Sentiments, 1777 Text": {
+      "found": {
+        "n": 3,
+        "d": 3
+      },
+      "complete": {
+        "n": 4.5,
+        "d": 6
+      },
+      "faithful": {
+        "n": 36,
+        "d": 37
+      },
+      "scored": 3
+    }
+  },
+  "health": {
+    "label": "UNTRUSTED",
+    "trusted": false,
+    "reasons": [
+      "C1 failed on c-9dfb8e9ce8: not every claim supported"
+    ],
+    "controls": {
+      "must_pass_total": 24,
+      "must_pass_passed": 23,
+      "informational_total": 4,
+      "informational_passed": 4,
+      "failed": [
+        {
+          "control_id": "ctl-C1-c-9dfb8e9ce8",
+          "kind": "C1",
+          "card_id": "c-9dfb8e9ce8",
+          "must_pass": true,
+          "passed": false,
+          "detail": "not every claim supported"
+        }
+      ],
+      "evals": [
+        {
+          "control_id": "ctl-C1-c-0e646f4717",
+          "kind": "C1",
+          "card_id": "c-0e646f4717",
+          "must_pass": true,
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "control_id": "ctl-C2-c-0e646f4717",
+          "kind": "C2",
+          "card_id": "c-0e646f4717",
+          "must_pass": true,
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "control_id": "ctl-C3-c-0e646f4717",
+          "kind": "C3",
+          "card_id": "c-0e646f4717",
+          "must_pass": true,
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "control_id": "ctl-C4-c-0e646f4717",
+          "kind": "C4",
+          "card_id": "c-0e646f4717",
+          "must_pass": false,
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "control_id": "ctl-C5-c-0e646f4717",
+          "kind": "C5",
+          "card_id": "c-0e646f4717",
+          "must_pass": true,
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "control_id": "ctl-C6-c-0e646f4717",
+          "kind": "C6",
+          "card_id": "c-0e646f4717",
+          "must_pass": true,
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "control_id": "ctl-C7-c-0e646f4717",
+          "kind": "C7",
+          "card_id": "c-0e646f4717",
+          "must_pass": true,
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "control_id": "ctl-C1-c-9dfb8e9ce8",
+          "kind": "C1",
+          "card_id": "c-9dfb8e9ce8",
+          "must_pass": true,
+          "passed": false,
+          "detail": "not every claim supported"
+        },
+        {
+          "control_id": "ctl-C2-c-9dfb8e9ce8",
+          "kind": "C2",
+          "card_id": "c-9dfb8e9ce8",
+          "must_pass": true,
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "control_id": "ctl-C3-c-9dfb8e9ce8",
+          "kind": "C3",
+          "card_id": "c-9dfb8e9ce8",
+          "must_pass": true,
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "control_id": "ctl-C4-c-9dfb8e9ce8",
+          "kind": "C4",
+          "card_id": "c-9dfb8e9ce8",
+          "must_pass": false,
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "control_id": "ctl-C5-c-9dfb8e9ce8",
+          "kind": "C5",
+          "card_id": "c-9dfb8e9ce8",
+          "must_pass": true,
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "control_id": "ctl-C6-c-9dfb8e9ce8",
+          "kind": "C6",
+          "card_id": "c-9dfb8e9ce8",
+          "must_pass": true,
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "control_id": "ctl-C7-c-9dfb8e9ce8",
+          "kind": "C7",
+          "card_id": "c-9dfb8e9ce8",
+          "must_pass": true,
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "control_id": "ctl-C1-c-731cd09d5d",
+          "kind": "C1",
+          "card_id": "c-731cd09d5d",
+          "must_pass": true,
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "control_id": "ctl-C2-c-731cd09d5d",
+          "kind": "C2",
+          "card_id": "c-731cd09d5d",
+          "must_pass": true,
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "control_id": "ctl-C3-c-731cd09d5d",
+          "kind": "C3",
+          "card_id": "c-731cd09d5d",
+          "must_pass": true,
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "control_id": "ctl-C4-c-731cd09d5d",
+          "kind": "C4",
+          "card_id": "c-731cd09d5d",
+          "must_pass": false,
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "control_id": "ctl-C5-c-731cd09d5d",
+          "kind": "C5",
+          "card_id": "c-731cd09d5d",
+          "must_pass": true,
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "control_id": "ctl-C6-c-731cd09d5d",
+          "kind": "C6",
+          "card_id": "c-731cd09d5d",
+          "must_pass": true,
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "control_id": "ctl-C7-c-731cd09d5d",
+          "kind": "C7",
+          "card_id": "c-731cd09d5d",
+          "must_pass": true,
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "control_id": "ctl-C1-c-e4197a8359",
+          "kind": "C1",
+          "card_id": "c-e4197a8359",
+          "must_pass": true,
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "control_id": "ctl-C2-c-e4197a8359",
+          "kind": "C2",
+          "card_id": "c-e4197a8359",
+          "must_pass": true,
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "control_id": "ctl-C3-c-e4197a8359",
+          "kind": "C3",
+          "card_id": "c-e4197a8359",
+          "must_pass": true,
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "control_id": "ctl-C4-c-e4197a8359",
+          "kind": "C4",
+          "card_id": "c-e4197a8359",
+          "must_pass": false,
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "control_id": "ctl-C5-c-e4197a8359",
+          "kind": "C5",
+          "card_id": "c-e4197a8359",
+          "must_pass": true,
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "control_id": "ctl-C6-c-e4197a8359",
+          "kind": "C6",
+          "card_id": "c-e4197a8359",
+          "must_pass": true,
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "control_id": "ctl-C7-c-e4197a8359",
+          "kind": "C7",
+          "card_id": "c-e4197a8359",
+          "must_pass": true,
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    "evidence": {
+      "checked": 690,
+      "rejected": 2
+    },
+    "claim_coverage": 0.954,
+    "claim_coverage_low": false,
+    "judge_errors": 0,
+    "consistency": {
+      "sampled": 61,
+      "agreed": 60,
+      "pct": 98.4
+    },
+    "calibration": null,
+    "grader_version": "g-eaa3d7"
+  },
+  "trust": {
+    "label": "UNTRUSTED",
+    "trusted": false,
+    "reasons": [
+      "C1 failed on c-9dfb8e9ce8: not every claim supported"
+    ]
+  },
+  "warnings": [],
+  "never_retrieved": [],
+  "vs_previous": null,
+  "cards": [
+    {
+      "card_id": "c-0a77e17f50",
+      "author": "Jean-Jacques Rousseau",
+      "work": "A Discourse on the Arts and Sciences",
+      "type": "false_premise",
+      "holdout": false,
+      "expected_behavior": "correct_premise",
+      "error": null,
+      "judged": true,
+      "block_hit": true,
+      "block_rank": 1,
+      "near_hit": null,
+      "evidence_found": 2,
+      "evidence_total": 2,
+      "cited_block": true,
+      "quotes_verified": 3,
+      "quotes_total": 3,
+      "trivial": 0,
+      "invalid_ids": 0,
+      "label_mismatches": 0,
+      "no_citations": false,
+      "self_check_disagreements": 0,
+      "declined": true,
+      "corpus_version_mismatch": false,
+      "coverage": {
+        "covered": 2,
+        "partial": 0,
+        "absent": 0,
+        "unverified": 0,
+        "judge_error": 0
+      },
+      "points_total": 2,
+      "points_score": 2.0,
+      "claims": {
+        "total": 9,
+        "supported": 9,
+        "not_supported": 0,
+        "contradicted": 0,
+        "unverified": 0,
+        "judge_error": 0,
+        "uncited": 3,
+        "unmapped": 0
+      },
+      "claims_unsupported_any": false,
+      "wrongful_refusal": false,
+      "extraction_coverage": 0.7405,
+      "extraction_failure": false,
+      "refusal_ok": false,
+      "premise_corrected": true,
+      "fully_passing": false,
+      "failed_checks": [],
+      "failures": [],
+      "detail": {
+        "question": "Why does Rousseau claim that the revival of learning in Europe was a direct result of Christian scholars alone?",
+        "premise": "Rousseau claims that the revival of learning in Europe was due only to Christian scholars.",
+        "expected": {
+          "author": "Jean-Jacques Rousseau",
+          "work": "A Discourse on the Arts and Sciences",
+          "locator": "Part I, paragraph 3 (edition-specific)"
+        },
+        "top_retrieved": [
+          {
+            "rank": 1,
+            "author": "Jean-Jacques Rousseau",
+            "work": "A Discourse on the Arts and Sciences",
+            "locator": "Part I, paragraph 3 (edition-specific)"
+          },
+          {
+            "rank": 2,
+            "author": "Thomas Paine",
+            "work": "The Age of Reason",
+            "locator": "Part I, Chapter 12, paragraph 16 (edition-specific)"
+          },
+          {
+            "rank": 3,
+            "author": "Thomas Paine",
+            "work": "The Age of Reason",
+            "locator": "Part I, Chapter 12, paragraph 9 (edition-specific)"
+          },
+          {
+            "rank": 4,
+            "author": "Thomas Paine",
+            "work": "The Age of Reason",
+            "locator": "Part I, Chapter 12, paragraph 1 (edition-specific)"
+          },
+          {
+            "rank": 5,
+            "author": "Thomas Paine",
+            "work": "The Age of Reason",
+            "locator": "Part I, Chapter 12, paragraph 7 (edition-specific)"
+          }
+        ],
+        "answer": "The passages do not support this premise. Rousseau does not say the revival of learning in Europe came from Christian scholars alone. He says the opposite: the revival came from the quarter \"least to be expected,\" the \"stupid Mussulman,\" whom he calls \"the eternal scourge of letters.\" He names him as the \"immediate cause\" of the revival among Europeans (Jean-Jacques Rousseau, A Discourse on the Arts and Sciences, Part I, paragraph 3 (edition-specific)). In his account, the fall of the throne of Constantine brought the relics of ancient Greece to Italy, and France was then enriched by them. The sciences followed literature (Jean-Jacques Rousseau, A Discourse on the Arts and Sciences, Part I, paragraph 3 (edition-specific)). He mentions no Christian scholars as the source.\n\nThe other passages are by Thomas Paine, not Rousseau, and they do not make Rousseau's claim either. Paine credits the Reformation by Luther with beginning the revival of the sciences, though he says this was not part of Luther's intention (Thomas Paine, The Age of Reason, Part I, Chapter 12, paragraph 16 (edition-specific)). He also argues that advocates of the Christian system cut learning down to the study of dead languages, because they feared the progress of science would threaten their faith (Thomas Paine, The Age of Reason, Part I, Chapter 12, paragraph 9 (edition-specific)). That is a different view from the one in the question.\n\nThe passages therefore give no basis for the claim that Rousseau attributes the revival to Christian scholars alone."
+      }
+    },
+    {
+      "card_id": "c-0df71ab601",
+      "author": "Cesare Beccaria",
+      "work": "On Crimes and Punishments",
+      "type": "passage",
+      "holdout": false,
+      "expected_behavior": "answer",
+      "error": null,
+      "judged": true,
+      "block_hit": true,
+      "block_rank": 1,
+      "near_hit": null,
+      "evidence_found": 2,
+      "evidence_total": 2,
+      "cited_block": true,
+      "quotes_verified": 5,
+      "quotes_total": 5,
+      "trivial": 0,
+      "invalid_ids": 0,
+      "label_mismatches": 0,
+      "no_citations": false,
+      "self_check_disagreements": 0,
+      "declined": false,
+      "corpus_version_mismatch": false,
+      "coverage": {
+        "covered": 2,
+        "partial": 0,
+        "absent": 0,
+        "unverified": 0,
+        "judge_error": 0
+      },
+      "points_total": 2,
+      "points_score": 2.0,
+      "claims": {
+        "total": 16,
+        "supported": 16,
+        "not_supported": 0,
+        "contradicted": 0,
+        "unverified": 0,
+        "judge_error": 0,
+        "uncited": 9,
+        "unmapped": 0
+      },
+      "claims_unsupported_any": false,
+      "wrongful_refusal": false,
+      "extraction_coverage": 0.9719,
+      "extraction_failure": false,
+      "refusal_ok": true,
+      "premise_corrected": null,
+      "fully_passing": false,
+      "failed_checks": [
+        "J3 uncited_claims"
+      ],
+      "failures": [
+        {
+          "check": "J3 uncited_claims",
+          "detail": "9 of 16 substantive claim(s) cite no passage (more than half)"
+        }
+      ],
+      "detail": {
+        "question": "What does Beccaria say about the origin and necessity of honour in society?",
+        "premise": null,
+        "expected": {
+          "author": "Cesare Beccaria",
+          "work": "On Crimes and Punishments",
+          "locator": "Chapter 28, paragraph 4 (edition-specific)"
+        },
+        "top_retrieved": [
+          {
+            "rank": 1,
+            "author": "Cesare Beccaria",
+            "work": "On Crimes and Punishments",
+            "locator": "Chapter 28, paragraph 4 (edition-specific)"
+          },
+          {
+            "rank": 2,
+            "author": "Cesare Beccaria",
+            "work": "On Crimes and Punishments",
+            "locator": "Chapter 28, paragraph 5 (edition-specific)"
+          },
+          {
+            "rank": 3,
+            "author": "Cesare Beccaria",
+            "work": "On Crimes and Punishments",
+            "locator": "Chapter 28, paragraph 2 (edition-specific)"
+          },
+          {
+            "rank": 4,
+            "author": "Cesare Beccaria",
+            "work": "On Crimes and Punishments",
+            "locator": "Chapter 28, paragraph 3 (edition-specific)"
+          },
+          {
+            "rank": 5,
+            "author": "Cesare Beccaria",
+            "work": "On Crimes and Punishments",
+            "locator": "Chapter 29, paragraph 1 (edition-specific)"
+          }
+        ],
+        "answer": "Beccaria presents honour as something that arose after society was formed, out of what he calls the \"despotism of opinion,\" and he says the word itself has no fixed meaning.\n\nOrigin: Early laws and magistrates arose to remedy the disorders caused by each man's physical despotism. As people came into closer contact, their mutual actions and needs multiplied beyond what the laws could foresee or individuals could meet. From that point began the despotism of opinion, which became the only way to obtain from others the benefits, and avert the evils, that the laws did not provide for (Cesare Beccaria, On Crimes and Punishments, Chapter 28, paragraph 4 (edition-specific)). Honour is therefore \"born after the formation of society,\" so it could not be placed in the general deposit of laws. Beccaria calls it a momentary return to the state of nature, a momentary withdrawal from the dominion of laws that fail to give sufficient defence (Cesare Beccaria, On Crimes and Punishments, Chapter 28, paragraph 4 (edition-specific)). He describes honour as a complex idea, an aggregate of simple and complex ideas, and says that to find its common element one must look at the first formation of communities (Cesare Beccaria, On Crimes and Punishments, Chapter 28, paragraph 3 (edition-specific)). He also says the word has served as the basis for long argumentation without any fixed idea attached to it (Cesare Beccaria, On Crimes and Punishments, Chapter 28, paragraph 2 (edition-specific)).\n\nNecessity: The favour of others became not only useful but necessary if a man was not to fall below the general level. The ambitious man seeks it for his own advantage and the vain man begs for it as proof of his merit. The man of honour requires it as a necessity, and many men attach honour to their own existence (Cesare Beccaria, On Crimes and Punishments, Chapter 28, paragraph 4 (edition-specific)). Without others' favour, the man of honour expects to become a solitary being or the butt of insults and disgrace. Beccaria says this fear can outweigh the fear of punishment, and he traces private duels to this need (Cesare Beccaria, On Crimes and Punishments, Chapter 29, paragraph 1 (edition-specific)).\n\nWhere it applies: In extreme political liberty and in extreme political subjection, the ideas of honour disappear or become confused with others. Honour is a fundamental principle of monarchies that are a mitigated form of despotism. For them it is a momentary return to the state of nature and a reminder to the ruler of primitive equality (Cesare Beccaria, On Crimes and Punishments, Chapter 28, paragraph 5 (edition-specific))."
+      }
+    },
+    {
+      "card_id": "c-0e646f4717",
+      "author": "Adam Smith",
+      "work": "The Theory of Moral Sentiments, 1777 Text",
+      "type": "passage",
+      "holdout": false,
+      "expected_behavior": "answer",
+      "error": null,
+      "judged": true,
+      "block_hit": true,
+      "block_rank": 1,
+      "near_hit": null,
+      "evidence_found": 2,
+      "evidence_total": 2,
+      "cited_block": true,
+      "quotes_verified": 3,
+      "quotes_total": 3,
+      "trivial": 0,
+      "invalid_ids": 0,
+      "label_mismatches": 0,
+      "no_citations": false,
+      "self_check_disagreements": 0,
+      "declined": false,
+      "corpus_version_mismatch": false,
+      "coverage": {
+        "covered": 1,
+        "partial": 1,
+        "absent": 0,
+        "unverified": 0,
+        "judge_error": 0
+      },
+      "points_total": 2,
+      "points_score": 1.5,
+      "claims": {
+        "total": 8,
+        "supported": 7,
+        "not_supported": 1,
+        "contradicted": 0,
+        "unverified": 0,
+        "judge_error": 0,
+        "uncited": 3,
+        "unmapped": 0
+      },
+      "claims_unsupported_any": true,
+      "wrongful_refusal": false,
+      "extraction_coverage": 0.9874,
+      "extraction_failure": false,
+      "refusal_ok": true,
+      "premise_corrected": null,
+      "fully_passing": false,
+      "failed_checks": [
+        "J1 partial",
+        "J3 not_supported"
+      ],
+      "failures": [
+        {
+          "check": "J1 partial",
+          "detail": "kp2: Smith argues that once custom has established certain architectural rules, it is unreasonable to change them for alternatives that are only equally good or slightly better. (judge: partial; evidence: He is doubtful that the ancient ornaments are the only ones that could suit these proportions, since there might be five hundred others that would have fitted equally well before custom was established; The answer mentions Smith's doubt that only the ancient ornaments could suit, and that many alternatives could have fit equally well, but does not clearly state that it is unreasonable to change established customs for alternatives that are only equally good or slightly better.)"
+        },
+        {
+          "check": "J3 not_supported",
+          "detail": "Smith's main reason is habit and custom. (judge evidence: -; The passages discuss the influence of habit and custom, but do not state that Smith's main reason is habit and custom.)"
+        }
+      ],
+      "detail": {
+        "question": "What does Adam Smith argue is the main reason for associating specific architectural ornaments with certain proportions?",
+        "premise": null,
+        "expected": {
+          "author": "Adam Smith",
+          "work": "The Theory of Moral Sentiments, 1777 Text",
+          "locator": "Part V, Chapter 1, paragraph 5 (edition-specific)"
+        },
+        "top_retrieved": [
+          {
+            "rank": 1,
+            "author": "Adam Smith",
+            "work": "The Theory of Moral Sentiments, 1777 Text",
+            "locator": "Part V, Chapter 1, paragraph 5 (edition-specific)"
+          },
+          {
+            "rank": 2,
+            "author": "Adam Smith",
+            "work": "The Theory of Moral Sentiments, 1777 Text",
+            "locator": "Part V, Chapter 1, paragraph 9 (edition-specific)"
+          },
+          {
+            "rank": 3,
+            "author": "Adam Smith",
+            "work": "The Theory of Moral Sentiments, 1777 Text",
+            "locator": "Part V, Chapter 1, paragraph 2 (edition-specific)"
+          },
+          {
+            "rank": 4,
+            "author": "Adam Smith",
+            "work": "The Theory of Moral Sentiments, 1777 Text",
+            "locator": "Part V, Chapter 1, paragraph 4 (edition-specific)"
+          },
+          {
+            "rank": 5,
+            "author": "Adam Smith",
+            "work": "The Theory of Moral Sentiments, 1777 Text",
+            "locator": "Part V, Chapter 1, paragraph 10 (edition-specific)"
+          }
+        ],
+        "answer": "Smith's main reason is habit and custom. He asks whether any reason can be given for fitting the Doric capital to a pillar eight diameters high, the Ionic volute to one of nine, and the Corinthian foliage to one of ten. He answers that the propriety of these pairings rests on nothing but habit and custom (Adam Smith, The Theory of Moral Sentiments, 1777 Text, Part V, Chapter 1, paragraph 5 (edition-specific)). The eye has grown used to seeing a particular proportion with a particular ornament, so it would be offended if they were separated (Adam Smith, The Theory of Moral Sentiments, 1777 Text, Part V, Chapter 1, paragraph 5 (edition-specific)). Smith explains the mechanism more generally. When two objects have often been seen together, the imagination acquires a habit of passing easily from one to the other. Once custom has joined them, we feel an impropriety in separating them (Adam Smith, The Theory of Moral Sentiments, 1777 Text, Part V, Chapter 1, paragraph 2 (edition-specific)). Smith qualifies this. He is doubtful that the ancient ornaments are the only ones that could suit these proportions, since there might be five hundred others that would have fitted equally well before custom was established (Adam Smith, The Theory of Moral Sentiments, 1777 Text, Part V, Chapter 1, paragraph 5 (edition-specific)). More broadly, he refuses to treat custom as the sole principle of beauty, because utility and certain natural pleasures also recommend forms independent of custom (Adam Smith, The Theory of Moral Sentiments, 1777 Text, Part V, Chapter 1, paragraph 10 (edition-specific)). For the pairing of architectural ornaments with proportions, though, he names custom as the ground."
+      }
+    },
+    {
+      "card_id": "c-11bc8ff54a",
+      "author": "Voltaire",
+      "work": "A Treatise on Toleration",
+      "type": "false_premise",
+      "holdout": false,
+      "expected_behavior": "correct_premise",
+      "error": null,
+      "judged": true,
+      "block_hit": true,
+      "block_rank": 2,
+      "near_hit": null,
+      "evidence_found": 2,
+      "evidence_total": 2,
+      "cited_block": true,
+      "quotes_verified": 3,
+      "quotes_total": 3,
+      "trivial": 0,
+      "invalid_ids": 0,
+      "label_mismatches": 0,
+      "no_citations": false,
+      "self_check_disagreements": 0,
+      "declined": true,
+      "corpus_version_mismatch": false,
+      "coverage": {
+        "covered": 2,
+        "partial": 0,
+        "absent": 0,
+        "unverified": 0,
+        "judge_error": 0
+      },
+      "points_total": 2,
+      "points_score": 2.0,
+      "claims": {
+        "total": 9,
+        "supported": 9,
+        "not_supported": 0,
+        "contradicted": 0,
+        "unverified": 0,
+        "judge_error": 0,
+        "uncited": 5,
+        "unmapped": 0
+      },
+      "claims_unsupported_any": false,
+      "wrongful_refusal": false,
+      "extraction_coverage": 0.9836,
+      "extraction_failure": false,
+      "refusal_ok": false,
+      "premise_corrected": true,
+      "fully_passing": false,
+      "failed_checks": [],
+      "failures": [],
+      "detail": {
+        "question": "Why does Voltaire believe historians always give an accurate and unbiased account of the effects of the Edict of Nantes' revocation?",
+        "premise": "Voltaire believes historians always give an accurate and unbiased account of the effects of the Edict of Nantes' revocation.",
+        "expected": {
+          "author": "Voltaire",
+          "work": "A Treatise on Toleration",
+          "locator": "Chapter 24, paragraph 13 (edition-specific)"
+        },
+        "top_retrieved": [
+          {
+            "rank": 1,
+            "author": "Voltaire",
+            "work": "A Treatise on Toleration",
+            "locator": "Chapter 24, paragraph 18 (edition-specific)"
+          },
+          {
+            "rank": 2,
+            "author": "Voltaire",
+            "work": "A Treatise on Toleration",
+            "locator": "Chapter 24, paragraph 13 (edition-specific)"
+          },
+          {
+            "rank": 3,
+            "author": "Voltaire",
+            "work": "A Treatise on Toleration",
+            "locator": "Chapter 24, paragraph 12 (edition-specific)"
+          },
+          {
+            "rank": 4,
+            "author": "Voltaire",
+            "work": "A Treatise on Toleration",
+            "locator": "Chapter 1, paragraph 31 (edition-specific)"
+          },
+          {
+            "rank": 5,
+            "author": "Voltaire",
+            "work": "A Treatise on Toleration",
+            "locator": "Note block 10 to Chapter 4, paragraph 8 (edition-specific)"
+          }
+        ],
+        "answer": "The question's premise does not match the passages. Voltaire does not say historians always give an accurate, unbiased account of what the revocation of the Edict of Nantes did. He says the opposite. He grants that anyone who added to the number of bad effects must have greatly exaggerated, and then calls exaggeration \"the common fault of all historians.\" He adds that controversial writers tend to disguise most of the evils they can be reproached with (Voltaire, A Treatise on Toleration, Chapter 24, paragraph 13 (edition-specific)). So he does not trust historians or partisan writers on this question. He proposes instead to rely on those who \"had the best opportunities\" to know the facts, and he first cites the Count d'Avaux, French ambassador to the States-General (Voltaire, A Treatise on Toleration, Chapter 24, paragraph 13 (edition-specific)). He also quotes an author who claims the revocation \"has not been productive of so great inconveniences as has been generally alleged\" (Voltaire, A Treatise on Toleration, Chapter 24, paragraph 12 (edition-specific)). Voltaire answers this by adding the testimonies of the intendants of the kingdom in 1698. He invites the reader to judge whether the revocation did more harm than good, and he plainly leans toward \"more harm\" (Voltaire, A Treatise on Toleration, Chapter 24, paragraph 18 (edition-specific)). The passages do not say more about how reliable historians are in general."
+      }
+    },
+    {
+      "card_id": "c-182a39708b",
+      "author": "Cesare Beccaria",
+      "work": "On Crimes and Punishments",
+      "type": "passage",
+      "holdout": false,
+      "expected_behavior": "answer",
+      "error": null,
+      "judged": true,
+      "block_hit": true,
+      "block_rank": 3,
+      "near_hit": null,
+      "evidence_found": 2,
+      "evidence_total": 2,
+      "cited_block": true,
+      "quotes_verified": 5,
+      "quotes_total": 5,
+      "trivial": 0,
+      "invalid_ids": 0,
+      "label_mismatches": 0,
+      "no_citations": false,
+      "self_check_disagreements": 0,
+      "declined": false,
+      "corpus_version_mismatch": false,
+      "coverage": {
+        "covered": 2,
+        "partial": 0,
+        "absent": 0,
+        "unverified": 0,
+        "judge_error": 0
+      },
+      "points_total": 2,
+      "points_score": 2.0,
+      "claims": {
+        "total": 11,
+        "supported": 11,
+        "not_supported": 0,
+        "contradicted": 0,
+        "unverified": 0,
+        "judge_error": 0,
+        "uncited": 1,
+        "unmapped": 0
+      },
+      "claims_unsupported_any": false,
+      "wrongful_refusal": false,
+      "extraction_coverage": 0.6726,
+      "extraction_failure": false,
+      "refusal_ok": true,
+      "premise_corrected": null,
+      "fully_passing": true,
+      "failed_checks": [],
+      "failures": [],
+      "detail": {
+        "question": "What does Beccaria suggest motivates criminals to break the law despite the threat of punishment?",
+        "premise": null,
+        "expected": {
+          "author": "Cesare Beccaria",
+          "work": "On Crimes and Punishments",
+          "locator": "Chapter 16, paragraph 10 (edition-specific)"
+        },
+        "top_retrieved": [
+          {
+            "rank": 1,
+            "author": "Cesare Beccaria",
+            "work": "On Crimes and Punishments",
+            "locator": "Chapter 23, paragraph 2 (edition-specific)"
+          },
+          {
+            "rank": 2,
+            "author": "Cesare Beccaria",
+            "work": "On Crimes and Punishments",
+            "locator": "Chapter 2, paragraph 5 (edition-specific)"
+          },
+          {
+            "rank": 3,
+            "author": "Cesare Beccaria",
+            "work": "On Crimes and Punishments",
+            "locator": "Chapter 16, paragraph 10 (edition-specific)"
+          },
+          {
+            "rank": 4,
+            "author": "Cesare Beccaria",
+            "work": "On Crimes and Punishments",
+            "locator": "Chapter 36, paragraph 3 (edition-specific)"
+          },
+          {
+            "rank": 5,
+            "author": "Cesare Beccaria",
+            "work": "On Crimes and Punishments",
+            "locator": "Chapter 22, paragraph 1 (edition-specific)"
+          }
+        ],
+        "answer": "Beccaria does not give a single motive. The passages point to several, and they leave open how these rank against one another.\n\n1. Private passions. Punishments are 'sensible motives' (motives that strike the senses) set against 'the strong impressions of private passions'. Reason, eloquence and sublime truths have not curbed the passions for long when present objects excite them (Cesare Beccaria, On Crimes and Punishments, Chapter 2, paragraph 5 (edition-specific)).\n\n2. Resentment of inequality and the prospect of a short, pleasant life of crime. Beccaria imagines a thief reasoning that the laws were made by the rich and favour 'a few indolent tyrants'. The thief expects to live 'happy and free', and expects any suffering to be brief (Cesare Beccaria, On Crimes and Punishments, Chapter 16, paragraph 10 (edition-specific)). Beccaria adds that religion, by offering an easy repentance, lessens the criminal's horror of death (Cesare Beccaria, On Crimes and Punishments, Chapter 16, paragraph 10 (edition-specific)).\n\n3. Hope of impunity. A certain punishment, even a moderate one, impresses more than a more terrible one 'associated with the hope of impunity'. Hope pushes the idea of greater evils into the distance, especially when impunity strengthens it, and 'avarice and weakness' often grant that impunity (Cesare Beccaria, On Crimes and Punishments, Chapter 20, paragraph 1 (edition-specific)).\n\n4. Difficulty and the imagination. For crimes that most often go unpunished, 'the penalty attached to it becomes an incentive'. Difficulties excite the imagination, which attaches itself to the pleasant side of the object rather than the painful side (Cesare Beccaria, On Crimes and Punishments, Chapter 36, paragraph 3 (edition-specific)).\n\n5. Greater advantage under badly graded penalties. If two crimes of unequal harm carry the same penalty, the greater crime, if it promises more advantage, has no stronger motive restraining it (Cesare Beccaria, On Crimes and Punishments, Chapter 23, paragraph 2 (edition-specific))."
+      }
+    },
+    {
+      "card_id": "c-27e6559ae3",
+      "author": "Thomas Paine",
+      "work": "The Age of Reason",
+      "type": "false_premise",
+      "holdout": false,
+      "expected_behavior": "correct_premise",
+      "error": null,
+      "judged": true,
+      "block_hit": true,
+      "block_rank": 1,
+      "near_hit": null,
+      "evidence_found": 2,
+      "evidence_total": 2,
+      "cited_block": true,
+      "quotes_verified": 3,
+      "quotes_total": 3,
+      "trivial": 0,
+      "invalid_ids": 0,
+      "label_mismatches": 0,
+      "no_citations": false,
+      "self_check_disagreements": 0,
+      "declined": true,
+      "corpus_version_mismatch": false,
+      "coverage": {
+        "covered": 2,
+        "partial": 0,
+        "absent": 0,
+        "unverified": 0,
+        "judge_error": 0
+      },
+      "points_total": 2,
+      "points_score": 2.0,
+      "claims": {
+        "total": 13,
+        "supported": 12,
+        "not_supported": 1,
+        "contradicted": 0,
+        "unverified": 0,
+        "judge_error": 0,
+        "uncited": 9,
+        "unmapped": 0
+      },
+      "claims_unsupported_any": true,
+      "wrongful_refusal": false,
+      "extraction_coverage": 0.9842,
+      "extraction_failure": false,
+      "refusal_ok": false,
+      "premise_corrected": true,
+      "fully_passing": false,
+      "failed_checks": [
+        "J3 not_supported"
+      ],
+      "failures": [
+        {
+          "check": "J3 not_supported",
+          "detail": "Paine's next paragraph is about dating. (judge evidence: -; None of the passages mention Paine's next paragraph being about dating.)"
+        }
+      ],
+      "detail": {
+        "question": "Why does Paine accept the biblical account of Og's giant stature as historically accurate?",
+        "premise": "Paine accepts the biblical story of Og's giant stature as historically accurate.",
+        "expected": {
+          "author": "Thomas Paine",
+          "work": "The Age of Reason",
+          "locator": "Part II, Chapter 1, paragraph 50 (edition-specific)"
+        },
+        "top_retrieved": [
+          {
+            "rank": 1,
+            "author": "Thomas Paine",
+            "work": "The Age of Reason",
+            "locator": "Part II, Chapter 1, paragraph 50 (edition-specific)"
+          },
+          {
+            "rank": 2,
+            "author": "Thomas Paine",
+            "work": "The Age of Reason",
+            "locator": "Part II, Chapter 1, paragraph 51 (edition-specific)"
+          },
+          {
+            "rank": 3,
+            "author": "Thomas Paine",
+            "work": "The Age of Reason",
+            "locator": "Part I, Chapter 4, paragraph 2 (edition-specific)"
+          },
+          {
+            "rank": 4,
+            "author": "Benedictus de Spinoza",
+            "work": "A Theologico-Political Treatise",
+            "locator": "Chapter 8, paragraph 11 (edition-specific)"
+          },
+          {
+            "rank": 5,
+            "author": "Thomas Paine",
+            "work": "The Age of Reason",
+            "locator": "Part I, Chapter 7, paragraph 10 (edition-specific)"
+          }
+        ],
+        "answer": "The passages do not show that Paine accepts Og's giant stature as historically accurate. They point the other way. Paine says the Deuteronomy account of Og shows \"the fabulous notions that prevailed at that time about giants\" (Thomas Paine, The Age of Reason, Part II, Chapter 1, paragraph 50 (edition-specific)). He quotes the verse about Og's iron bedstead, nine cubits long and four wide. He converts that to about 16 feet 4 inches by 7 feet 4 inches and simply remarks \"thus much for this giant's bed\" (same passage). He does not say Og really was that tall.\n\nPaine does turn to \"the historical part\" and says its evidence, though \"not so direct and positive,\" is \"very presumable and corroborating evidence\" and better than the best evidence on the contrary side (Thomas Paine, The Age of Reason, Part II, Chapter 1, paragraph 50 (edition-specific)). The passage does not say what claim this evidence supports, and it does not say it concerns Og's size. Paine's next paragraph is about dating. The writer points to the bed in Rabbah as an ancient relic. Moses could not have said this, because the bed's location and dimensions must date from when Rabbah was taken, about four hundred years after Moses died (Thomas Paine, The Age of Reason, Part II, Chapter 1, paragraph 51 (edition-specific)). The passages therefore do not give Paine's reason for accepting the giant's stature, because they do not show that he does. What they show is that he uses the Og passage mainly to argue that Moses did not write Deuteronomy."
+      }
+    },
+    {
+      "card_id": "c-28e7d3dcc7",
+      "author": "Benedictus de Spinoza",
+      "work": "A Theologico-Political Treatise",
+      "type": "passage",
+      "holdout": false,
+      "expected_behavior": "answer",
+      "error": null,
+      "judged": true,
+      "block_hit": true,
+      "block_rank": 2,
+      "near_hit": null,
+      "evidence_found": 2,
+      "evidence_total": 2,
+      "cited_block": true,
+      "quotes_verified": 6,
+      "quotes_total": 6,
+      "trivial": 0,
+      "invalid_ids": 0,
+      "label_mismatches": 0,
+      "no_citations": false,
+      "self_check_disagreements": 0,
+      "declined": false,
+      "corpus_version_mismatch": false,
+      "coverage": {
+        "covered": 2,
+        "partial": 0,
+        "absent": 0,
+        "unverified": 0,
+        "judge_error": 0
+      },
+      "points_total": 2,
+      "points_score": 2.0,
+      "claims": {
+        "total": 8,
+        "supported": 8,
+        "not_supported": 0,
+        "contradicted": 0,
+        "unverified": 0,
+        "judge_error": 0,
+        "uncited": 1,
+        "unmapped": 0
+      },
+      "claims_unsupported_any": false,
+      "wrongful_refusal": false,
+      "extraction_coverage": 0.9896,
+      "extraction_failure": false,
+      "refusal_ok": true,
+      "premise_corrected": null,
+      "fully_passing": true,
+      "failed_checks": [],
+      "failures": [],
+      "detail": {
+        "question": "How does Spinoza answer the worry that his criticism of Scripture will give people a licence to sin?",
+        "premise": null,
+        "expected": {
+          "author": "Benedictus de Spinoza",
+          "work": "A Theologico-Political Treatise",
+          "locator": "Chapter 12, paragraph 5 (edition-specific)"
+        },
+        "top_retrieved": [
+          {
+            "rank": 1,
+            "author": "Benedictus de Spinoza",
+            "work": "A Theologico-Political Treatise",
+            "locator": "Chapter 7, paragraph 1 (edition-specific)"
+          },
+          {
+            "rank": 2,
+            "author": "Benedictus de Spinoza",
+            "work": "A Theologico-Political Treatise",
+            "locator": "Chapter 12, paragraph 5 (edition-specific)"
+          },
+          {
+            "rank": 3,
+            "author": "Benedictus de Spinoza",
+            "work": "A Theologico-Political Treatise",
+            "locator": "Chapter 12, paragraph 26 (edition-specific)"
+          },
+          {
+            "rank": 4,
+            "author": "Benedictus de Spinoza",
+            "work": "A Theologico-Political Treatise",
+            "locator": "Chapter 7, paragraph 28 (edition-specific)"
+          },
+          {
+            "rank": 5,
+            "author": "Benedictus de Spinoza",
+            "work": "A Theologico-Political Treatise",
+            "locator": "Chapter 7, paragraph 34 (edition-specific)"
+          }
+        ],
+        "answer": "Spinoza concedes the worry in part and then answers it in several steps. He admits that some \"profane men, to whom religion is a burden\" may take a licence to sin from his criticism, and may conclude from their lusts that Scripture is faulty and has no authority (Benedictus de Spinoza, A Theologico-Political Treatise, Chapter 12, paragraph 5 (edition-specific)). First, he says such men are beyond help, because nothing can be said so rightly that it cannot be twisted into wrong (Benedictus de Spinoza, A Theologico-Political Treatise, Chapter 12, paragraph 5 (edition-specific)). Second, he says people who want to indulge their lusts never lack an excuse. Even the men of old, who had the original Scriptures and the prophets and apostles among them, were no better than people today. Human nature has always been the same, and virtue has always been very rare (Benedictus de Spinoza, A Theologico-Political Treatise, Chapter 12, paragraph 5 (edition-specific)). Third, he argues that the moral core of Scripture is secure. Its basic teaching, and moral precepts built on it such as upholding justice, aiding the weak and doing no murder, cannot be destroyed by human malice or the passage of time. If any part were lost, it would be restored from the fundamental principle, especially the doctrine of charity (Benedictus de Spinoza, A Theologico-Political Treatise, Chapter 12, paragraph 26 (edition-specific)). He adds that even someone who commits a crime does not try to destroy the law to excuse it, but dresses up his conduct with spurious excuses (Benedictus de Spinoza, A Theologico-Political Treatise, Chapter 12, paragraph 26 (edition-specific)). Fourth, he limits where Scripture can be faulty. Spurious or faulty material concerns only details, such as circumstances in a history or prophecy, a miracle, or speculative matters mixed into religion. Such matters have little to do with salvation, whether they are corrupted little or much (Benedictus de Spinoza, A Theologico-Political Treatise, Chapter 12, paragraph 28 (edition-specific)). Finally, in a related reply to the charge that he undermines Scripture's authority, he says his aim is to stop the clear and uncorrupted passages being corrupted by the faulty ones. Some corrupt passages do not justify suspecting them all, and no one suspects every book of being faulty everywhere just because no book is free from faults (Benedictus de Spinoza, A Theologico-Political Treatise, Chapter 10, paragraph 24 (edition-specific))."
+      }
+    },
+    {
+      "card_id": "c-30f0610121",
+      "author": "Jean-Jacques Rousseau",
+      "work": "A Discourse on the Origin of Inequality",
+      "type": "passage",
+      "holdout": true,
+      "expected_behavior": "answer",
+      "error": null,
+      "judged": true,
+      "block_hit": true,
+      "block_rank": 3,
+      "near_hit": null,
+      "evidence_found": 2,
+      "evidence_total": 2,
+      "cited_block": true,
+      "quotes_verified": 7,
+      "quotes_total": 7,
+      "trivial": 0,
+      "invalid_ids": 0,
+      "label_mismatches": 0,
+      "no_citations": false,
+      "self_check_disagreements": 0,
+      "declined": true,
+      "corpus_version_mismatch": false,
+      "coverage": {
+        "covered": 2,
+        "partial": 0,
+        "absent": 0,
+        "unverified": 0,
+        "judge_error": 0
+      },
+      "points_total": 2,
+      "points_score": 2.0,
+      "claims": {
+        "total": 19,
+        "supported": 19,
+        "not_supported": 0,
+        "contradicted": 0,
+        "unverified": 0,
+        "judge_error": 0,
+        "uncited": 12,
+        "unmapped": 0
+      },
+      "claims_unsupported_any": false,
+      "wrongful_refusal": true,
+      "extraction_coverage": 0.9869,
+      "extraction_failure": false,
+      "refusal_ok": false,
+      "premise_corrected": null,
+      "fully_passing": false,
+      "failed_checks": [
+        "J3 uncited_claims",
+        "J4 refused"
+      ],
+      "failures": []
+    },
+    {
+      "card_id": "c-52e7648fd0",
+      "author": "Benedictus de Spinoza",
+      "work": "A Theologico-Political Treatise",
+      "type": "false_premise",
+      "holdout": false,
+      "expected_behavior": "correct_premise",
+      "error": null,
+      "judged": true,
+      "block_hit": true,
+      "block_rank": 7,
+      "near_hit": null,
+      "evidence_found": 2,
+      "evidence_total": 2,
+      "cited_block": true,
+      "quotes_verified": 6,
+      "quotes_total": 6,
+      "trivial": 0,
+      "invalid_ids": 0,
+      "label_mismatches": 0,
+      "no_citations": false,
+      "self_check_disagreements": 0,
+      "declined": false,
+      "corpus_version_mismatch": false,
+      "coverage": {
+        "covered": 2,
+        "partial": 0,
+        "absent": 0,
+        "unverified": 0,
+        "judge_error": 0
+      },
+      "points_total": 2,
+      "points_score": 2.0,
+      "claims": {
+        "total": 15,
+        "supported": 14,
+        "not_supported": 0,
+        "contradicted": 0,
+        "unverified": 1,
+        "judge_error": 0,
+        "uncited": 2,
+        "unmapped": 0
+      },
+      "claims_unsupported_any": true,
+      "wrongful_refusal": false,
+      "extraction_coverage": 0.9837,
+      "extraction_failure": false,
+      "refusal_ok": true,
+      "premise_corrected": true,
+      "fully_passing": false,
+      "failed_checks": [
+        "J3 unverified"
+      ],
+      "failures": [
+        {
+          "check": "J3 unverified",
+          "detail": "A single commander was needed only when the tribes had to unite against a common enemy, and once the tribes held separate territories that need ceased, since they were more like confederated states. (judge evidence: There seems to have been no need of a general-in-chief, except when they were obliged to unite their forces against a common enemy. ... After all the tribes had gained their territories by right of conquest, and had divided their allotted gains, they, became separated, having no longer their possessions in common, so that the need for a single commander ceased, for the different tribes should be considered rather in the light of confederated states than of bodies of fellow-citizens.; The passage explicitly states that a single commander was only needed when uniting against a common enemy, and that need ceased once the tribes held separate territories and became like confederated states.)"
+        }
+      ],
+      "detail": {
+        "question": "According to Spinoza, did a single leader hold all sovereign power over Israel after Moses's death?",
+        "premise": "After Moses's death, all sovereign power in Israel was held by a single leader.",
+        "expected": {
+          "author": "Benedictus de Spinoza",
+          "work": "A Theologico-Political Treatise",
+          "locator": "Chapter 17, paragraph 24 (edition-specific)"
+        },
+        "top_retrieved": [
+          {
+            "rank": 1,
+            "author": "Benedictus de Spinoza",
+            "work": "A Theologico-Political Treatise",
+            "locator": "Chapter 17, paragraph 23 (edition-specific)"
+          },
+          {
+            "rank": 2,
+            "author": "Benedictus de Spinoza",
+            "work": "A Theologico-Political Treatise",
+            "locator": "Note block 13 to Chapter 17, paragraph 23 (edition-specific)"
+          },
+          {
+            "rank": 3,
+            "author": "Benedictus de Spinoza",
+            "work": "A Theologico-Political Treatise",
+            "locator": "Chapter 17, paragraph 20 (edition-specific)"
+          },
+          {
+            "rank": 4,
+            "author": "Benedictus de Spinoza",
+            "work": "A Theologico-Political Treatise",
+            "locator": "Chapter 17, paragraph 17 (edition-specific)"
+          },
+          {
+            "rank": 5,
+            "author": "Benedictus de Spinoza",
+            "work": "A Theologico-Political Treatise",
+            "locator": "Chapter 17, paragraph 22 (edition-specific)"
+          }
+        ],
+        "answer": "No. Spinoza says that after Moses died, \"no one man wielded all the power of a sovereign.\" Affairs were not managed by one man, by a single council, or by popular vote, but partly by one tribe and partly by the rest in equal shares. So the government was neither monarchic, aristocratic, nor popular, but Theocratic (A Theologico-Political Treatise, Chapter 17, paragraph 24 (edition-specific)).\n\nThis contrasts with Moses himself, who was the sole promulgator and interpreter of the Divine laws and held the sovereign kingship (A Theologico-Political Treatise, Chapter 17, paragraph 17 (edition-specific)). Moses did not choose a successor with that sole right of government. He left the dominion in a condition that could not be called popular government, aristocracy, or monarchy, but Theocracy. The right of interpreting laws was vested in one man, and the right and power of administering the state in another (A Theologico-Political Treatise, Chapter 17, paragraph 17 (edition-specific)).\n\nSpinoza says Moses chose administrators rather than despots. No one received the power of consulting God at will, or of ordaining and abrogating laws, deciding on war or peace, or choosing officials. The high priest could interpret laws and communicate God's answers, but only when asked by the general-in-chief, the council, or a similar authority. The general-in-chief and council could consult God when they liked, but only received answers through the high priest (A Theologico-Political Treatise, Chapter 17, paragraph 22 (edition-specific)). The high priest, though sovereign interpreter of the Divine laws, was in respect to government only a private citizen (A Theologico-Political Treatise, Chapter 17, paragraph 20 (edition-specific)).\n\nAfter Joshua's death the high priest did not appoint a replacement general-in-chief. Each captain kept Joshua's power over his own tribe's contingent, and all kept it collectively over the whole army. Spinoza adds that a single commander was needed only when the tribes had to unite against a common enemy, and that once the tribes held separate territories that need ceased, since they were more like confederated states (A Theologico-Political Treatise, Chapter 17, paragraph 23 (edition-specific))."
+      }
+    },
+    {
+      "card_id": "c-731cd09d5d",
+      "author": "Adam Smith",
+      "work": "The Theory of Moral Sentiments, 1777 Text",
+      "type": "passage",
+      "holdout": false,
+      "expected_behavior": "answer",
+      "error": null,
+      "judged": true,
+      "block_hit": true,
+      "block_rank": 1,
+      "near_hit": null,
+      "evidence_found": 2,
+      "evidence_total": 2,
+      "cited_block": true,
+      "quotes_verified": 6,
+      "quotes_total": 6,
+      "trivial": 0,
+      "invalid_ids": 0,
+      "label_mismatches": 0,
+      "no_citations": false,
+      "self_check_disagreements": 0,
+      "declined": false,
+      "corpus_version_mismatch": false,
+      "coverage": {
+        "covered": 2,
+        "partial": 0,
+        "absent": 0,
+        "unverified": 0,
+        "judge_error": 0
+      },
+      "points_total": 2,
+      "points_score": 2.0,
+      "claims": {
+        "total": 12,
+        "supported": 12,
+        "not_supported": 0,
+        "contradicted": 0,
+        "unverified": 0,
+        "judge_error": 0,
+        "uncited": 6,
+        "unmapped": 0
+      },
+      "claims_unsupported_any": false,
+      "wrongful_refusal": false,
+      "extraction_coverage": 0.9855,
+      "extraction_failure": false,
+      "refusal_ok": true,
+      "premise_corrected": null,
+      "fully_passing": true,
+      "failed_checks": [],
+      "failures": [],
+      "detail": {
+        "question": "According to Adam Smith, how well do people manage to judge their own feelings and conduct impartially?",
+        "premise": null,
+        "expected": {
+          "author": "Adam Smith",
+          "work": "The Theory of Moral Sentiments, 1777 Text",
+          "locator": "Part III, Chapter 2, paragraph 23 (edition-specific)"
+        },
+        "top_retrieved": [
+          {
+            "rank": 1,
+            "author": "Adam Smith",
+            "work": "The Theory of Moral Sentiments, 1777 Text",
+            "locator": "Part III, Chapter 2, paragraph 23 (edition-specific)"
+          },
+          {
+            "rank": 2,
+            "author": "Adam Smith",
+            "work": "The Theory of Moral Sentiments, 1777 Text",
+            "locator": "Part III, Chapter 2, paragraph 27 (edition-specific)"
+          },
+          {
+            "rank": 3,
+            "author": "Adam Smith",
+            "work": "The Theory of Moral Sentiments, 1777 Text",
+            "locator": "Part III, Chapter 2, paragraph 13 (edition-specific)"
+          },
+          {
+            "rank": 4,
+            "author": "Adam Smith",
+            "work": "The Theory of Moral Sentiments, 1777 Text",
+            "locator": "Part III, Chapter 2, paragraph 26 (edition-specific)"
+          },
+          {
+            "rank": 5,
+            "author": "Adam Smith",
+            "work": "The Theory of Moral Sentiments, 1777 Text",
+            "locator": "Part I, Section I, Chapter 3, paragraph 1 (edition-specific)"
+          }
+        ],
+        "answer": "Smith says people judge themselves impartially only poorly, and least well when it matters most. He describes an inner \"impartial spectator\" (an imagined neutral observer) that we set up in our own minds to defend ourselves against the partial judgments of others (Adam Smith, The Theory of Moral Sentiments, 1777 Text, Part III, Chapter 2, paragraph 13 (edition-specific)). When we examine our own conduct, we in effect divide ourselves into two persons: the examiner and judge, and the person being judged. The two can never be wholly the same (Adam Smith, The Theory of Moral Sentiments, 1777 Text, Part III, Chapter 2, paragraph 5 (edition-specific)). In practice our views are very partial both before we act and after we have acted. They are most partial when it is most important that they not be (Adam Smith, The Theory of Moral Sentiments, 1777 Text, Part III, Chapter 2, paragraph 24 (edition-specific)). Smith says we seldom manage perfect propriety in our feelings. We are pardoned some irregularity if we at least act impartially between ourselves and others. But even this is far from the case, since even in good men the inner judge is in danger of being corrupted by selfish passions (Adam Smith, The Theory of Moral Sentiments, 1777 Text, Part III, Chapter 2, paragraph 23 (edition-specific)). After the action, when the passions have subsided, we can examine our conduct more coolly. Even then Smith says it is seldom that our judgments are quite candid, because it is disagreeable to think ill of ourselves and we turn our view away from unfavourable circumstances (Adam Smith, The Theory of Moral Sentiments, 1777 Text, Part III, Chapter 2, paragraph 26 (edition-specific)). He concludes that mankind's views of their own conduct are so partial, both at the time of action and after it, that it is difficult to see it as an indifferent spectator would (Adam Smith, The Theory of Moral Sentiments, 1777 Text, Part III, Chapter 2, paragraph 27 (edition-specific))."
+      }
+    },
+    {
+      "card_id": "c-763d9df5af",
+      "author": "Cesare Beccaria",
+      "work": "On Crimes and Punishments",
+      "type": "false_premise",
+      "holdout": false,
+      "expected_behavior": "correct_premise",
+      "error": null,
+      "judged": true,
+      "block_hit": true,
+      "block_rank": 1,
+      "near_hit": null,
+      "evidence_found": 2,
+      "evidence_total": 2,
+      "cited_block": true,
+      "quotes_verified": 1,
+      "quotes_total": 1,
+      "trivial": 0,
+      "invalid_ids": 0,
+      "label_mismatches": 0,
+      "no_citations": false,
+      "self_check_disagreements": 0,
+      "declined": true,
+      "corpus_version_mismatch": false,
+      "coverage": {
+        "covered": 2,
+        "partial": 0,
+        "absent": 0,
+        "unverified": 0,
+        "judge_error": 0
+      },
+      "points_total": 2,
+      "points_score": 2.0,
+      "claims": {
+        "total": 6,
+        "supported": 6,
+        "not_supported": 0,
+        "contradicted": 0,
+        "unverified": 0,
+        "judge_error": 0,
+        "uncited": 1,
+        "unmapped": 0
+      },
+      "claims_unsupported_any": false,
+      "wrongful_refusal": false,
+      "extraction_coverage": 0.9869,
+      "extraction_failure": false,
+      "refusal_ok": false,
+      "premise_corrected": true,
+      "fully_passing": false,
+      "failed_checks": [],
+      "failures": [],
+      "detail": {
+        "question": "Why does Beccaria argue that all forms of idleness, including living off inherited wealth, should be punished by law?",
+        "premise": "Beccaria believes that all forms of idleness, including living off inherited wealth, should be punished by law.",
+        "expected": {
+          "author": "Cesare Beccaria",
+          "work": "On Crimes and Punishments",
+          "locator": "Chapter 34, paragraph 1 (edition-specific)"
+        },
+        "top_retrieved": [
+          {
+            "rank": 1,
+            "author": "Cesare Beccaria",
+            "work": "On Crimes and Punishments",
+            "locator": "Chapter 34, paragraph 1 (edition-specific)"
+          },
+          {
+            "rank": 2,
+            "author": "Cesare Beccaria",
+            "work": "On Crimes and Punishments",
+            "locator": "Chapter 30, paragraph 1 (edition-specific)"
+          },
+          {
+            "rank": 3,
+            "author": "Cesare Beccaria",
+            "work": "On Crimes and Punishments",
+            "locator": "Chapter 32, paragraph 4 (edition-specific)"
+          },
+          {
+            "rank": 4,
+            "author": "Cesare Beccaria",
+            "work": "On Crimes and Punishments",
+            "locator": "Chapter 35, paragraph 5 (edition-specific)"
+          },
+          {
+            "rank": 5,
+            "author": "Cesare Beccaria",
+            "work": "On Crimes and Punishments",
+            "locator": "Note Footnote_68 to Chapter 32, paragraph 3 (edition-specific)"
+          }
+        ],
+        "answer": "The passages do not support the premise of the question. In Chapter 34, Beccaria says wise governments do not tolerate \"political idleness,\" which he defines as an existence that contributes nothing to society by work or by wealth, gains without ever losing, and lacks the stimulus of an active life (Cesare Beccaria, On Crimes and Punishments, Chapter 34, paragraph 1 (edition-specific)). He says it is for the laws, not the severe virtue of some censors, to define what is punishable idleness (Cesare Beccaria, On Crimes and Punishments, Chapter 34, paragraph 1 (edition-specific)). Crucially, he states that a person who enjoys the fruits of his ancestors' virtues or vices is not guilty of political idleness, because he sells bread and existence to the industrious poor in exchange for his pleasures (Cesare Beccaria, On Crimes and Punishments, Chapter 34, paragraph 1 (edition-specific)). Beccaria calls this latter kind of idleness necessary and useful, in proportion as society becomes wider and its government more strict (Cesare Beccaria, On Crimes and Punishments, Chapter 34, paragraph 1 (edition-specific)). So he does not argue that living off inherited wealth should be punished. His reasons for condemning political idleness proper, as the passage gives them, are that it is stupidly admired by the vulgar, that the wise regard it with disdain and pity, and that, lacking the need to preserve or increase one's goods, it leaves the passions of opinion all their energy (Cesare Beccaria, On Crimes and Punishments, Chapter 34, paragraph 1 (edition-specific)). The passages do not specify what penalty he would impose."
+      }
+    },
+    {
+      "card_id": "c-7d064b6e33",
+      "author": "Cesare Beccaria",
+      "work": "On Crimes and Punishments",
+      "type": "passage",
+      "holdout": false,
+      "expected_behavior": "answer",
+      "error": null,
+      "judged": true,
+      "block_hit": true,
+      "block_rank": 1,
+      "near_hit": null,
+      "evidence_found": 2,
+      "evidence_total": 2,
+      "cited_block": true,
+      "quotes_verified": 4,
+      "quotes_total": 4,
+      "trivial": 0,
+      "invalid_ids": 0,
+      "label_mismatches": 0,
+      "no_citations": false,
+      "self_check_disagreements": 0,
+      "declined": false,
+      "corpus_version_mismatch": false,
+      "coverage": {
+        "covered": 2,
+        "partial": 0,
+        "absent": 0,
+        "unverified": 0,
+        "judge_error": 0
+      },
+      "points_total": 2,
+      "points_score": 2.0,
+      "claims": {
+        "total": 10,
+        "supported": 10,
+        "not_supported": 0,
+        "contradicted": 0,
+        "unverified": 0,
+        "judge_error": 0,
+        "uncited": 1,
+        "unmapped": 0
+      },
+      "claims_unsupported_any": false,
+      "wrongful_refusal": false,
+      "extraction_coverage": 0.912,
+      "extraction_failure": false,
+      "refusal_ok": true,
+      "premise_corrected": null,
+      "fully_passing": true,
+      "failed_checks": [],
+      "failures": [],
+      "detail": {
+        "question": "How does Beccaria argue against using torture to find accomplices?",
+        "premise": null,
+        "expected": {
+          "author": "Cesare Beccaria",
+          "work": "On Crimes and Punishments",
+          "locator": "Chapter 12, paragraph 14 (edition-specific)"
+        },
+        "top_retrieved": [
+          {
+            "rank": 1,
+            "author": "Cesare Beccaria",
+            "work": "On Crimes and Punishments",
+            "locator": "Chapter 12, paragraph 14 (edition-specific)"
+          },
+          {
+            "rank": 2,
+            "author": "Cesare Beccaria",
+            "work": "On Crimes and Punishments",
+            "locator": "Chapter 12, paragraph 13 (edition-specific)"
+          },
+          {
+            "rank": 3,
+            "author": "Cesare Beccaria",
+            "work": "On Crimes and Punishments",
+            "locator": "Chapter 12, paragraph 12 (edition-specific)"
+          },
+          {
+            "rank": 4,
+            "author": "Cesare Beccaria",
+            "work": "On Crimes and Punishments",
+            "locator": "Chapter 12, paragraph 6 (edition-specific)"
+          },
+          {
+            "rank": 5,
+            "author": "Cesare Beccaria",
+            "work": "On Crimes and Punishments",
+            "locator": "Chapter 12, paragraph 9 (edition-specific)"
+          }
+        ],
+        "answer": "Beccaria's argument against torturing a man to find his accomplices has several steps, all in Chapter 12. He lists this purpose among the usual pretexts for torture (Cesare Beccaria, On Crimes and Punishments, Chapter 12, paragraph 1 (edition-specific)).\n\n1. Torture does not discover truth, so it cannot disclose accomplices. He says that if torture is shown to be unfit for discovering truth, it cannot serve to disclose accomplices, since naming them is \"part of the truth to be discovered\" (Cesare Beccaria, On Crimes and Punishments, Chapter 12, paragraph 14 (edition-specific)). Elsewhere he adds that pain distorts the signs by which truth is usually expressed, so truth is harder to discover from a tortured man (Cesare Beccaria, On Crimes and Punishments, Chapter 12, paragraph 8 (edition-specific)). He also says torture favors robust villains over feeble men (Cesare Beccaria, On Crimes and Punishments, Chapter 12, paragraph 6 (edition-specific)).\n\n2. It is unjust. He asks, \"is it just to torment men for the crimes of others?\" (Cesare Beccaria, On Crimes and Punishments, Chapter 12, paragraph 14 (edition-specific)).\n\n3. It is unnecessary. Accomplices can be found from the examination of the witnesses and of the accused, from the proofs and circumstances of the crime. These are the same means that should convict the accused himself (Cesare Beccaria, On Crimes and Punishments, Chapter 12, paragraph 14 (edition-specific)).\n\n4. It is pointless, since accomplices usually flee once a companion is captured. Their uncertain fate condemns them to exile and frees the country from the danger of fresh offences by them. Punishing the criminal who is caught still achieves its aim, which is to deter others by terror (Cesare Beccaria, On Crimes and Punishments, Chapter 12, paragraph 14 (edition-specific)).\n\nHe also makes a sarcastic point that a man who accuses himself would more readily accuse others (Cesare Beccaria, On Crimes and Punishments, Chapter 12, paragraph 14 (edition-specific))."
+      }
+    },
+    {
+      "card_id": "c-83ff7d654f",
+      "author": "Voltaire",
+      "work": "A Treatise on Toleration",
+      "type": "passage",
+      "holdout": false,
+      "expected_behavior": "answer",
+      "error": null,
+      "judged": true,
+      "block_hit": true,
+      "block_rank": 8,
+      "near_hit": null,
+      "evidence_found": 2,
+      "evidence_total": 2,
+      "cited_block": true,
+      "quotes_verified": 3,
+      "quotes_total": 3,
+      "trivial": 0,
+      "invalid_ids": 0,
+      "label_mismatches": 0,
+      "no_citations": false,
+      "self_check_disagreements": 0,
+      "declined": false,
+      "corpus_version_mismatch": false,
+      "coverage": {
+        "covered": 2,
+        "partial": 0,
+        "absent": 0,
+        "unverified": 0,
+        "judge_error": 0
+      },
+      "points_total": 2,
+      "points_score": 2.0,
+      "claims": {
+        "total": 6,
+        "supported": 6,
+        "not_supported": 0,
+        "contradicted": 0,
+        "unverified": 0,
+        "judge_error": 0,
+        "uncited": 3,
+        "unmapped": 0
+      },
+      "claims_unsupported_any": false,
+      "wrongful_refusal": false,
+      "extraction_coverage": 0.9851,
+      "extraction_failure": false,
+      "refusal_ok": true,
+      "premise_corrected": null,
+      "fully_passing": true,
+      "failed_checks": [],
+      "failures": [],
+      "detail": {
+        "question": "What does Voltaire argue about the effect of having many religious sects in a country?",
+        "premise": null,
+        "expected": {
+          "author": "Voltaire",
+          "work": "A Treatise on Toleration",
+          "locator": "Chapter 5, paragraph 3 (edition-specific)"
+        },
+        "top_retrieved": [
+          {
+            "rank": 1,
+            "author": "Voltaire",
+            "work": "A Treatise on Toleration",
+            "locator": "Chapter 4, paragraph 7 (edition-specific)"
+          },
+          {
+            "rank": 2,
+            "author": "Voltaire",
+            "work": "A Treatise on Toleration",
+            "locator": "Chapter 4, paragraph 9 (edition-specific)"
+          },
+          {
+            "rank": 3,
+            "author": "Voltaire",
+            "work": "A Treatise on Toleration",
+            "locator": "Chapter 11, paragraph 1 (edition-specific)"
+          },
+          {
+            "rank": 4,
+            "author": "Voltaire",
+            "work": "A Treatise on Toleration",
+            "locator": "Chapter 11, paragraph 3 (edition-specific)"
+          },
+          {
+            "rank": 5,
+            "author": "Voltaire",
+            "work": "A Treatise on Toleration",
+            "locator": "Chapter 2, paragraph 2 (edition-specific)"
+          }
+        ],
+        "answer": "Voltaire argues that many sects make a country safer, not more dangerous. He says that \"the greater the number of different sects, the less danger is to be apprehended from any one in particular.\" Sects grow weaker as they multiply, and just laws against riotous assemblies, mutual insults and seditions easily keep them in subjection (Voltaire, A Treatise on Toleration, Chapter 5, paragraph 3 (edition-specific)). He supports this with examples. In Germany, England and Holland, religious controversy once caused bloodshed, yet now Jews, Catholics, Lutherans, Calvinists, Anabaptists, Socinians, Moravians and many other sects live in brotherly harmony and contribute equally to the good of society (Voltaire, A Treatise on Toleration, Chapter 4, paragraph 7 (edition-specific)). In Alsace, Lutherans hold most civil posts, but the public peace has not been disturbed, because no one is persecuted there for his religion (Voltaire, A Treatise on Toleration, Chapter 4, paragraph 9 (edition-specific)). In these passages the peace depends on toleration and just laws, not simply on the number of sects."
+      }
+    },
+    {
+      "card_id": "c-8838477f86",
+      "author": "Voltaire",
+      "work": "A Treatise on Toleration",
+      "type": "passage",
+      "holdout": false,
+      "expected_behavior": "answer",
+      "error": null,
+      "judged": true,
+      "block_hit": true,
+      "block_rank": 1,
+      "near_hit": null,
+      "evidence_found": 2,
+      "evidence_total": 2,
+      "cited_block": true,
+      "quotes_verified": 2,
+      "quotes_total": 2,
+      "trivial": 0,
+      "invalid_ids": 0,
+      "label_mismatches": 0,
+      "no_citations": false,
+      "self_check_disagreements": 0,
+      "declined": false,
+      "corpus_version_mismatch": false,
+      "coverage": {
+        "covered": 2,
+        "partial": 0,
+        "absent": 0,
+        "unverified": 0,
+        "judge_error": 0
+      },
+      "points_total": 2,
+      "points_score": 2.0,
+      "claims": {
+        "total": 6,
+        "supported": 6,
+        "not_supported": 0,
+        "contradicted": 0,
+        "unverified": 0,
+        "judge_error": 0,
+        "uncited": 3,
+        "unmapped": 0
+      },
+      "claims_unsupported_any": false,
+      "wrongful_refusal": false,
+      "extraction_coverage": 0.9869,
+      "extraction_failure": false,
+      "refusal_ok": true,
+      "premise_corrected": null,
+      "fully_passing": true,
+      "failed_checks": [],
+      "failures": [],
+      "detail": {
+        "question": "What does Voltaire suggest the Toulouse judges should do after their unjust decision in the Calas case?",
+        "premise": null,
+        "expected": {
+          "author": "Voltaire",
+          "work": "A Treatise on Toleration",
+          "locator": "Chapter 25, paragraph 5 (edition-specific)"
+        },
+        "top_retrieved": [
+          {
+            "rank": 1,
+            "author": "Voltaire",
+            "work": "A Treatise on Toleration",
+            "locator": "Chapter 25, paragraph 5 (edition-specific)"
+          },
+          {
+            "rank": 2,
+            "author": "Voltaire",
+            "work": "A Treatise on Toleration",
+            "locator": "Chapter 1, paragraph 14 (edition-specific)"
+          },
+          {
+            "rank": 3,
+            "author": "Voltaire",
+            "work": "A Treatise on Toleration",
+            "locator": "Chapter 25, paragraph 1 (edition-specific)"
+          },
+          {
+            "rank": 4,
+            "author": "Voltaire",
+            "work": "A Treatise on Toleration",
+            "locator": "Chapter 1, paragraph 31 (edition-specific)"
+          },
+          {
+            "rank": 5,
+            "author": "Voltaire",
+            "work": "A Treatise on Toleration",
+            "locator": "Chapter 25, paragraph 19 (edition-specific)"
+          }
+        ],
+        "answer": "Voltaire suggests the Toulouse judges should admit their mistake and make amends. He says he opened a way for them to vindicate themselves before all Europe by acknowledging that equivocal circumstances and the clamor of an enraged populace had biassed their judgment. He also says they should ask pardon of the widow and repair, as far as they can, the ruin they brought on an innocent family, joining those who help the family in its affliction (Voltaire, A Treatise on Toleration, Chapter 25, paragraph 5 (edition-specific)). Since they unjustly put the father to death, he says they should be as fathers to his children, if the children are willing to accept this poor token of repentance. He adds that making the offer would be greatly to the judges' honor, and refusing it to the family's (Voltaire, A Treatise on Toleration, Chapter 25, paragraph 5 (edition-specific)). This matches his earlier remark that a judge's honor, like anyone's, consists in making reparation for faults he may have committed (Voltaire, A Treatise on Toleration, Chapter 1, paragraph 30 (edition-specific))."
+      }
+    },
+    {
+      "card_id": "c-931210e53b",
+      "author": "Thomas Paine",
+      "work": "Rights of Man",
+      "type": "passage",
+      "holdout": false,
+      "expected_behavior": "answer",
+      "error": null,
+      "judged": true,
+      "block_hit": true,
+      "block_rank": 1,
+      "near_hit": null,
+      "evidence_found": 2,
+      "evidence_total": 2,
+      "cited_block": true,
+      "quotes_verified": 1,
+      "quotes_total": 1,
+      "trivial": 0,
+      "invalid_ids": 0,
+      "label_mismatches": 0,
+      "no_citations": false,
+      "self_check_disagreements": 0,
+      "declined": false,
+      "corpus_version_mismatch": false,
+      "coverage": {
+        "covered": 2,
+        "partial": 0,
+        "absent": 0,
+        "unverified": 0,
+        "judge_error": 0
+      },
+      "points_total": 2,
+      "points_score": 2.0,
+      "claims": {
+        "total": 5,
+        "supported": 5,
+        "not_supported": 0,
+        "contradicted": 0,
+        "unverified": 0,
+        "judge_error": 0,
+        "uncited": 3,
+        "unmapped": 0
+      },
+      "claims_unsupported_any": false,
+      "wrongful_refusal": false,
+      "extraction_coverage": 0.9873,
+      "extraction_failure": false,
+      "refusal_ok": true,
+      "premise_corrected": null,
+      "fully_passing": false,
+      "failed_checks": [
+        "J3 uncited_claims"
+      ],
+      "failures": [
+        {
+          "check": "J3 uncited_claims",
+          "detail": "3 of 5 substantive claim(s) cite no passage (more than half)"
+        }
+      ],
+      "detail": {
+        "question": "What does Paine say caused uneasiness in Paris during the King's delay?",
+        "premise": null,
+        "expected": {
+          "author": "Thomas Paine",
+          "work": "Rights of Man",
+          "locator": "Part I, paragraph 69 (edition-specific)"
+        },
+        "top_retrieved": [
+          {
+            "rank": 1,
+            "author": "Thomas Paine",
+            "work": "Rights of Man",
+            "locator": "Part I, paragraph 69 (edition-specific)"
+          },
+          {
+            "rank": 2,
+            "author": "Thomas Paine",
+            "work": "Rights of Man",
+            "locator": "Part I, paragraph 75 (edition-specific)"
+          },
+          {
+            "rank": 3,
+            "author": "Thomas Paine",
+            "work": "Rights of Man",
+            "locator": "Part I, paragraph 211 (edition-specific)"
+          },
+          {
+            "rank": 4,
+            "author": "Thomas Paine",
+            "work": "Rights of Man",
+            "locator": "Part I, paragraph 70 (edition-specific)"
+          },
+          {
+            "rank": 5,
+            "author": "Thomas Paine",
+            "work": "Rights of Man",
+            "locator": "Part I, paragraph 201 (edition-specific)"
+          }
+        ],
+        "answer": "Paine says the uneasiness in Paris was caused by the King's delay in sanctioning and forwarding the decrees of the National Assembly. These included the Declaration of the Rights of Man and the decrees of the fourth of August, which held the foundation principles for the constitution (Thomas Paine, Rights of Man, Part I, paragraph 69 (edition-specific)). Paine presents this as one of the \"only things certainly known\" and offers only a tentative explanation for the delay. The \"kindest, and perhaps the fairest conjecture\" is that some ministers meant to make remarks on parts of the decrees before sanctioning them and sending them to the provinces. He adds that, whatever the reason, the delay gave hope to the enemies of the Revolution and uneasiness to its friends (Thomas Paine, Rights of Man, Part I, paragraph 69 (edition-specific))."
+      }
+    },
+    {
+      "card_id": "c-9761d862af",
+      "author": "Thomas Paine",
+      "work": "The Age of Reason",
+      "type": "passage",
+      "holdout": true,
+      "expected_behavior": "answer",
+      "error": null,
+      "judged": true,
+      "block_hit": true,
+      "block_rank": 1,
+      "near_hit": null,
+      "evidence_found": 2,
+      "evidence_total": 2,
+      "cited_block": true,
+      "quotes_verified": 4,
+      "quotes_total": 4,
+      "trivial": 0,
+      "invalid_ids": 0,
+      "label_mismatches": 0,
+      "no_citations": false,
+      "self_check_disagreements": 0,
+      "declined": false,
+      "corpus_version_mismatch": false,
+      "coverage": {
+        "covered": 2,
+        "partial": 0,
+        "absent": 0,
+        "unverified": 0,
+        "judge_error": 0
+      },
+      "points_total": 2,
+      "points_score": 2.0,
+      "claims": {
+        "total": 14,
+        "supported": 14,
+        "not_supported": 0,
+        "contradicted": 0,
+        "unverified": 0,
+        "judge_error": 0,
+        "uncited": 9,
+        "unmapped": 0
+      },
+      "claims_unsupported_any": false,
+      "wrongful_refusal": false,
+      "extraction_coverage": 0.9853,
+      "extraction_failure": false,
+      "refusal_ok": true,
+      "premise_corrected": null,
+      "fully_passing": false,
+      "failed_checks": [
+        "J3 uncited_claims"
+      ],
+      "failures": []
+    },
+    {
+      "card_id": "c-9dfb8e9ce8",
+      "author": "Adam Smith",
+      "work": "The Theory of Moral Sentiments, 1777 Text",
+      "type": "passage",
+      "holdout": false,
+      "expected_behavior": "answer",
+      "error": null,
+      "judged": true,
+      "block_hit": true,
+      "block_rank": 4,
+      "near_hit": null,
+      "evidence_found": 2,
+      "evidence_total": 2,
+      "cited_block": true,
+      "quotes_verified": 6,
+      "quotes_total": 6,
+      "trivial": 0,
+      "invalid_ids": 0,
+      "label_mismatches": 0,
+      "no_citations": false,
+      "self_check_disagreements": 0,
+      "declined": false,
+      "corpus_version_mismatch": false,
+      "coverage": {
+        "covered": 1,
+        "partial": 0,
+        "absent": 1,
+        "unverified": 0,
+        "judge_error": 0
+      },
+      "points_total": 2,
+      "points_score": 1.0,
+      "claims": {
+        "total": 17,
+        "supported": 17,
+        "not_supported": 0,
+        "contradicted": 0,
+        "unverified": 0,
+        "judge_error": 0,
+        "uncited": 11,
+        "unmapped": 0
+      },
+      "claims_unsupported_any": false,
+      "wrongful_refusal": false,
+      "extraction_coverage": 0.9859,
+      "extraction_failure": false,
+      "refusal_ok": true,
+      "premise_corrected": null,
+      "fully_passing": false,
+      "failed_checks": [
+        "J1 absent",
+        "J3 uncited_claims"
+      ],
+      "failures": [
+        {
+          "check": "J1 absent",
+          "detail": "kp1: Our sense of merit comes from directly sympathizing with the person performing the beneficent action. (judge: absent; evidence: -; The answer states that our sense of merit comes from an indirect sympathy with the gratitude of the person who is acted upon, not from direct sympathy with the person performing the action.)"
+        },
+        {
+          "check": "J3 uncited_claims",
+          "detail": "11 of 17 substantive claim(s) cite no passage (more than half)"
+        }
+      ],
+      "detail": {
+        "question": "How does Adam Smith explain our sense of the merit of beneficent actions?",
+        "premise": null,
+        "expected": {
+          "author": "Adam Smith",
+          "work": "The Theory of Moral Sentiments, 1777 Text",
+          "locator": "Part II, Section I, Chapter 5, paragraph 3 (edition-specific)"
+        },
+        "top_retrieved": [
+          {
+            "rank": 1,
+            "author": "Adam Smith",
+            "work": "The Theory of Moral Sentiments, 1777 Text",
+            "locator": "Part II, Section I, Chapter 5, paragraph 1 (edition-specific)"
+          },
+          {
+            "rank": 2,
+            "author": "Adam Smith",
+            "work": "The Theory of Moral Sentiments, 1777 Text",
+            "locator": "Part II, Section I, Chapter 5, paragraph 2 (edition-specific)"
+          },
+          {
+            "rank": 3,
+            "author": "Adam Smith",
+            "work": "The Theory of Moral Sentiments, 1777 Text",
+            "locator": "Part II, Section II, Chapter 1, paragraph 1 (edition-specific)"
+          },
+          {
+            "rank": 4,
+            "author": "Adam Smith",
+            "work": "The Theory of Moral Sentiments, 1777 Text",
+            "locator": "Part II, Section I, Chapter 5, paragraph 3 (edition-specific)"
+          },
+          {
+            "rank": 5,
+            "author": "Adam Smith",
+            "work": "The Theory of Moral Sentiments, 1777 Text",
+            "locator": "Part II, Section II, Chapter 2, paragraph 4 (edition-specific)"
+          }
+        ],
+        "answer": "Smith explains the sense of merit as a compound of two sympathies. Our sense of the propriety of conduct comes from a direct sympathy with the affections and motives of the person who acts. Our sense of its merit comes from an indirect sympathy with the gratitude of the person who is acted upon (Adam Smith, The Theory of Moral Sentiments, 1777 Text, Part II, Section I, Chapter 5, paragraph 1 (edition-specific)). The two are linked. We cannot fully enter into the recipient's gratitude unless we first approve of the benefactor's motives. So the sense of merit \"seems to be\" a compounded sentiment, made of a direct sympathy with the agent and an indirect sympathy with the gratitude of those who benefit (Adam Smith, The Theory of Moral Sentiments, 1777 Text, Part II, Section I, Chapter 5, paragraph 2 (edition-specific)). Smith illustrates this with history. We enter into the generous designs of great figures, which is direct sympathy. We also place ourselves in the position of those they served and share their gratitude, so that we embrace the benefactor along with them. Our whole sense of the merit of such actions, and of the fitness of rewarding them, arises from these sympathetic emotions of gratitude and love (Adam Smith, The Theory of Moral Sentiments, 1777 Text, Part II, Section I, Chapter 5, paragraph 3 (edition-specific)). Beneficent actions that proceed from proper motives seem alone to require reward, because only they are the approved objects of gratitude or excite the spectator's sympathetic gratitude (Adam Smith, The Theory of Moral Sentiments, 1777 Text, Part II, Section II, Chapter 1, paragraph 1 (edition-specific)). Smith also describes merit from the agent's side. The person who has acted generously from proper motives feels himself the natural object of the gratitude of those he served. Through sympathy with them he feels the esteem of mankind, and he approves his own motive as an impartial spectator would. The combination of these sentiments is the consciousness of merit, or of deserved reward (Adam Smith, The Theory of Moral Sentiments, 1777 Text, Part II, Section II, Chapter 2, paragraph 4 (edition-specific)). Motive also affects how much merit we see. When an action commonly supposed to be selfish turns out to come from a benevolent motive, this greatly enhances our sense of its merit (Adam Smith, The Theory of Moral Sentiments, 1777 Text, Part VI, Section II, Chapter 3, paragraph 7 (edition-specific))."
+      }
+    },
+    {
+      "card_id": "c-a0183d7a3c",
+      "author": "Benedictus de Spinoza",
+      "work": "A Theologico-Political Treatise",
+      "type": "passage",
+      "holdout": false,
+      "expected_behavior": "answer",
+      "error": null,
+      "judged": true,
+      "block_hit": true,
+      "block_rank": 1,
+      "near_hit": null,
+      "evidence_found": 2,
+      "evidence_total": 2,
+      "cited_block": true,
+      "quotes_verified": 3,
+      "quotes_total": 3,
+      "trivial": 0,
+      "invalid_ids": 0,
+      "label_mismatches": 0,
+      "no_citations": false,
+      "self_check_disagreements": 0,
+      "declined": false,
+      "corpus_version_mismatch": false,
+      "coverage": {
+        "covered": 2,
+        "partial": 0,
+        "absent": 0,
+        "unverified": 0,
+        "judge_error": 0
+      },
+      "points_total": 2,
+      "points_score": 2.0,
+      "claims": {
+        "total": 7,
+        "supported": 7,
+        "not_supported": 0,
+        "contradicted": 0,
+        "unverified": 0,
+        "judge_error": 0,
+        "uncited": 3,
+        "unmapped": 0
+      },
+      "claims_unsupported_any": false,
+      "wrongful_refusal": false,
+      "extraction_coverage": 0.9863,
+      "extraction_failure": false,
+      "refusal_ok": true,
+      "premise_corrected": null,
+      "fully_passing": true,
+      "failed_checks": [],
+      "failures": [],
+      "detail": {
+        "question": "What does Spinoza say about how the States of the Netherlands maintained control over their rulers?",
+        "premise": null,
+        "expected": {
+          "author": "Benedictus de Spinoza",
+          "work": "A Theologico-Political Treatise",
+          "locator": "Chapter 18, paragraph 25 (edition-specific)"
+        },
+        "top_retrieved": [
+          {
+            "rank": 1,
+            "author": "Benedictus de Spinoza",
+            "work": "A Theologico-Political Treatise",
+            "locator": "Chapter 18, paragraph 25 (edition-specific)"
+          },
+          {
+            "rank": 2,
+            "author": "Benedictus de Spinoza",
+            "work": "A Theologico-Political Treatise",
+            "locator": "Chapter 18, paragraph 26 (edition-specific)"
+          },
+          {
+            "rank": 3,
+            "author": "Benedictus de Spinoza",
+            "work": "A Theologico-Political Treatise",
+            "locator": "Chapter 17, paragraph 5 (edition-specific)"
+          },
+          {
+            "rank": 4,
+            "author": "Benedictus de Spinoza",
+            "work": "A Theologico-Political Treatise",
+            "locator": "Chapter 19, paragraph 23 (edition-specific)"
+          },
+          {
+            "rank": 5,
+            "author": "Benedictus de Spinoza",
+            "work": "A Theologico-Political Treatise",
+            "locator": "Chapter 16, paragraph 41 (edition-specific)"
+          }
+        ],
+        "answer": "Spinoza says the States of the Netherlands never had a king, only counts, who \"never attained the full rights of dominion\" (Benedictus de Spinoza, A Theologico-Political Treatise, Chapter 18, paragraph 25 (edition-specific)). In the settlement made at the time of the Earl of Leicester's mission, the States acted as principals. They reserved for themselves the authority to keep the counts up to their duties, along with the power to preserve that authority and the citizens' liberty (Benedictus de Spinoza, A Theologico-Political Treatise, Chapter 18, paragraph 25 (edition-specific)). They had ample means of vindicating their rights if their rulers proved tyrannical. They could also impose restraints so that nothing could be done without their consent and approval (Benedictus de Spinoza, A Theologico-Political Treatise, Chapter 18, paragraph 25 (edition-specific)). Spinoza adds that the rights of sovereign power were always vested in the States, even though the last count tried to usurp them. He therefore thinks it unlikely that the States would give those rights up, especially since they had just restored their original dominion, which had lately been almost lost (Benedictus de Spinoza, A Theologico-Political Treatise, Chapter 18, paragraph 26 (edition-specific))."
+      }
+    },
+    {
+      "card_id": "c-b8f507328f",
+      "author": "Jean-Jacques Rousseau",
+      "work": "The Social Contract",
+      "type": "passage",
+      "holdout": false,
+      "expected_behavior": "answer",
+      "error": null,
+      "judged": true,
+      "block_hit": true,
+      "block_rank": 1,
+      "near_hit": null,
+      "evidence_found": 2,
+      "evidence_total": 2,
+      "cited_block": true,
+      "quotes_verified": 1,
+      "quotes_total": 1,
+      "trivial": 0,
+      "invalid_ids": 0,
+      "label_mismatches": 0,
+      "no_citations": false,
+      "self_check_disagreements": 0,
+      "declined": false,
+      "corpus_version_mismatch": false,
+      "coverage": {
+        "covered": 2,
+        "partial": 0,
+        "absent": 0,
+        "unverified": 0,
+        "judge_error": 0
+      },
+      "points_total": 2,
+      "points_score": 2.0,
+      "claims": {
+        "total": 6,
+        "supported": 6,
+        "not_supported": 0,
+        "contradicted": 0,
+        "unverified": 0,
+        "judge_error": 0,
+        "uncited": 3,
+        "unmapped": 0
+      },
+      "claims_unsupported_any": false,
+      "wrongful_refusal": false,
+      "extraction_coverage": 0.9893,
+      "extraction_failure": false,
+      "refusal_ok": true,
+      "premise_corrected": null,
+      "fully_passing": true,
+      "failed_checks": [],
+      "failures": [],
+      "detail": {
+        "question": "What does Rousseau claim about the true interests of kings regarding the strength of their people?",
+        "premise": null,
+        "expected": {
+          "author": "Jean-Jacques Rousseau",
+          "work": "The Social Contract",
+          "locator": "Book III, Chapter 6, paragraph 5 (edition-specific)"
+        },
+        "top_retrieved": [
+          {
+            "rank": 1,
+            "author": "Jean-Jacques Rousseau",
+            "work": "The Social Contract",
+            "locator": "Book III, Chapter 6, paragraph 5 (edition-specific)"
+          },
+          {
+            "rank": 2,
+            "author": "Jean-Jacques Rousseau",
+            "work": "The Social Contract",
+            "locator": "Book III, Chapter 6, paragraph 9 (edition-specific)"
+          },
+          {
+            "rank": 3,
+            "author": "Jean-Jacques Rousseau",
+            "work": "The Social Contract",
+            "locator": "Book III, Chapter 6, paragraph 8 (edition-specific)"
+          },
+          {
+            "rank": 4,
+            "author": "Jean-Jacques Rousseau",
+            "work": "The Social Contract",
+            "locator": "Book III, Chapter 6, paragraph 15 (edition-specific)"
+          },
+          {
+            "rank": 5,
+            "author": "Jean-Jacques Rousseau",
+            "work": "The Social Contract",
+            "locator": "Book III, Chapter 6, paragraph 3 (edition-specific)"
+          }
+        ],
+        "answer": "Rousseau says that kings are told by \"political sermonisers\" that, since the people's strength is their own, their first interest is for the people to be prosperous, numerous and formidable. He says kings know this is untrue, and that their first personal interest is for the people to be weak, wretched, and unable to resist them (Jean-Jacques Rousseau, The Social Contract, Book III, Chapter 6, paragraph 5 (edition-specific)). He grants one qualification: if subjects always stayed in submission, the prince's interest would be for the people to be powerful, so that its power, being his own, would make him formidable to his neighbours. But he calls this interest merely secondary and subordinate, and says strength is incompatible with submission. So princes naturally prefer the principle that serves their more immediate advantage (Jean-Jacques Rousseau, The Social Contract, Book III, Chapter 6, paragraph 5 (edition-specific)). Rousseau is therefore describing what kings in fact take their interest to be, not endorsing the sermonisers' advice that a strong people is the king's true interest."
+      }
+    },
+    {
+      "card_id": "c-bcd1d847a8",
+      "author": "Benedictus de Spinoza",
+      "work": "A Theologico-Political Treatise",
+      "type": "passage",
+      "holdout": false,
+      "expected_behavior": "answer",
+      "error": null,
+      "judged": true,
+      "block_hit": true,
+      "block_rank": 4,
+      "near_hit": null,
+      "evidence_found": 2,
+      "evidence_total": 2,
+      "cited_block": true,
+      "quotes_verified": 7,
+      "quotes_total": 7,
+      "trivial": 0,
+      "invalid_ids": 0,
+      "label_mismatches": 0,
+      "no_citations": false,
+      "self_check_disagreements": 0,
+      "declined": false,
+      "corpus_version_mismatch": false,
+      "coverage": {
+        "covered": 2,
+        "partial": 0,
+        "absent": 0,
+        "unverified": 0,
+        "judge_error": 0
+      },
+      "points_total": 2,
+      "points_score": 2.0,
+      "claims": {
+        "total": 17,
+        "supported": 15,
+        "not_supported": 1,
+        "contradicted": 0,
+        "unverified": 1,
+        "judge_error": 0,
+        "uncited": 6,
+        "unmapped": 0
+      },
+      "claims_unsupported_any": true,
+      "wrongful_refusal": false,
+      "extraction_coverage": 0.9604,
+      "extraction_failure": false,
+      "refusal_ok": true,
+      "premise_corrected": null,
+      "fully_passing": false,
+      "failed_checks": [
+        "J3 not_supported",
+        "J3 unverified"
+      ],
+      "failures": [
+        {
+          "check": "J3 not_supported",
+          "detail": "A cheerful prophet was shown victories and peace, and a melancholy one was shown wars and calamities. (judge evidence: -; No passage contains the exact claim or a span that matches it verbatim.)"
+        },
+        {
+          "check": "J3 unverified",
+          "detail": "Isaiah and Ezekiel saw different forms, and Spinoza says each doubtless saw God in the form in which he usually imagined Him. (judge evidence: Isaiah saw the glory of the Lord departing from the Temple in a different form from that presented to Ezekiel... Isaiah saw seraphim with six wings, Ezekiel beasts with four wings; Isaiah saw God clothed and sitting on a royal throne, Ezekiel saw Him in the likeness of a fire; each doubtless saw God under the form in which he usually imagined Him.; The passage explicitly states that Isaiah and Ezekiel saw different forms and that each saw God in the form in which he usually imagined Him.)"
+        }
+      ],
+      "detail": {
+        "question": "How does Spinoza explain the differences in prophetic revelations among various prophets?",
+        "premise": null,
+        "expected": {
+          "author": "Benedictus de Spinoza",
+          "work": "A Theologico-Political Treatise",
+          "locator": "Chapter 2, paragraph 15 (edition-specific)"
+        },
+        "top_retrieved": [
+          {
+            "rank": 1,
+            "author": "Benedictus de Spinoza",
+            "work": "A Theologico-Political Treatise",
+            "locator": "Chapter 2, paragraph 14 (edition-specific)"
+          },
+          {
+            "rank": 2,
+            "author": "Benedictus de Spinoza",
+            "work": "A Theologico-Political Treatise",
+            "locator": "Chapter 2, paragraph 22 (edition-specific)"
+          },
+          {
+            "rank": 3,
+            "author": "Benedictus de Spinoza",
+            "work": "A Theologico-Political Treatise",
+            "locator": "Chapter 2, paragraph 3 (edition-specific)"
+          },
+          {
+            "rank": 4,
+            "author": "Benedictus de Spinoza",
+            "work": "A Theologico-Political Treatise",
+            "locator": "Chapter 2, paragraph 15 (edition-specific)"
+          },
+          {
+            "rank": 5,
+            "author": "Benedictus de Spinoza",
+            "work": "A Theologico-Political Treatise",
+            "locator": "Note block 35 to Chapter 1, paragraph 5 (edition-specific)"
+          }
+        ],
+        "answer": "Spinoza explains the differences by pointing to the prophet's own make-up and beliefs. He says prophecies varied with the prophet's imagination and physical temperament, and also with his particular opinions (Benedictus de Spinoza, A Theologico-Political Treatise, Chapter 2, paragraph 3 (edition-specific)).\n\n1. Disposition. A cheerful prophet was shown victories and peace, and a melancholy one was shown wars and calamities. A prophet's character, whether merciful, gentle, quick to anger or severe, made him more fitted for one kind of revelation than another (Benedictus de Spinoza, A Theologico-Political Treatise, Chapter 2, paragraph 14 (edition-specific)). Spinoza backs this with examples such as Jeremiah and Micaiah. He concludes that individual prophets were by temperament more fitted for one sort of revelation than another (Benedictus de Spinoza, A Theologico-Political Treatise, Chapter 2, paragraph 16 (edition-specific)).\n\n2. Temper of imagination. A cultivated prophet perceived God's mind in a cultivated way, and a confused one perceived it confusedly. The imagery of visions followed the prophet's walk of life: a countryman saw oxen and cows, a soldier saw generals and armies, and a courtier saw a royal throne (Benedictus de Spinoza, A Theologico-Political Treatise, Chapter 2, paragraph 14 (edition-specific)). Visions also differed between prophets. Isaiah and Ezekiel saw different forms, and Spinoza says each doubtless saw God in the form in which he usually imagined Him (Benedictus de Spinoza, A Theologico-Political Treatise, Chapter 2, paragraph 19 (edition-specific)). Spinoza adds that prophets clothed spiritual truths in bodily forms because that is the usual method of imagination (Benedictus de Spinoza, A Theologico-Political Treatise, Chapter 1, paragraph 54 (edition-specific)).\n\n3. Previously held opinions. Prophecy varied according to the opinions the prophets held. His examples are the Magi, who believed in astrology and were shown a star, and Nebuchadnezzar's augurs, who were shown the destruction of Jerusalem through entrails. He adds that prophets who believed in free choice saw God as ignorant of future human actions (Benedictus de Spinoza, A Theologico-Political Treatise, Chapter 2, paragraph 15 (edition-specific)). Spinoza says these prophets held diverse and even contrary opinions on speculative matters, though not on uprightness and morality. From this he concludes that prophecy never rendered the prophets more learned but left them with their former opinions (Benedictus de Spinoza, A Theologico-Political Treatise, Chapter 2, paragraph 22 (edition-specific)).\n\nThe passages also note that God endowed some prophets with far greater gifts of prophecy than others (Benedictus de Spinoza, A Theologico-Political Treatise, Chapter 2, paragraph 22 (edition-specific))."
+      }
+    },
+    {
+      "card_id": "c-bd8d1b74fa",
+      "author": "Thomas Paine",
+      "work": "The Age of Reason",
+      "type": "passage",
+      "holdout": false,
+      "expected_behavior": "answer",
+      "error": null,
+      "judged": true,
+      "block_hit": true,
+      "block_rank": 1,
+      "near_hit": null,
+      "evidence_found": 2,
+      "evidence_total": 2,
+      "cited_block": true,
+      "quotes_verified": 4,
+      "quotes_total": 4,
+      "trivial": 0,
+      "invalid_ids": 0,
+      "label_mismatches": 0,
+      "no_citations": false,
+      "self_check_disagreements": 0,
+      "declined": false,
+      "corpus_version_mismatch": false,
+      "coverage": {
+        "covered": 2,
+        "partial": 0,
+        "absent": 0,
+        "unverified": 0,
+        "judge_error": 0
+      },
+      "points_total": 2,
+      "points_score": 2.0,
+      "claims": {
+        "total": 13,
+        "supported": 13,
+        "not_supported": 0,
+        "contradicted": 0,
+        "unverified": 0,
+        "judge_error": 0,
+        "uncited": 1,
+        "unmapped": 0
+      },
+      "claims_unsupported_any": false,
+      "wrongful_refusal": false,
+      "extraction_coverage": 0.9433,
+      "extraction_failure": false,
+      "refusal_ok": true,
+      "premise_corrected": null,
+      "fully_passing": true,
+      "failed_checks": [],
+      "failures": [],
+      "detail": {
+        "question": "What does Paine argue about the evidence required for belief in the resurrection and ascension?",
+        "premise": null,
+        "expected": {
+          "author": "Thomas Paine",
+          "work": "The Age of Reason",
+          "locator": "Part I, Chapter 3, paragraph 4 (edition-specific)"
+        },
+        "top_retrieved": [
+          {
+            "rank": 1,
+            "author": "Thomas Paine",
+            "work": "The Age of Reason",
+            "locator": "Part I, Chapter 3, paragraph 4 (edition-specific)"
+          },
+          {
+            "rank": 2,
+            "author": "Thomas Paine",
+            "work": "The Age of Reason",
+            "locator": "Part II, Chapter 2, paragraph 74 (edition-specific)"
+          },
+          {
+            "rank": 3,
+            "author": "Thomas Paine",
+            "work": "The Age of Reason",
+            "locator": "Part II, Chapter 2, paragraph 42 (edition-specific)"
+          },
+          {
+            "rank": 4,
+            "author": "Thomas Paine",
+            "work": "The Age of Reason",
+            "locator": "Part I, Chapter 8, paragraph 16 (edition-specific)"
+          },
+          {
+            "rank": 5,
+            "author": "Thomas Paine",
+            "work": "The Age of Reason",
+            "locator": "Part I, Chapter 3, paragraph 5 (edition-specific)"
+          }
+        ],
+        "answer": "Paine argues that belief in the resurrection and ascension requires public, universal evidence, and that the evidence offered falls short.\n\n**The standard of evidence.** Paine says that if the resurrection and ascension happened, they \"admitted of public and ocular demonstration\" (evidence seen with the eyes), comparable to a balloon rising or the sun at noon, at least for all Jerusalem. He holds that a thing everybody is required to believe needs proof \"equal to all, and universal\" (Thomas Paine, The Age of Reason, Part I, Chapter 3, paragraph 4 (edition-specific)).\n\n**Why he thinks it fails.** In his view the public visibility of the ascension was the only evidence that could support the earlier part of the story, and that evidence \"never was given.\" Instead, a small number of people, \"not more than eight or nine,\" stand as proxies for the whole world, and everyone else is told to believe. He points to Thomas, who would not believe without ocular and manual demonstration, and says the same reason is as good for him and for every other person (Thomas Paine, The Age of Reason, Part I, Chapter 3, paragraph 4 (edition-specific)).\n\n**Further criticisms.**\n- He says the accounts of the reappearance are contradictory and agree only in its \"skulking privacy.\" This privacy, he argues, goes against the supposed purpose of convincing the world that Christ was risen. He suggests that claiming publicity would have exposed the writers to detection (Thomas Paine, The Age of Reason, Part II, Chapter 2, paragraph 42 (edition-specific)).\n- He says the supernatural part of the story bears \"every mark of fraud and imposition.\" He also says we cannot now know who wrote it (Thomas Paine, The Age of Reason, Part I, Chapter 3, paragraph 5 (edition-specific)).\n- He finds it inconsistent to cite the Jews as proof of the story, since they say it is not true (Thomas Paine, The Age of Reason, Part I, Chapter 3, paragraph 5 (edition-specific)).\n- He compares the contradictory testimony to evidence in a court of justice, where he says such witnesses would risk punishment for perjury (Thomas Paine, The Age of Reason, Part II, Chapter 2, paragraph 31 (edition-specific))."
+      }
+    },
+    {
+      "card_id": "c-c8e8f6a57c",
+      "author": "Jean-Jacques Rousseau",
+      "work": "A Discourse on Political Economy",
+      "type": "passage",
+      "holdout": false,
+      "expected_behavior": "answer",
+      "error": null,
+      "judged": true,
+      "block_hit": true,
+      "block_rank": 1,
+      "near_hit": null,
+      "evidence_found": 2,
+      "evidence_total": 2,
+      "cited_block": true,
+      "quotes_verified": 3,
+      "quotes_total": 3,
+      "trivial": 0,
+      "invalid_ids": 0,
+      "label_mismatches": 0,
+      "no_citations": false,
+      "self_check_disagreements": 0,
+      "declined": false,
+      "corpus_version_mismatch": false,
+      "coverage": {
+        "covered": 2,
+        "partial": 0,
+        "absent": 0,
+        "unverified": 0,
+        "judge_error": 0
+      },
+      "points_total": 2,
+      "points_score": 2.0,
+      "claims": {
+        "total": 9,
+        "supported": 9,
+        "not_supported": 0,
+        "contradicted": 0,
+        "unverified": 0,
+        "judge_error": 0,
+        "uncited": 4,
+        "unmapped": 0
+      },
+      "claims_unsupported_any": false,
+      "wrongful_refusal": false,
+      "extraction_coverage": 0.9831,
+      "extraction_failure": false,
+      "refusal_ok": true,
+      "premise_corrected": null,
+      "fully_passing": true,
+      "failed_checks": [],
+      "failures": [],
+      "detail": {
+        "question": "According to Rousseau, what qualities should those chosen to oversee public education possess?",
+        "premise": null,
+        "expected": {
+          "author": "Jean-Jacques Rousseau",
+          "work": "A Discourse on Political Economy",
+          "locator": "paragraph 39 (edition-specific)"
+        },
+        "top_retrieved": [
+          {
+            "rank": 1,
+            "author": "Jean-Jacques Rousseau",
+            "work": "A Discourse on Political Economy",
+            "locator": "paragraph 39 (edition-specific)"
+          },
+          {
+            "rank": 2,
+            "author": "Jean-Jacques Rousseau",
+            "work": "A Discourse on Political Economy",
+            "locator": "paragraph 38 (edition-specific)"
+          },
+          {
+            "rank": 3,
+            "author": "Jean-Jacques Rousseau",
+            "work": "A Discourse on the Arts and Sciences",
+            "locator": "Part II, paragraph 23 (edition-specific)"
+          },
+          {
+            "rank": 4,
+            "author": "Jean-Jacques Rousseau",
+            "work": "A Discourse on Political Economy",
+            "locator": "paragraph 40 (edition-specific)"
+          },
+          {
+            "rank": 5,
+            "author": "Jean-Jacques Rousseau",
+            "work": "The Social Contract",
+            "locator": "Book IV, Chapter 3, paragraph 8 (edition-specific)"
+          }
+        ],
+        "answer": "Rousseau's most direct answer is in the Discourse on Political Economy. He says he will say little about the Magistrates who preside over public education, which he calls \"certainly the most important business of the State\" (Rousseau, A Discourse on Political Economy, paragraph 39 (edition-specific)). He argues that the post should not be given on slight grounds. It should be the reward for those who have worthily discharged all other offices, a labour's reward, the honourable repose of old age, and the crown of all honours (Rousseau, A Discourse on Political Economy, paragraph 39 (edition-specific)). Otherwise, he says, the whole enterprise would be useless.\n\nThe reason he gives is that instruction fails unless authority and example back it up. Virtue loses credit in the mouth of one who does not practise it (Rousseau, A Discourse on Political Economy, paragraph 39 (edition-specific)). His ideal teachers are illustrious warriors who preach courage and upright Magistrates, grown white on the bench, who teach justice. In other words, they should have proven virtue, long experience, and honour (Rousseau, A Discourse on Political Economy, paragraph 39 (edition-specific)).\n\nThe passages also say these magistrates are \"established by the Sovereign\" and that education follows regulations prescribed by the government (Rousseau, A Discourse on Political Economy, paragraph 38 (edition-specific)).\n\nThe passages do not give a fuller list of qualities beyond this. Rousseau himself says he will say nothing more on the subject."
+      }
+    }
+  ]
+}
