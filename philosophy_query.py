@@ -1,5 +1,4 @@
 import argparse
-import json
 import operator
 import re
 from pathlib import Path
@@ -8,6 +7,7 @@ from typing import Annotated, Literal
 from dotenv import load_dotenv
 from langchain.chat_models import init_chat_model
 from langchain_core.documents import Document
+from langchain_core.exceptions import OutputParserException
 from langchain_core.messages import AnyMessage
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
@@ -16,7 +16,7 @@ import langchain_tavily
 from langgraph.graph import END, MessagesState, START, StateGraph
 from langgraph.graph.message import add_messages
 from langgraph.types import Send
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ValidationError
 from rich.console import Console
 from typing_extensions import TypedDict
 
@@ -30,10 +30,13 @@ from ask import (
 )
 from reader import (
     batch_paragraphs,
+    cost_warning,
     list_sections,
     load_work,
+    needs_cost_confirmation,
     place_notes,
     select_sections,
+    strip_added_notes,
 )
 from retrieval import retrieve
 
@@ -148,6 +151,21 @@ def answer_question_translate_or_dismiss(state):
         print("---DECISION: QUESTION IS OUT OF SCOPE---")
         return 'deny'
 
+class SectionSelection(BaseModel):
+    status: Literal["matched", "clarification_needed", "not_found"]
+    section_ids: list[str] = Field(description="The selected existing IDs in reading order; empty unless matched")
+    reason: str = Field(description="A brief explanation of the selection or difficulty")
+    clarification: str = Field(description="A concise question when clarification is needed; otherwise empty")
+
+
+NO_SECTION_MESSAGE = "I couldn't work out which part of {title} you mean. Please name a chapter or section, for example \"Translate the first chapter of {title}\"."
+
+
+def _selection_message(selection: SectionSelection, title: str) -> str:
+    parts = [part.strip() for part in (selection.reason, selection.clarification) if part and part.strip()]
+    return ": ".join(parts) if parts else NO_SECTION_MESSAGE.format(title=title)
+
+
 def translate(state):
 
     print("---TRANSLATION IN PROGRESS---")
@@ -168,23 +186,14 @@ def translate(state):
     titles = state['work_to_translate']
     if len(titles) != 1:
         raise ValueError("Only one work can be translated at a time.")
-    
+    title = titles[0]
+
     requested_sections = state.get("sections_to_translate", [])
     # assemble the paragraphs of the work along with their notes
-    paragraphs = place_notes(load_work(titles[0]))
+    paragraphs = place_notes(load_work(title))
     if not requested_sections:
         selected_paragraphs = paragraphs
-        batched_paragraphs = batch_paragraphs(selected_paragraphs)
-        for batch in batched_paragraphs:
-            source_text = "\n\n".join(
-                document.page_content
-                for document in batch
-            )
-
-            translated_batch = translation_ops.invoke({
-                "section_to_translate": source_text,
-            })
-            translations.append(translated_batch)
+        portion = "the whole"
     else:
         requested = requested_sections[0].strip()
         # list out all of the available sections of the work
@@ -205,31 +214,36 @@ def translate(state):
                 "{available_sections_str}",
             ),
         ])
-        
-        section_translation_translation_ops  = section_translation_prompt | llm | StrOutputParser()
-        closest_matching_section = section_translation_translation_ops.invoke({'requested':requested, 'work_title':titles[0], 'available_sections_str':available_sections_str})
-        selection = json.loads(closest_matching_section)
 
-        section_ids = ''
-        if selection['status'] == 'matched':
-            section_ids = selection['section_ids']
-        else:
-            return {
-                "display_answer": (
-                    f"{selection['reason']}: {selection['clarification']}"
-                )
-            }
-        
+        # structured output, so a reply that isn't clean JSON can't crash the request
+        section_selection_ops = section_translation_prompt | llm.with_structured_output(SectionSelection)
+        try:
+            selection = section_selection_ops.invoke({'requested':requested, 'work_title':title, 'available_sections_str':available_sections_str})
+        except (OutputParserException, ValidationError):
+            return {"display_answer": NO_SECTION_MESSAGE.format(title=title)}
+
+        if selection.status != 'matched':
+            return {"display_answer": _selection_message(selection, title)}
+
+        known_ids = {section.id for section in available_sections}
+        if not selection.section_ids or any(section_id not in known_ids for section_id in selection.section_ids):
+            return {"display_answer": NO_SECTION_MESSAGE.format(title=title)}
+
         selected_paragraphs = select_sections(
             paragraphs,
             available_sections,
-            section_ids
+            selection.section_ids
         )
+        portion = f"\"{requested}\""
 
-        source_text = "\n\n".join(document.page_content for document in selected_paragraphs)
+    # a large translation is costly: say what it costs and wait for the reader to confirm
+    if needs_cost_confirmation(selected_paragraphs, state["question"]):
+        return {"display_answer": cost_warning(title, portion, selected_paragraphs)}
 
-        translated_batch = translation_ops.invoke({'section_to_translate':source_text})
-        translations.append(translated_batch)
+    for batch in batch_paragraphs(selected_paragraphs):
+        source_text = "\n\n".join(document.page_content for document in batch)
+        translated_batch = translation_ops.invoke({"section_to_translate": source_text})
+        translations.append(strip_added_notes(translated_batch, source_text))
 
     return {"translation": "\n\n".join(translations)}
 

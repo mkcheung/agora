@@ -1,0 +1,216 @@
+"""Offline tests for the translate node's guards: section choice, the cost warning, and added notes.
+
+No model is called: ChatOpenAI and load_work are replaced with fakes.
+"""
+
+import importlib
+
+import pytest
+from langchain_core.documents import Document
+from langchain_core.exceptions import OutputParserException
+from langchain_core.messages import AIMessage
+
+import reader
+from reader import (
+    CONFIRM_COST_PHRASE,
+    MAX_TRANSLATION_CHARS,
+    cost_warning,
+    estimate_translation,
+    needs_cost_confirmation,
+    strip_added_notes,
+)
+
+TITLE = "A Test Work"
+
+
+def para(n, text, chapter):
+    return Document(page_content=text, metadata={
+        "block_id": f"b{n}", "locator": f"Chapter {chapter}, paragraph {n}", "paragraph": n,
+        "content_type": "prose", "chapter": chapter, "work": TITLE})
+
+
+def work(chapters=3, paragraphs_per_chapter=4, chars=1_000):
+    """A work whose chapters hold paragraphs_per_chapter paragraphs of `chars` characters each."""
+    docs, n = [], 0
+    for chapter in range(1, chapters + 1):
+        for _ in range(paragraphs_per_chapter):
+            n += 1
+            docs.append(para(n, f"P{n} " + "x" * (chars - len(f"P{n} ")), str(chapter)))
+    return docs
+
+
+# --- reader: estimate and confirmation ---
+
+def test_estimate_counts_batches_words_and_dollars():
+    docs = [Document(page_content="word " * 2_000, metadata={"content_type": "prose"}) for _ in range(5)]
+    est = estimate_translation(docs, batch_chars=20_000)
+    assert est.chars == 50_000 and est.words == 10_000 and est.calls == 3
+    # 12,500 source tokens + 3 x 500 prompt tokens in; 18,750 out
+    assert est.usd == pytest.approx((14_000 * 0.75 + 18_750 * 4.50) / 1_000_000)
+
+
+def test_confirmation_needed_only_over_the_limit_and_without_the_phrase():
+    small, large = work(1, 1, 1_000), work(1, 40, 1_000)
+    assert not needs_cost_confirmation(small, "Translate it")
+    assert needs_cost_confirmation(large, "Translate it")
+    assert not needs_cost_confirmation(large, f"Translate it. {CONFIRM_COST_PHRASE}")
+    assert not needs_cost_confirmation(large, "translate it, i  ACCEPT the\ncost")
+
+
+def test_limit_is_exclusive():
+    exact = [Document(page_content="x" * MAX_TRANSLATION_CHARS, metadata={})]
+    assert not needs_cost_confirmation(exact, "Translate it")
+
+
+def test_warning_names_size_cost_and_how_to_confirm():
+    text = cost_warning(TITLE, "the whole", work(1, 40, 1_000))
+    assert TITLE in text and "the whole" in text and CONFIRM_COST_PHRASE in text
+    assert "$" in text and "80 words" in text
+
+
+# --- reader: added notes ---
+
+SOURCE = "It is the first paragraph.\n\nIt is the second paragraph."
+
+
+@pytest.mark.parametrize("ending", [
+    "\n\nNote: I rendered 'commonwealth' as 'state'.",
+    "\n\n---\n\nTranslator's note: the original is ambiguous here.",
+    "\n\n*Translator’s note:* the original is ambiguous here.",
+    "\n\nNotes:\n\n- 'Wit' means intelligence.\n\n- 'Prince' means ruler.",
+    "\n\n[Note: a term of art is kept.]\n\n",
+])
+def test_trailing_added_note_is_removed(ending):
+    body = "This is the first paragraph.\n\nThis is the second paragraph."
+    assert strip_added_notes(body + ending, SOURCE) == body
+
+
+def test_authors_nb_translated_as_note_is_kept():
+    source = "The argument.\n\nN.B. This holds only in time of peace."
+    text = "The argument, modernized.\n\nNote: this holds only in peacetime."
+    assert strip_added_notes(text, source) == text
+
+
+def test_translation_without_notes_is_untouched():
+    text = "First.\n\n- a list item from the source\n\n---"
+    assert strip_added_notes(text, SOURCE) is text
+
+
+def test_note_that_the_source_has_is_kept():
+    source = "The argument.\n\nNote: the author's own remark."
+    text = "The argument, modernized.\n\nNote: the author's own remark, modernized."
+    assert strip_added_notes(text, source) == text
+
+
+def test_note_in_the_middle_is_not_removed():
+    text = "First.\n\nNote: something.\n\nThe translation goes on."
+    assert strip_added_notes(text, SOURCE) == text
+
+
+def test_a_translation_that_is_only_a_note_is_left_alone():
+    text = "Note: nothing else."
+    assert strip_added_notes(text, SOURCE) == text
+
+
+# --- the translate node, with fake models ---
+
+class FakeLLM:
+    """Stands in for ChatOpenAI: translations echo the source; selection returns a set reply."""
+
+    def __init__(self, selection=None, translate_reply=None):
+        self.selection = selection
+        self.translate_reply = translate_reply or (lambda source: f"MODERN {source}")
+        self.translation_calls = 0
+
+    def __call__(self, prompt_value):
+        self.translation_calls += 1
+        human = prompt_value.to_messages()[-1].content
+        source = human.split("prose: \n\n ", 1)[1].rsplit(" \n Perform the translation.", 1)[0]
+        return AIMessage(content=self.translate_reply(source))
+
+    def with_structured_output(self, schema):
+        def select(_prompt_value):
+            if isinstance(self.selection, Exception):
+                raise self.selection
+            return schema(**self.selection)
+        return select
+
+
+@pytest.fixture
+def pq(monkeypatch):
+    # philosophy_query builds a TavilySearch at import, which only checks the key is present.
+    monkeypatch.setenv("TAVILY_API_KEY", "test-placeholder-not-a-key")
+    module = importlib.import_module("philosophy_query")
+    return module
+
+
+def run(pq, monkeypatch, docs, question, sections=(), **llm):
+    fake = FakeLLM(**llm)
+    monkeypatch.setattr(pq, "ChatOpenAI", lambda **_: fake)
+    monkeypatch.setattr(pq, "load_work", lambda title: list(docs))
+    state = {"question": question, "work_to_translate": [TITLE], "sections_to_translate": list(sections)}
+    return pq.translate(state), fake
+
+
+def test_malformed_selection_reply_gives_a_message_not_a_crash(pq, monkeypatch):
+    out, fake = run(pq, monkeypatch, work(), "Translate chapter 2", ["chapter 2"],
+                    selection=OutputParserException("not JSON"))
+    assert "couldn't work out which part" in out["display_answer"] and fake.translation_calls == 0
+
+
+@pytest.mark.parametrize("selection", [
+    {"status": "matched", "section_ids": [], "reason": "", "clarification": ""},
+    {"status": "matched", "section_ids": ["s99"], "reason": "", "clarification": ""},
+])
+def test_matched_without_usable_ids_gives_a_message(pq, monkeypatch, selection):
+    out, fake = run(pq, monkeypatch, work(), "Translate chapter 2", ["chapter 2"], selection=selection)
+    assert "couldn't work out which part" in out["display_answer"] and fake.translation_calls == 0
+
+
+def test_not_found_message_has_no_dangling_colon(pq, monkeypatch):
+    selection = {"status": "not_found", "section_ids": [], "reason": "There is no chapter 9", "clarification": ""}
+    out, _ = run(pq, monkeypatch, work(), "Translate chapter 9", ["chapter 9"], selection=selection)
+    assert out["display_answer"] == "There is no chapter 9"
+
+
+def test_clarification_keeps_reason_and_question(pq, monkeypatch):
+    selection = {"status": "clarification_needed", "section_ids": [], "reason": "Two chapters match",
+                 "clarification": "Did you mean chapter 1 or 2?"}
+    out, _ = run(pq, monkeypatch, work(), "Translate the chapter", ["the chapter"], selection=selection)
+    assert out["display_answer"] == "Two chapters match: Did you mean chapter 1 or 2?"
+
+
+def test_small_section_is_translated_without_a_warning(pq, monkeypatch):
+    selection = {"status": "matched", "section_ids": ["s2"], "reason": "", "clarification": ""}
+    out, fake = run(pq, monkeypatch, work(), "Translate chapter 2", ["chapter 2"], selection=selection)
+    assert "translation" in out and "P5 " in out["translation"] and "P4 " not in out["translation"]
+    assert fake.translation_calls == 1
+
+
+def test_whole_large_work_warns_and_spends_nothing(pq, monkeypatch):
+    docs = work(chapters=10, paragraphs_per_chapter=5, chars=1_000)  # 50,000 characters
+    out, fake = run(pq, monkeypatch, docs, f"Translate {TITLE}")
+    assert "translation" not in out and fake.translation_calls == 0
+    assert "the whole" in out["display_answer"] and CONFIRM_COST_PHRASE in out["display_answer"]
+
+
+def test_large_section_warns_too(pq, monkeypatch):
+    docs = work(chapters=2, paragraphs_per_chapter=40, chars=1_000)  # 40,000 characters a chapter
+    selection = {"status": "matched", "section_ids": ["s1"], "reason": "", "clarification": ""}
+    out, fake = run(pq, monkeypatch, docs, "Translate chapter 1", ["chapter 1"], selection=selection)
+    assert "translation" not in out and fake.translation_calls == 0
+    assert '"chapter 1"' in out["display_answer"]
+
+
+def test_confirmed_whole_work_is_translated_in_batches_without_added_notes(pq, monkeypatch):
+    docs = work(chapters=10, paragraphs_per_chapter=5, chars=1_000)
+    out, fake = run(pq, monkeypatch, docs, f"Translate {TITLE}. {CONFIRM_COST_PHRASE}",
+                    translate_reply=lambda source: f"MODERN {source}\n\nNote: I modernized the spelling.")
+    assert fake.translation_calls == len(reader.batch_paragraphs(docs))
+    assert "Note:" not in out["translation"]
+    assert all(f"P{n} " in out["translation"] for n in range(1, 51))
+
+
+def test_small_whole_work_needs_no_confirmation(pq, monkeypatch):
+    out, fake = run(pq, monkeypatch, work(1, 3, 1_000), f"Translate {TITLE}")
+    assert "translation" in out and fake.translation_calls == 1

@@ -107,7 +107,10 @@ def test_checks_detect_lost_numbers_negations_labels_and_meta():
 
 def test_edition_id_changes_with_definition_and_drift_is_offline():
     spec=E.definition()
-    assert not E.drift(spec)
+    # The query prompt may move on while the edition stays frozen; drift reports which is the case.
+    current=E.textwrap.dedent((E.ROOT/'system_prompts/translate_prose.md').read_text(encoding='utf-8')).strip()
+    assert not E.drift(dict(spec,prompt_sha256=E.sha(current)))
+    assert E.drift(dict(spec,prompt_sha256=E.sha('other')))
     assert E.edition_id(dict(spec,prompt='other')) != E.edition_id(spec)
     assert E.edition_id(dict(spec,model='other')) != E.edition_id(spec)
 

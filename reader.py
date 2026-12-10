@@ -1,3 +1,4 @@
+import re
 from collections import defaultdict
 from dataclasses import dataclass
 from functools import cache
@@ -253,3 +254,108 @@ def batch_paragraphs(paragraphs: list[Document], max_chars: int = BATCH_CHARS) -
     A paragraph longer than max_chars gets a batch to itself.
     """
     return list(_pack(paragraphs, max_chars))
+
+
+# --- Cost warning for large translations ---
+
+# Price of the translation model (gpt-5.4-mini in philosophy_query.translate), USD per million
+# tokens, from OpenAI's model page on 2026-12-10. Update both if the model or its price changes.
+TRANSLATION_PRICE_PER_MILLION = {"input": 0.75, "output": 4.50}
+CHARS_PER_TOKEN = 4            # rough average for English prose
+OUTPUT_TOKENS_PER_INPUT = 1.5  # a translation runs about as long as its source; the rest covers reasoning tokens
+PROMPT_TOKENS_PER_CALL = 500   # the system prompt and wrapper sent with every batch
+
+# Sending a request again with this phrase confirms a translation over MAX_TRANSLATION_CHARS.
+CONFIRM_COST_PHRASE = "I accept the cost"
+
+
+@dataclass(frozen=True)
+class TranslationEstimate:
+    chars: int
+    words: int
+    calls: int
+    usd: float
+
+
+def estimate_translation(paragraphs: list[Document], batch_chars: int = BATCH_CHARS) -> TranslationEstimate:
+    """Estimate what translating these paragraphs costs, batched the way translate sends them."""
+    chars = _chars(paragraphs)
+    calls = len(batch_paragraphs(paragraphs, batch_chars))
+    input_tokens = chars / CHARS_PER_TOKEN + calls * PROMPT_TOKENS_PER_CALL
+    output_tokens = chars / CHARS_PER_TOKEN * OUTPUT_TOKENS_PER_INPUT
+    usd = (input_tokens * TRANSLATION_PRICE_PER_MILLION["input"]
+           + output_tokens * TRANSLATION_PRICE_PER_MILLION["output"]) / 1_000_000
+    words = sum(len(doc.page_content.split()) for doc in paragraphs)
+    return TranslationEstimate(chars, words, calls, usd)
+
+
+def needs_cost_confirmation(paragraphs: list[Document], request: str,
+                            max_chars: int = MAX_TRANSLATION_CHARS) -> bool:
+    """True if the text is over max_chars and the request does not contain CONFIRM_COST_PHRASE."""
+    confirmed = CONFIRM_COST_PHRASE.casefold() in " ".join(request.split()).casefold()
+    return _chars(paragraphs) > max_chars and not confirmed
+
+
+def cost_warning(title: str, portion: str, paragraphs: list[Document]) -> str:
+    """The message shown instead of translating, so the reader can decide first."""
+    est = estimate_translation(paragraphs)
+    price = TRANSLATION_PRICE_PER_MILLION
+    return (
+        f"Translating {portion} of {title} is a large job: about {est.words:,} words of source text, "
+        f"sent to the model in {est.calls} parts. Estimated cost: about ${est.usd:.2f} "
+        f"(at ${price['input']:.2f} input and ${price['output']:.2f} output per million tokens; "
+        f"the real cost can be higher).\n\n"
+        f"To keep it small, ask for one chapter or section, for example "
+        f"\"Translate the first chapter of {title}\".\n\n"
+        f"To go ahead anyway, send your request again with the words "
+        f"\"{CONFIRM_COST_PHRASE}\" added."
+    )
+
+
+# Labels a translator puts on notes of its own. A trailing paragraph that opens with one is
+# dropped, unless the source itself has a paragraph opening the same way (an author's note).
+ADDED_NOTE_LABELS = ("note:", "notes:", "translator's note", "translator’s note", "translation note",
+                     "translator's notes", "translator’s notes", "[note", "(note")
+
+
+def _note_label(paragraph: str) -> str | None:
+    opening = paragraph.lstrip(" *_#>").casefold()
+    return next((label for label in ADDED_NOTE_LABELS if opening.startswith(label)), None)
+
+
+LIST_ITEM = re.compile(r"^\s*([-*•]|\d+[.)])\s")
+SEPARATOR = re.compile(r"^\s*([-*_])\1{2,}\s*$")
+
+
+def strip_added_notes(translation: str, source_text: str) -> str:
+    """Remove a note the translator appended at the end that the source does not contain.
+
+    Only a trailing block is removed: a paragraph opening with a note label, followed by
+    nothing but list items, blank lines or a separator line. Text is never removed from the
+    middle, and if removing the block would leave nothing, the translation is returned as is.
+    """
+    source_labels = {_note_label(line.strip()) for line in source_text.splitlines()} - {None}
+    # An author's "N.B." may come back as "Note:"; that is translated text, so keep it.
+    if any(line.lstrip(" *_").casefold().startswith(("n.b", "nota bene")) for line in source_text.splitlines()):
+        source_labels |= {"note:", "notes:", "[note", "(note"}
+    paragraphs = [p.strip() for p in translation.strip().split("\n\n")]
+
+    cut = len(paragraphs)
+    for index in range(len(paragraphs) - 1, -1, -1):
+        text = paragraphs[index]
+        label = _note_label(text)
+        if label is not None:
+            if label in source_labels:
+                break
+            cut = index
+            break
+        if not (text == "" or LIST_ITEM.match(text) or SEPARATOR.match(text)):
+            break
+    if cut == len(paragraphs):
+        return translation
+    kept = paragraphs[:cut]
+    while kept and (kept[-1] == "" or SEPARATOR.match(kept[-1])):
+        kept.pop()
+    if not kept:
+        return translation
+    return "\n\n".join(kept)
