@@ -60,23 +60,35 @@ def author_probes(namespace, new_sources):
     """One author-filtered top-K per new logical work, using its ingest.QUESTIONS check question."""
     from ingest import QUESTIONS, WORKS
     from parsers import parse_epub
-    store = get_vectorstore(namespace)
-    probes = []
+    requested = set(new_sources)
+    specs, seen = [], set()
     for work in WORKS:
-        source = work["file"].split("-")[0]  # "pg989-images-3.epub" -> "pg989"
-        if source not in new_sources:
-            continue
         docs = parse_epub(ROOT / work["file"], work["profile"])
+        source_ids = {doc.metadata["source_id"] for doc in docs}
+        if len(source_ids) != 1:
+            raise ValueError("Expected one source identity per registered EPUB")
+        source = source_ids.pop()
+        if source not in requested:
+            continue
+        seen.add(source)
         for work_id in dict.fromkeys(d.metadata["work_id"] for d in docs):
             author = next(d.metadata["author"] for d in docs if d.metadata["work_id"] == work_id)
             question = QUESTIONS.get(work_id, QUESTIONS.get(source))  # as ingest.verify_namespace looks it up
-            vector = store.embeddings.embed_query(question)
-            found = store.similarity_search_by_vector_with_score(vector, k=K, filter={"author": author}, namespace=namespace)
-            metas = [doc.metadata for doc, _ in found]
-            probes.append({"work_id": work_id, "author": author, "question": question, "results": len(metas),
-                           "own_work": sum(m.get("work_id") == work_id for m in metas),
-                           "other_authors": sum(m.get("author") != author for m in metas),
-                           "locators": [m.get("locator") for m in metas[:3]]})
+            if not question:
+                raise ValueError(f"Missing author-probe question for {work_id}")
+            specs.append((work_id, author, question))
+    if not specs or seen != requested:
+        raise ValueError(f"New source probes missing: {sorted(requested - seen)}")
+    store = get_vectorstore(namespace)
+    probes = []
+    for work_id, author, question in specs:
+        vector = store.embeddings.embed_query(question)
+        found = store.similarity_search_by_vector_with_score(vector, k=K, filter={"author": author}, namespace=namespace)
+        metas = [doc.metadata for doc, _ in found]
+        probes.append({"work_id": work_id, "author": author, "question": question, "results": len(metas),
+                       "own_work": sum(m.get("work_id") == work_id for m in metas),
+                       "other_authors": sum(m.get("author") != author for m in metas),
+                       "locators": [m.get("locator") for m in metas[:3]]})
     return probes
 
 
@@ -84,10 +96,12 @@ def probe_summary(probes):
     """Hard check: every filter returns a full top K, all by that author (a name that matches no
     metadata returns nothing, and those questions would fall back to the web). Soft check: the probed
     work's own passages appear; for Spinoza, Rousseau and Paine another of their works may rank higher."""
+    if not probes:
+        raise ValueError("No author probes were performed")
     full = [p for p in probes if p["results"] == K and not p["other_authors"]]
     own = [p for p in probes if p["own_work"]]
-    lines = [f"author probes: {len(full)}/{len(probes)} author filters return a full top {K}, all by that author; "
-             f"the probed work's own passages appear in {len(own)}/{len(probes)}"]
+    lines = [(f"author probes: {len(full)}/{len(probes)} author filters return a full top {K}, all by that author; "
+             f"the probed work's own passages appear in {len(own)}/{len(probes)}")]
     lines += [f"   check {p['work_id']} ({p['author']}): {p['results']} results, {p['other_authors']} by another author"
               for p in probes if p not in full]
     lines += [f"   look at {p['work_id']}: none of its own passages in the top {K}" for p in probes if not p["own_work"]]
@@ -115,6 +129,7 @@ def main():
     parser.add_argument("--sheet", type=Path, default=ROOT / "integrity_data" / "sheets" / "sheet-v002.json")
     parser.add_argument("--new-sources", default="pg989,pg990,pg991,pg992,pg46333,pg49726,pg3742,pg3743,pg67363,pg58700")
     parser.add_argument("--out", type=Path)
+    parser.add_argument("--expected-new-works", type=int, help="require this many nonempty new-work probes")
     args = parser.parse_args()
     sheet = json.loads(args.sheet.read_text(encoding="utf-8"))
     cards = [c for c in sheet["cards"] if c["expected_behavior"] == "answer" and not c.get("holdout")]
@@ -122,6 +137,8 @@ def main():
     rows = replay(cards, args.old_namespace, args.new_namespace, new_sources)
     print(summary(rows))
     probes = author_probes(args.new_namespace, new_sources)
+    if args.expected_new_works is not None and len(probes) != args.expected_new_works:
+        raise ValueError("Unexpected new-work author probe count")
     print(probe_summary(probes))
     if args.out:
         args.out.write_text(json.dumps({"cards": rows, "author_probes": probes}, indent=1) + "\n", encoding="utf-8")

@@ -39,6 +39,9 @@ WORKS = [
     *[{"file": f"pg{n}-images-3.epub", "profile": profile, "works": 1}
       for n, profile in [(49726, "voltaire"), (3742, "paine"), (3743, "paine"),
                          (67363, "tms"), (58700, "beccaria")]],
+    # OLL's 1777 Spirit of Laws: one readable title, two ordered source volumes.
+    {"file": "oll837-spirit-of-laws-vol-1.epub", "profile": "montesquieu", "works": 1},
+    {"file": "oll838-spirit-of-laws-vol-2.epub", "profile": "montesquieu", "works": 1},
 ]
 REQUIRED_METADATA = ("author", "work", "source_id", "work_id", "block_id",
                      "passage_id", "locator", "source_href", "source_block", "corpus_version")
@@ -74,6 +77,8 @@ QUESTIONS = {
     "pg3743": "Why does Paine reject revelation as a ground of religious belief?",
     "pg67363": "How does sympathy shape our judgements of the conduct of others?",
     "pg58700": "Why should punishments be certain and proportioned to crimes rather than severe?",
+    "oll837": "Why must legislative and executive power be separated to preserve political liberty?",
+    "oll838": "How does commerce encourage peace between nations?",
 }
 
 

@@ -63,7 +63,7 @@ Author = Literal["Thomas Hobbes", "John Locke", "Edmund Burke",
                  "John Stuart Mill", "Adam Smith", "Sam Harris",
                  "Immanuel Kant", "David Hume", "Mary Wollstonecraft",
                  "Benedictus de Spinoza", "Jean-Jacques Rousseau", "Voltaire",
-                 "Thomas Paine", "Cesare Beccaria"]
+                 "Thomas Paine", "Cesare Beccaria", "Charles Louis de Secondat, Baron de Montesquieu"]
 web_search_tool = langchain_tavily.TavilySearch(max_results=3)
 
 
