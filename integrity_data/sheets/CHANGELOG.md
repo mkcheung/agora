@@ -22,3 +22,11 @@ Added (22): c-0a77e17f50, c-0df71ab601, c-0e646f4717, c-11bc8ff54a, c-182a39708b
 Retired (0): -
 Re-anchored (0): -
 
+## v004 (2026-12-10T17:51:27Z)
+Parent: v003
+Note: G6 trust plan Phase 3: 26 cards for the new works; retire c-9dfb8e9ce8
+Cards: 109 (holdout 11)
+Added (26): c-0ac8863ce5, c-0b4e722168, c-0c610e4bfd, c-173e1a114c, c-21cd2cdb5e, c-26e08346ca, c-2f3305c96c, c-386fb7fd27, c-3dcbe4600d, c-56cc0c8594, c-5811abfc96, c-6f23b87c89, c-782fd27230, c-79df3b7457, c-8586a8ae5f, c-8a2ae1394b, c-8dcea8f5ec, c-93212aa0d8, c-a88edb808a, c-b372243b68, c-b7e1055550, c-b9c8af91c5, c-c4bcbc1176, c-cafca2862a, c-d7979fe5df, c-eb63afc656
+Retired (1): c-9dfb8e9ce8 (kp1 states direct sympathy as the sole source of merit; the paragraph gives two)
+Re-anchored (0): -
+
