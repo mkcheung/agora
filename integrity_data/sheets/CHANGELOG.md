@@ -14,3 +14,11 @@ Added (30): c-06e9a02aa4, c-06f350e9ec, c-0981034e36, c-0a79311609, c-1ba46e38a1
 Retired (0): -
 Re-anchored (0): -
 
+## v003 (2026-12-10T05:17:58Z)
+Parent: v002
+Note: G6: Spinoza, Rousseau, Voltaire, Paine, Beccaria, TMS
+Cards: 84 (holdout 6)
+Added (22): c-0a77e17f50, c-0df71ab601, c-0e646f4717, c-11bc8ff54a, c-182a39708b, c-27e6559ae3, c-28e7d3dcc7, c-30f0610121, c-52e7648fd0, c-731cd09d5d, c-763d9df5af, c-7d064b6e33, c-83ff7d654f, c-8838477f86, c-931210e53b, c-9761d862af, c-9dfb8e9ce8, c-a0183d7a3c, c-b8f507328f, c-bcd1d847a8, c-bd8d1b74fa, c-c8e8f6a57c
+Retired (0): -
+Re-anchored (0): -
+
