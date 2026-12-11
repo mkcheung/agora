@@ -278,7 +278,7 @@ class TranslationEstimate:
 
 
 def estimate_translation(paragraphs: list[Document], batch_chars: int = BATCH_CHARS) -> TranslationEstimate:
-    """Estimate what translating these paragraphs costs, batched the way translate sends them."""
+    """Estimate one base pass; flagged batches may need one additional correction."""
     chars = _chars(paragraphs)
     calls = len(batch_paragraphs(paragraphs, batch_chars))
     input_tokens = chars / CHARS_PER_TOKEN + calls * PROMPT_TOKENS_PER_CALL
@@ -304,7 +304,7 @@ def cost_warning(title: str, portion: str, paragraphs: list[Document]) -> str:
         f"Translating {portion} of {title} is a large job: about {est.words:,} words of source text, "
         f"sent to the model in {est.calls} parts. Estimated cost: about ${est.usd:.2f} "
         f"(at ${price['input']:.2f} input and ${price['output']:.2f} output per million tokens; "
-        f"the real cost can be higher).\n\n"
+        f"the real cost can be higher). Some portions may need a second translation pass, increasing the cost.\n\n"
         f"To keep it small, ask for one chapter or section, for example "
         f"\"Translate the first chapter of {title}\".\n\n"
         f"To go ahead anyway, send your request again with the words "

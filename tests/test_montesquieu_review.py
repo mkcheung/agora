@@ -161,7 +161,10 @@ def test_graph_wiring_state_and_other_nodes_are_preserved_after_authorized_guard
         if isinstance(node, ast.ImportFrom) and node.module == "ask":
             node.names = [alias for alias in node.names if alias.name != "citations_verified"]
     current.body = [node for node in current.body
-                    if not (isinstance(node, ast.ImportFrom) and node.module in {"translation_requests", "chapter_evidence"})]
+                    if not (isinstance(node, ast.ImportFrom) and node.module in {"translation_requests", "chapter_evidence", "translation_strength"})]
+    for node in expected.body:
+        if isinstance(node, ast.ImportFrom) and node.module == "reader":
+            node.names = [alias for alias in node.names if alias.name != "strip_added_notes"]
     # Owner subsequently authorized guards inside these two existing nodes.
     # All graph edges, state fields, other node bodies and model chains outside them stay fixed.
     originals = {node.name: node for node in expected.body if isinstance(node, ast.FunctionDef)}

@@ -67,7 +67,9 @@ def test_translation_prompt_preserves_note_and_source_rules_with_quantifier_guar
     current = (ROOT / 'system_prompts/translate_prose.md').read_bytes()
     addition = (b'\n    Preserve the strength of quantifiers and modal verbs: all is not some,\n'
                 b'    universally is not generally, always is not sometimes, and must is not may.\n'
-                b'    Keep these distinctions even when a weaker expression sounds more natural.\n')
+                b'    Keep these distinctions even when a weaker expression sounds more natural.\n'
+                b'\n    Keep source paragraphs and separate source notes distinct. Do not introduce\n'
+                b'    quotation marks that assign unmarked narration to a reported speaker.\n')
     assert addition in current
     assert current.replace(addition, b'', 1) == baseline
 

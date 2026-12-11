@@ -316,3 +316,15 @@ def test_broad_author_questions_keep_the_existing_search_route(pq, monkeypatch):
     monkeypatch.setattr(pq, 'retrieve', search)
     assert pq.retrieve_author({'question': 'What is liberty?', 'author': 'An Author'}) == {'documents': expected}
     assert calls == [{'question': 'What is liberty?', 'filters': {'author': 'An Author'}}]
+
+
+def test_persistent_strength_loss_is_a_message_without_partial_translation(pq, monkeypatch):
+    from agora_service import normalize_result
+    first = para(1, 'FIRST ' + 'x' * 3500, 1)
+    second = para(2, 'It is universally acknowledged. ' + 'y' * 3500, 1)
+    def render(source):
+        return 'First translated batch.' if 'FIRST' in source else 'It is generally acknowledged.'
+    out, fake = run(pq, monkeypatch, [first, second], 'Translate the whole work', translate_reply=render)
+    assert fake.translation_calls == 3  # One ordinary batch, then two bounded attempts.
+    assert 'translation' not in out and 'First translated batch.' not in out['display_answer']
+    assert normalize_result(out)['kind'] == 'message'

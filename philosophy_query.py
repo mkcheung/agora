@@ -38,10 +38,10 @@ from reader import (
     needs_cost_confirmation,
     place_notes,
     select_sections,
-    strip_added_notes,
 )
 from retrieval import retrieve
 from translation_requests import resolve_section_request, resolve_work_title
+from translation_strength import TranslationStrengthError, translate_with_strength_check
 
 SYSTEM_PROMPTS_DIR = Path(__file__).parent / "system_prompts"
 
@@ -187,7 +187,7 @@ def translate(state):
             ("system", PROSE_TRANSLATION_SYSTEM_PROMPT),
             (
                 'human',
-                "Here is the section to translate to modern prose: \n\n {section_to_translate} \n Perform the translation."
+                "Here is the section to translate to modern prose: \n\n {section_to_translate} \n Perform the translation.\n\n{fidelity_feedback}"
             )
         ]
     )
@@ -251,9 +251,12 @@ def translate(state):
 
     for batch in batch_paragraphs(selected_paragraphs):
         source_text = "\n\n".join(document.page_content for document in batch)
-        translated_batch = translation_ops.invoke({"section_to_translate": source_text})
         source_has_notes = any(doc.metadata.get("content_type") == "note" for doc in batch)
-        translations.append(strip_added_notes(translated_batch, source_text, source_has_notes=source_has_notes))
+        try:
+            translated_batch = translate_with_strength_check(translation_ops, source_text, source_has_notes=source_has_notes)
+        except TranslationStrengthError:
+            return {"display_answer": "I couldn't produce a translation that preserves the source's level of certainty. Please try a shorter passage."}
+        translations.append(translated_batch)
 
     return {"translation": "\n\n".join(translations)}
 

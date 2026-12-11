@@ -9,6 +9,9 @@
     universally is not generally, always is not sometimes, and must is not may.
     Keep these distinctions even when a weaker expression sounds more natural.
 
+    Keep source paragraphs and separate source notes distinct. Do not introduce
+    quotation marks that assign unmarked narration to a reported speaker.
+
     Replace archaic vocabulary, spelling, idioms, and grammar with modern
     equivalents. Interpret words according to their historical meaning,
     rather than assuming their modern meaning applies.
