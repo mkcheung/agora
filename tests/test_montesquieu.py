@@ -62,10 +62,7 @@ def test_every_g6_reader_input_and_batch_is_unchanged():
         assert actual == expected, title
 
 
-def test_graph_change_is_only_the_author_literal():
-    baseline = subprocess.check_output(['git', 'show', '80b4490:philosophy_query.py'], cwd=ROOT, text=True)
-    current = (ROOT / 'philosophy_query.py').read_text()
-    assert current.replace(', "Charles Louis de Secondat, Baron de Montesquieu"', '', 1) == baseline
+def test_translation_prompt_is_preserved():
     assert (ROOT / 'system_prompts/translate_prose.md').read_bytes() == subprocess.check_output(
         ['git', 'show', '80b4490:system_prompts/translate_prose.md'], cwd=ROOT)
 

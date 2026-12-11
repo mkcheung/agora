@@ -327,13 +327,17 @@ LIST_ITEM = re.compile(r"^\s*([-*•]|\d+[.)])\s")
 SEPARATOR = re.compile(r"^\s*([-*_])\1{2,}\s*$")
 
 
-def strip_added_notes(translation: str, source_text: str) -> str:
+def strip_added_notes(translation: str, source_text: str, *, source_has_notes: bool = False) -> str:
     """Remove a note the translator appended at the end that the source does not contain.
 
     Only a trailing block is removed: a paragraph opening with a note label, followed by
     nothing but list items, blank lines or a separator line. Text is never removed from the
     middle, and if removing the block would leave nothing, the translation is returned as is.
+    When the source batch contains actual notes, an added-looking label may belong to
+    one of them. Preserve it: text alone cannot distinguish it from invented commentary.
     """
+    if source_has_notes:
+        return translation
     source_labels = {_note_label(line.strip()) for line in source_text.splitlines()} - {None}
     # An author's "N.B." may come back as "Note:"; that is translated text, so keep it.
     if any(line.lstrip(" *_").casefold().startswith(("n.b", "nota bene")) for line in source_text.splitlines()):

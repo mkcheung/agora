@@ -25,6 +25,7 @@ from ask import (
     assemble_context,
     AttemptCounter,
     build_verification_index,
+    citations_verified,
     invoke_with_verification,
     ResearchedResponse,
 )
@@ -39,6 +40,7 @@ from reader import (
     strip_added_notes,
 )
 from retrieval import retrieve
+from translation_requests import resolve_section_request, resolve_work_title
 
 SYSTEM_PROMPTS_DIR = Path(__file__).parent / "system_prompts"
 
@@ -170,6 +172,14 @@ def translate(state):
 
     print("---TRANSLATION IN PROGRESS---")
 
+    titles = state['work_to_translate']
+    if len(titles) != 1:
+        raise ValueError("Only one work can be translated at a time.")
+    resolved_work = resolve_work_title(titles[0])
+    if resolved_work.title is None:
+        return {"display_answer": resolved_work.message}
+    title = resolved_work.title
+
     llm = ChatOpenAI(model="gpt-5.4-mini")
     translation_prompt = ChatPromptTemplate.from_messages(
         [
@@ -183,22 +193,19 @@ def translate(state):
     translation_ops = translation_prompt | llm | StrOutputParser()
     translations = []
 
-    titles = state['work_to_translate']
-    if len(titles) != 1:
-        raise ValueError("Only one work can be translated at a time.")
-    title = titles[0]
-
     requested_sections = state.get("sections_to_translate", [])
     # assemble the paragraphs of the work along with their notes
     paragraphs = place_notes(load_work(title))
-    if not requested_sections:
+    requested = requested_sections[0].strip() if requested_sections else ""
+    available_sections = list_sections(paragraphs)
+    selection = resolve_section_request(
+        requested, paragraphs, available_sections, original_question=state["question"]
+    )
+    if selection.status == "whole":
         selected_paragraphs = paragraphs
         portion = "the whole"
     else:
-        requested = requested_sections[0].strip()
-        # list out all of the available sections of the work
-        available_sections = list_sections(paragraphs)
-
+        requested = requested or state["question"]
         available_sections_str = "\n".join(
             f"{section.id}: {section.label}"
             for section in available_sections
@@ -217,10 +224,11 @@ def translate(state):
 
         # structured output, so a reply that isn't clean JSON can't crash the request
         section_selection_ops = section_translation_prompt | llm.with_structured_output(SectionSelection)
-        try:
-            selection = section_selection_ops.invoke({'requested':requested, 'work_title':title, 'available_sections_str':available_sections_str})
-        except (OutputParserException, ValidationError):
-            return {"display_answer": NO_SECTION_MESSAGE.format(title=title)}
+        if selection.status == "defer":
+            try:
+                selection = section_selection_ops.invoke({'requested':requested, 'work_title':title, 'available_sections_str':available_sections_str})
+            except (OutputParserException, ValidationError):
+                return {"display_answer": NO_SECTION_MESSAGE.format(title=title)}
 
         if selection.status != 'matched':
             return {"display_answer": _selection_message(selection, title)}
@@ -243,7 +251,8 @@ def translate(state):
     for batch in batch_paragraphs(selected_paragraphs):
         source_text = "\n\n".join(document.page_content for document in batch)
         translated_batch = translation_ops.invoke({"section_to_translate": source_text})
-        translations.append(strip_added_notes(translated_batch, source_text))
+        source_has_notes = any(doc.metadata.get("content_type") == "note" for doc in batch)
+        translations.append(strip_added_notes(translated_batch, source_text, source_has_notes=source_has_notes))
 
     return {"translation": "\n\n".join(translations)}
 
@@ -399,6 +408,12 @@ def rewrite_question(state):
     return {'search_query':better_question, "retries": state.get("retries", 0) + 1}
 
 def modernize(state):
+
+    if not citations_verified(state.get("response"), state.get("checks")):
+        return {
+            "response": None,
+            "display_answer": "I couldn't verify this answer against the sources. Please try a more specific question.",
+        }
 
     modernization_prompt = ChatPromptTemplate.from_messages(
         [

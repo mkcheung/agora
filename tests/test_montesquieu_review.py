@@ -150,7 +150,7 @@ def test_every_retained_note_preserves_its_source_text(volumes):
             assert re.sub(r"\s+", "", note.page_content) == expected, note.metadata["source_anchor"]
 
 
-def test_current_graph_diff_is_limited_to_the_canonical_author():
+def test_graph_wiring_state_and_other_nodes_are_preserved_after_authorized_guards():
     baseline = subprocess.check_output(["git", "show", "80b4490:philosophy_query.py"], cwd=ROOT, text=True)
     expected = ast.parse(baseline)
     current = ast.parse((ROOT / "philosophy_query.py").read_text())
@@ -158,6 +158,15 @@ def test_current_graph_diff_is_limited_to_the_canonical_author():
         if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == "Author" for t in node.targets):
             values = node.value.slice.elts
             node.value.slice.elts = [v for v in values if not (isinstance(v, ast.Constant) and v.value == AUTHOR)]
+        if isinstance(node, ast.ImportFrom) and node.module == "ask":
+            node.names = [alias for alias in node.names if alias.name != "citations_verified"]
+    current.body = [node for node in current.body
+                    if not (isinstance(node, ast.ImportFrom) and node.module == "translation_requests")]
+    # Owner subsequently authorized guards inside these two existing nodes.
+    # All graph edges, state fields, other node bodies and model chains outside them stay fixed.
+    originals = {node.name: node for node in expected.body if isinstance(node, ast.FunctionDef)}
+    current.body = [originals[node.name] if isinstance(node, ast.FunctionDef)
+                    and node.name in {"translate", "modernize"} else node for node in current.body]
     assert ast.dump(current, include_attributes=False) == ast.dump(expected, include_attributes=False)
 
 

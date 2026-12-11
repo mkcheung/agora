@@ -145,15 +145,18 @@ def pq(monkeypatch):
 
 
 def run(pq, monkeypatch, docs, question, sections=(), **llm):
+    from translation_requests import WorkResolution
+
     fake = FakeLLM(**llm)
     monkeypatch.setattr(pq, "ChatOpenAI", lambda **_: fake)
+    monkeypatch.setattr(pq, "resolve_work_title", lambda title: WorkResolution(title))
     monkeypatch.setattr(pq, "load_work", lambda title: list(docs))
     state = {"question": question, "work_to_translate": [TITLE], "sections_to_translate": list(sections)}
     return pq.translate(state), fake
 
 
 def test_malformed_selection_reply_gives_a_message_not_a_crash(pq, monkeypatch):
-    out, fake = run(pq, monkeypatch, work(), "Translate chapter 2", ["chapter 2"],
+    out, fake = run(pq, monkeypatch, work(), "Translate the discussion of liberty", ["the discussion of liberty"],
                     selection=OutputParserException("not JSON"))
     assert "couldn't work out which part" in out["display_answer"] and fake.translation_calls == 0
 
@@ -163,20 +166,20 @@ def test_malformed_selection_reply_gives_a_message_not_a_crash(pq, monkeypatch):
     {"status": "matched", "section_ids": ["s99"], "reason": "", "clarification": ""},
 ])
 def test_matched_without_usable_ids_gives_a_message(pq, monkeypatch, selection):
-    out, fake = run(pq, monkeypatch, work(), "Translate chapter 2", ["chapter 2"], selection=selection)
+    out, fake = run(pq, monkeypatch, work(), "Translate the discussion of liberty", ["the discussion of liberty"], selection=selection)
     assert "couldn't work out which part" in out["display_answer"] and fake.translation_calls == 0
 
 
 def test_not_found_message_has_no_dangling_colon(pq, monkeypatch):
     selection = {"status": "not_found", "section_ids": [], "reason": "There is no chapter 9", "clarification": ""}
-    out, _ = run(pq, monkeypatch, work(), "Translate chapter 9", ["chapter 9"], selection=selection)
+    out, _ = run(pq, monkeypatch, work(), "Translate the discussion of liberty", ["the discussion of liberty"], selection=selection)
     assert out["display_answer"] == "There is no chapter 9"
 
 
 def test_clarification_keeps_reason_and_question(pq, monkeypatch):
     selection = {"status": "clarification_needed", "section_ids": [], "reason": "Two chapters match",
                  "clarification": "Did you mean chapter 1 or 2?"}
-    out, _ = run(pq, monkeypatch, work(), "Translate the chapter", ["the chapter"], selection=selection)
+    out, _ = run(pq, monkeypatch, work(), "Translate the discussion of liberty", ["the discussion of liberty"], selection=selection)
     assert out["display_answer"] == "Two chapters match: Did you mean chapter 1 or 2?"
 
 
@@ -214,3 +217,83 @@ def test_confirmed_whole_work_is_translated_in_batches_without_added_notes(pq, m
 def test_small_whole_work_needs_no_confirmation(pq, monkeypatch):
     out, fake = run(pq, monkeypatch, work(1, 3, 1_000), f"Translate {TITLE}")
     assert "translation" in out and fake.translation_calls == 1
+
+
+def test_original_question_keeps_book_scope_when_classifier_drops_it(pq, monkeypatch):
+    docs = [para(1, "BOOK ONE", 2), para(2, "BOOK TWO", 2)]
+    docs[0].metadata['book'] = 'Book I'
+    docs[1].metadata['book'] = 'Book II'
+    out, fake = run(pq, monkeypatch, docs, "Translate Book II, Chapter II", ["Chapter II"])
+    assert 'BOOK TWO' in out['translation'] and 'BOOK ONE' not in out['translation']
+    assert fake.translation_calls == 1
+
+
+def test_original_explicit_request_is_not_broadened_to_whole_work(pq, monkeypatch):
+    out, fake = run(pq, monkeypatch, work(), "Translate Chapter II", [])
+    assert 'P5 ' in out['translation'] and 'P1 ' not in out['translation'] and 'P9 ' not in out['translation']
+    assert fake.translation_calls == 1
+
+
+def test_repeated_chapter_number_asks_before_any_translation(pq, monkeypatch):
+    docs = [para(1, "BOOK ONE", 6), para(2, "BOOK TWO", 6)]
+    docs[0].metadata['book'] = 'Book I'
+    docs[1].metadata['book'] = 'Book II'
+    out, fake = run(pq, monkeypatch, docs, 'Translate Chapter VI', ['Chapter VI'])
+    assert 'display_answer' in out and 'translation' not in out
+    assert fake.translation_calls == 0
+
+
+def test_paragraph_request_is_not_broadened_to_its_whole_chapter(pq, monkeypatch):
+    out, fake = run(pq, monkeypatch, work(), 'Translate Chapter II, paragraph 1', ['Chapter II'])
+    assert 'display_answer' in out and fake.translation_calls == 0
+
+
+def test_dropped_free_form_scope_still_calls_the_existing_section_selector(pq, monkeypatch):
+    selection = {"status": "matched", "section_ids": ["s2"], "reason": "", "clarification": ""}
+    out, fake = run(pq, monkeypatch, work(), 'Translate the discussion of liberty', [], selection=selection)
+    assert 'P5 ' in out['translation'] and 'P1 ' not in out['translation'] and 'P9 ' not in out['translation']
+    assert fake.translation_calls == 1
+
+
+def test_unknown_work_returns_message_before_loading_or_translating(pq, monkeypatch):
+    monkeypatch.setattr(pq, 'load_work', lambda _: pytest.fail('Loaded an unknown work'))
+    out = pq.translate({'question': 'Translate Persian Letters', 'work_to_translate': ['Persian Letters']})
+    assert 'display_answer' in out
+
+
+@pytest.mark.parametrize('book,chapter', [('Book I', 1), ('Book XX', 2)])
+def test_actual_source_notes_translated_as_trailing_notes_survive(pq, monkeypatch, book, chapter):
+    title = 'The Spirit of Laws'
+    placed = reader.place_notes(reader.load_work(title))
+    docs = [doc for doc in placed if doc.metadata.get('book') == book and doc.metadata.get('chapter') == chapter]
+    notes = [doc for doc in docs if reader.is_note(doc)]
+    assert notes
+    rendered = '\n\n'.join(doc.page_content for doc in docs if not reader.is_note(doc))
+    rendered += '\n\nNote: ' + '\n\n'.join(doc.page_content for doc in notes)
+    out, fake = run(pq, monkeypatch, docs, f'Translate {book}, Chapter {chapter}',
+                    [f'{book}, Chapter {chapter}'], translate_reply=lambda _: rendered)
+    assert fake.translation_calls == 1 and out['translation'] == rendered
+
+
+def test_note_free_batch_still_strips_added_commentary_after_note_bearing_batch(pq, monkeypatch):
+    first, second = para(1, 'FIRST ' + 'x' * 3500, 1), para(2, 'SECOND ' + 'y' * 3500, 1)
+    note = Document(page_content='A genuine source footnote.', metadata={
+        **first.metadata, 'content_type': 'note', 'block_id': 'n1', 'reference_block_id': 'b1'})
+    def render(source):
+        if 'FIRST' in source:
+            return 'First paragraph.\n\nNote: A genuine source footnote.'
+        return 'Second paragraph.\n\nTranslator\'s note: I updated the style.'
+    out, fake = run(pq, monkeypatch, [first, second, note], 'Translate the whole work', translate_reply=render)
+    assert fake.translation_calls == 2
+    assert out['translation'] == 'First paragraph.\n\nNote: A genuine source footnote.\n\nSecond paragraph.'
+
+
+def test_failed_citations_are_a_service_message_without_modernization(pq, monkeypatch):
+    from agora_service import normalize_result
+    from ask import Citation, ResearchedResponse
+    citation = Citation(author='Author', work=TITLE, chapter=None, quote='a source quote', passage_id='p1', locator='Chapter 2')
+    response = ResearchedResponse(Answer='An unverified answer.', Citations=[citation])
+    monkeypatch.setattr(pq, 'ChatOpenAI', lambda **_: pytest.fail('Modernized an unverified answer'))
+    out = pq.modernize({'response': response, 'checks': [{'citation': citation, 'status': 'source mismatch'}]})
+    assert out['response'] is None
+    assert normalize_result(out)['kind'] == 'message'
