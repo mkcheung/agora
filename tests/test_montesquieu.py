@@ -62,9 +62,14 @@ def test_every_g6_reader_input_and_batch_is_unchanged():
         assert actual == expected, title
 
 
-def test_translation_prompt_is_preserved():
-    assert (ROOT / 'system_prompts/translate_prose.md').read_bytes() == subprocess.check_output(
-        ['git', 'show', '80b4490:system_prompts/translate_prose.md'], cwd=ROOT)
+def test_translation_prompt_preserves_note_and_source_rules_with_quantifier_guard():
+    baseline = subprocess.check_output(['git', 'show', '80b4490:system_prompts/translate_prose.md'], cwd=ROOT)
+    current = (ROOT / 'system_prompts/translate_prose.md').read_bytes()
+    addition = (b'\n    Preserve the strength of quantifiers and modal verbs: all is not some,\n'
+                b'    universally is not generally, always is not sometimes, and must is not may.\n'
+                b'    Keep these distinctions even when a weaker expression sounds more natural.\n')
+    assert addition in current
+    assert current.replace(addition, b'', 1) == baseline
 
 
 def test_complete_ordered_structure_and_note_ownership(volumes):

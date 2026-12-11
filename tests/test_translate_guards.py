@@ -297,3 +297,22 @@ def test_failed_citations_are_a_service_message_without_modernization(pq, monkey
     out = pq.modernize({'response': response, 'checks': [{'citation': citation, 'status': 'source mismatch'}]})
     assert out['response'] is None
     assert normalize_result(out)['kind'] == 'message'
+
+
+def test_named_chapter_evidence_is_used_without_an_additional_search(pq, monkeypatch):
+    expected = work(1, 2)
+    monkeypatch.setattr(pq, 'retrieve_named_chapter', lambda question, author: expected)
+    monkeypatch.setattr(pq, 'retrieve', lambda **_: pytest.fail('Repeated the search after exact chapter fetch'))
+    assert pq.retrieve_author({'question': 'Explain Book I Chapter I', 'author': 'An Author'}) == {'documents': expected}
+
+
+def test_broad_author_questions_keep_the_existing_search_route(pq, monkeypatch):
+    expected = work(1, 2)
+    monkeypatch.setattr(pq, 'retrieve_named_chapter', lambda question, author: None)
+    calls = []
+    def search(**kwargs):
+        calls.append(kwargs)
+        return expected
+    monkeypatch.setattr(pq, 'retrieve', search)
+    assert pq.retrieve_author({'question': 'What is liberty?', 'author': 'An Author'}) == {'documents': expected}
+    assert calls == [{'question': 'What is liberty?', 'filters': {'author': 'An Author'}}]

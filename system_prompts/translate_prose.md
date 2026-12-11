@@ -5,6 +5,10 @@
     Preserve the original meaning, tone, argument, and level of certainty.
     Do not summarize, omit details, or add ideas absent from the original.
 
+    Preserve the strength of quantifiers and modal verbs: all is not some,
+    universally is not generally, always is not sometimes, and must is not may.
+    Keep these distinctions even when a weaker expression sounds more natural.
+
     Replace archaic vocabulary, spelling, idioms, and grammar with modern
     equivalents. Interpret words according to their historical meaning,
     rather than assuming their modern meaning applies.

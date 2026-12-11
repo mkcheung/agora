@@ -29,6 +29,7 @@ from ask import (
     invoke_with_verification,
     ResearchedResponse,
 )
+from chapter_evidence import retrieve_named_chapter
 from reader import (
     batch_paragraphs,
     cost_warning,
@@ -259,7 +260,9 @@ def translate(state):
 def retrieve_author(payload):
     question = payload["question"]
     author = payload["author"]
-    results = retrieve(question=question, filters={"author":author})
+    results = retrieve_named_chapter(question, author)
+    if results is None:
+        results = retrieve(question=question, filters={"author":author})
     return {'documents':results}
 
 def retrieve_node(state):
