@@ -30,3 +30,11 @@ Added (26): c-0ac8863ce5, c-0b4e722168, c-0c610e4bfd, c-173e1a114c, c-21cd2cdb5e
 Retired (1): c-9dfb8e9ce8 (kp1 states direct sympathy as the sole source of merit; the paragraph gives two)
 Re-anchored (0): -
 
+## v005 (2026-12-10T20:02:14Z)
+Parent: v004
+Note: Montesquieu Spirit of Laws: 12 source-reviewed cards; isolated candidate evaluation
+Cards: 121 (holdout 13)
+Added (12): c-16be42f6c2, c-46a53963c1, c-59d6f7cc10, c-63db201780, c-95112e32d5, c-9b310d9215, c-b48dec471c, c-c450289969, c-c769ebc02d, c-e5e7657d8a, c-eab07fa6fe, c-fc78405104
+Retired (0): -
+Re-anchored (0): -
+
