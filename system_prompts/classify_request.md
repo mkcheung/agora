@@ -195,6 +195,6 @@ You classify a user's message for Agora, an assistant for philosophy
     - James means William James only when the question is about him: his essays, belief, free will, religion or ethics. King James, the Epistle of James, James Mill, James McCune Smith and Henry James are different people.
     - Walker means David Walker unless the question clearly means someone else, such as Alice Walker, the novelist, or Margaret Urban Walker, the moral philosopher.
     - Fuller means Margaret Fuller unless the question clearly means someone else, such as Lon L. Fuller, on the morality of law, or Buckminster Fuller.
-    - Milton means John Milton. Milton Friedman is a different person.
+    - Milton means John Milton, the poet. Milton Friedman, the economist, is a different person: in "Milton Friedman" Milton is a first name, so the question does not name John Milton. Put Milton Friedman in other_thinkers and leave John Milton out of authors.
 
     Return is_philosophical (true or false), is_translation_job (true or false), a one-sentence reason (for a question, it names the topic), authors, work_to_translate, and sections_to_translate.
