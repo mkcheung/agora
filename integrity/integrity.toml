@@ -17,7 +17,7 @@ agora_model_hint = "anthropic:claude-sonnet-5-5"  # used until a result reports 
 tracing = "inherit"                           # "inherit" | "off" ("off" sets LANGSMITH_TRACING=false)
 
 [build]
-default_count = 24
+default_count = 25
 default_false_premise = 6                     # false-premise cards added per build (Phase A7)
 max_attempts_per_slot = 3
 neighbor_exclusion = 1                        # paragraphs within +-1 of a used paragraph are not sampled
@@ -56,6 +56,40 @@ three_points_min_chars = 900
 
 [authors."Thomas Paine"]
 quoted_text_is_other_speaker = true   # Rights of Man quotes Burke at length: quoted words are Burke's, not Paine's
+
+[authors."Frederick Douglass"]
+quoted_text_is_other_speaker = true   # quoted words are mostly slaveholders, overseers, songs and opponents, not Douglass's view
+
+# G7. Blocks the parser marks with a voice (quotations, documents) are never anchors (EL-voice);
+# these settings cover quoted words inside the authors' own paragraphs.
+[authors."Olaudah Equiano"]
+quoted_text_is_other_speaker = true   # scripture and other writers (Dr. Mitchel) quoted inside his narrative
+
+[authors."David Walker"]
+quoted_text_is_other_speaker = true   # Jefferson, scripture and newspapers quoted inside his own paragraphs
+
+[authors."Thomas Clarkson"]
+quoted_text_is_other_speaker = true   # quotes objections and the slave trade's defenders in order to refute them
+
+[authors."Sarah Grimké"]
+quoted_text_is_other_speaker = true   # scripture, the Pastoral Letter, commentators and imagined replies
+single_quotes_are_quotations = true   # this edition quotes with ‘…’
+unbracketed_bible_refs = true         # cites "Gen. 9: 6" with no brackets
+
+[authors."Margaret Fuller"]
+quoted_text_is_other_speaker = true   # sayings, poets and scripture quoted inside her own paragraphs
+
+[authors."Harriet Taylor Mill"]
+quoted_text_is_other_speaker = true   # the Tribune's report of the Worcester convention, the Declaration of Independence
+question_name = "Harriet Taylor Mill" # "Mill" alone means John Stuart Mill to Agora's classifier
+
+[authors."William Kingdon Clifford"]
+quoted_text_is_other_speaker = true   # writers, stories and imagined speakers (the shipowner, the tribal self)
+single_quotes_are_quotations = true   # this edition quotes with ‘…’
+
+[authors."William James"]
+quoted_text_is_other_speaker = true   # other writers and imagined speakers quoted inside his essays
+question_name = "William James"       # "James" alone is ambiguous: King James, the Epistle of James, James Mill
 
 # Paragraph-level exclusions found by the survey (section 8). Phase A1 resolves and verifies every entry.
 [[eligibility.denylist]]
@@ -207,3 +241,19 @@ reason = "Gregory quotation or mixed quotation/commentary"
 work_id = "pg3742:main"
 locator_regex = "^Part I, Declaration of the Rights of Man and of Citizens,"
 reason = "the National Assembly's Declaration, which Paine quotes in full"
+
+# G7: words that are not the author's own, inside blocks the parser could not mark with a voice.
+[[eligibility.denylist]]
+work_id = "pg10611:main"
+locator_regex = "^Part III, Chapter 1, paragraph ([3-9]|1[0-5]) \\("
+reason = "announced fiction: an imagined scene in Africa and a conversation with an imagined African (Part III, Chapter 1, paragraph 2)"
+
+[[eligibility.denylist]]
+work_id = "pg10611:main"
+locator_regex = "^Part (I, Chapter 3, paragraph 6|II, Chapter 7, paragraph 6|III, Chapter 2, paragraph 6|III, Chapter 4, paragraph 13|III, Chapter 8, paragraph (33|37|38)) \\("
+reason = "testimony, writings or arguments of others quoted at length (Xenophon, the Grotius argument, an instance of wanton barbarity, a colonial law, Raynal, Mitchell, a writer on the African coast). Five more are blocks the parser marks as quotations (Sparrman twice, an eyewitness to a skirmish, Part III Chapter 4 paragraph 8, Peckard), and the voice rule excludes them"
+
+[[eligibility.denylist]]
+work_id = "pg71:main"
+locator_regex = "^paragraph 11 \\("
+reason = "Paley's chapter on the duty of submission quoted at length (42% quoted)"

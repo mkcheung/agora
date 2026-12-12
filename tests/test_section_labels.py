@@ -77,7 +77,7 @@ def test_a_label_copied_whole_opens_its_own_section_and_nothing_else_changes():
                 else:
                     containers += counted and bool(reconsidered)
                     assert after == before, (title, section.label, question)
-    assert (accepted, containers) == (65, 3)  # 48 in G1-G6 and 17 in The Spirit of Laws; three of Kant's divisions
+    assert (accepted, containers) == (65 + 61, 3)  # 48 in G1-G6, 17 in The Spirit of Laws, 61 in the G7 works; three of Kant's divisions
 
 
 @pytest.mark.usefixtures("require_epubs")
@@ -268,3 +268,50 @@ def test_no_short_name_holds_a_scope_word_or_a_number():
             assert not (tr._FINE_SCOPE.search(name) or tr._OMISSION.search(name) or tr._REFERENCE.search(name)
                         or tr._FIRST_CHAPTER.search(name) or re.search(r"\d", name)), (title, name)
     assert set(re.findall(r"\w+", "all of the laws")) & scope  # the check can fail
+
+
+@pytest.mark.usefixtures("require_epubs")
+@pytest.mark.parametrize("title, label, question", [
+    ("On the Duty of Civil Disobedience", "Paragraphs 1–24: Government, conscience and unjust laws",
+     "Translate Paragraphs 1–24: Government, conscience and unjust laws of Civil Disobedience"),
+    ("On the Duty of Civil Disobedience", "Paragraphs 1–24", "Translate Paragraphs 1–24 of Civil Disobedience"),
+    ("On the Duty of Civil Disobedience", "Paragraphs 1–24", "Please translate Paragraphs 1–24 of Thoreau's Resistance to Civil Government"),
+    ("An Essay on the Slavery and Commerce of the Human Species, Particularly the African",
+     "Part II, Chapter 3: Liberty a natural right.-That of government adventitious.-Government, its nature.-Its end",
+     "Translate Part II, Chapter 3: Liberty a natural right.-That of government adventitious.-Government, its nature.-Its end of Clarkson's Essay on Slavery"),
+    ("Enfranchisement of Women", "Paragraphs 1–40", "Translate Paragraphs 1–40 of Harriet Taylor Mill's The Enfranchisement of Women"),
+    ("Enfranchisement of Women", "Paragraphs 1–40", "Translate Paragraphs 1–40 of Mill's Enfranchisement of Women"),
+    ("Right and Wrong: The Scientific Ground of Their Distinction", "Paragraphs 1–40", "Translate Paragraphs 1–40 of Clifford's Right and Wrong"),
+    ("On the Scientific Basis of Morals", "Opening, paragraphs 1–8",
+     "Translate Opening, paragraphs 1–8 of The Scientific Basis of Morals"),
+    ("The Dilemma of Determinism", "Paragraphs 1–40", "Translate Paragraphs 1–40 of Dilemma of Determinism"),
+    ("Areopagitica", "Paragraphs 1–7", "Translate Paragraphs 1–7 of Milton's A Speech for the Liberty of Unlicensed Printing"),
+])
+def test_a_g7_work_may_be_named_by_a_short_name(title, label, question):
+    result, sections = resolve(label, question, title)
+    assert result.status == "matched" and [s.label for s in sections if s.id in result.section_ids][0].startswith(label), question
+    assert tr._resolve_numbered(label, *sections_of(title), original_question=question).status != "matched"
+
+
+@pytest.mark.usefixtures("require_epubs")
+def test_a_g7_short_name_keeps_the_refusal_for_another_work_and_for_extra_scope():
+    thoreau = "On the Duty of Civil Disobedience"
+    label = "Paragraphs 1–24"
+    for question in ("Translate Paragraphs 1–24 of Walker's Appeal", "Translate Paragraphs 1–24 of Right and Wrong",
+                     "Translate Paragraphs 1–24 of Civil Disobedience and Chapter 2",
+                     "Translate all of Civil Disobedience from Paragraphs 1–24",
+                     "Translate the whole of Paragraphs 1–24 of Civil Disobedience"):
+        assert unchanged(label, question, thoreau), question
+    assert unchanged("Paragraphs 1–40", "Translate Paragraphs 1–40 of Civil Disobedience", "Enfranchisement of Women")
+
+
+@pytest.mark.usefixtures("require_epubs")
+def test_walkers_appeal_is_a_name_but_appeal_alone_is_not():
+    """'Walker's Appeal' is listed, so 'David Walker's Appeal' reads as it too; a bare 'Appeal' is not a name."""
+    title, author = "Appeal to the Coloured Citizens of the World", "David Walker"
+    for text, named in (("translate walker's appeal", True), ("translate david walker’s appeal", True),
+                        ("translate appeal to the colored citizens of the world", True),
+                        ("translate the appeal", False), ("translate appeal", False)):
+        assert any(p.search(text) for p in tr._work_names(title, {author})) == named, text
+    equiano = "The Interesting Narrative of the Life of Olaudah Equiano, or Gustavus Vassa, the African"
+    assert any(p.search("translate olaudah equiano's narrative") for p in tr._work_names(equiano, {"Olaudah Equiano"}))

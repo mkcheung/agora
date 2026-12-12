@@ -100,7 +100,7 @@ Start small the first time:
 .venv/bin/python -m integrity build --seed 1 --count 3 --false-premise 0
 ```
 
-Then the full build, which drafts 24 normal cards plus 6 trick cards by default:
+Then the full build, which drafts 25 normal cards plus 6 trick cards by default:
 
 ```sh
 .venv/bin/python -m integrity build --seed 2
@@ -115,7 +115,7 @@ Then the full build, which drafts 24 normal cards plus 6 trick cards by default:
 **What you see at the end:**
 
 ```
-filled 30/30 slots; unfilled: -
+filled 31/31 slots; unfilled: -
 discarded 4: HC4=3, HC5=1
 flags: attribution_cue=2
 batch written to integrity_data/drafts/b-20261121-...
@@ -416,7 +416,7 @@ Each build skips paragraphs already used, so you won't get duplicates.
 | `the provider rejected the API key` (exit 4) | A key in `.env` is wrong or revoked | Create a new key with the provider, update `.env`, run again |
 | `needs OPENAI_API_KEY, which is not set` | A missing key | Add it to `.env` |
 | `no published answer sheet found` (quiz, exit 2) | Nothing published yet | Do Part A, steps A3 to A5 |
-| `filled 6/30 slots` with many discards | The drafting model keeps failing a check | Look at the discard codes (section 8.4); tell Claude which codes dominate |
+| `filled 6/31 slots` with many discards | The drafting model keeps failing a check | Look at the discard codes (section 8.4); tell Claude which codes dominate |
 | `grading 32 answers ...` and nothing for a long time | Grading is slow, not stuck | Wait. Progress lines appear per card. If it's truly stuck, Ctrl-C, then `regrade <run id>` |
 | `WARNING: judged metrics ... are UNTRUSTED` | The judge failed a self-test | Trust only Found and the citation checks for this run. Look at which control failed |
 | `... .lock is held by process NNNN` (exit 4) | Another quiz or review is still running | Wait for it to finish. A lock left by a crashed process is cleared automatically on the next run |
@@ -495,7 +495,7 @@ Each build skips paragraphs already used, so you won't get duplicates.
 | `[models] judge` | `openai:gpt-4.1` | The grader. Keep it a different family from Agora's model |
 | `[models] tracing` | `inherit` | Set to `off` to stop sending prompts to LangSmith |
 | `[build] attribution_advisory` | `true` | Turn the speaker check off (not recommended) |
-| `[build] default_count` / `default_false_premise` | 24 / 6 | Cards per build |
+| `[build] default_count` / `default_false_premise` | 25 / 6 | Cards per build |
 | `[publish] holdout_percent` | 15 | Share of sealed cards |
 | `[quiz] min_cards` | 10 | The fewest cards a quiz will run on |
 

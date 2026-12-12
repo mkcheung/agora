@@ -150,14 +150,29 @@ def test_every_retained_note_preserves_its_source_text(volumes):
             assert re.sub(r"\s+", "", note.page_content) == expected, note.metadata["source_anchor"]
 
 
-def test_graph_wiring_state_and_other_nodes_are_preserved_after_authorized_guards():
+def _graph_wiring_dumps(current_source):
     baseline = subprocess.check_output(["git", "show", "80b4490:philosophy_query.py"], cwd=ROOT, text=True)
     expected = ast.parse(baseline)
-    current = ast.parse((ROOT / "philosophy_query.py").read_text())
+    current = ast.parse(current_source)
+    # G7's accepted changes (CORPUS_G7_PLAN.md): its eleven authors, and two scope strings.
+    g7_authors = {"Frederick Douglass", "Olaudah Equiano", "David Walker", "Thomas Clarkson", "John Milton",
+                  "Henry David Thoreau", "Sarah Grimké", "Margaret Fuller", "Harriet Taylor Mill",
+                  "William Kingdon Clifford", "William James"}
+    g7_strings = {
+        "True if the question is in scope as the system prompt defines it: philosophy, the history of moral, "
+        "political and religious ideas, or the listed authors, their works and their lives":
+            "True if the question is philosophical",
+        "Agora only answers questions about philosophy and the history of moral and political ideas. ":
+            "Agora only answer questions related to philosophy. ",
+    }
+    for node in ast.walk(current):
+        if isinstance(node, ast.Constant) and node.value in g7_strings:
+            node.value = g7_strings[node.value]
     for node in current.body:
         if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == "Author" for t in node.targets):
             values = node.value.slice.elts
-            node.value.slice.elts = [v for v in values if not (isinstance(v, ast.Constant) and v.value == AUTHOR)]
+            node.value.slice.elts = [v for v in values if not (isinstance(v, ast.Constant)
+                                                               and (v.value == AUTHOR or v.value in g7_authors))]
         if isinstance(node, ast.ImportFrom) and node.module == "ask":
             node.names = [alias for alias in node.names if alias.name != "citations_verified"]
     current.body = [node for node in current.body
@@ -165,12 +180,40 @@ def test_graph_wiring_state_and_other_nodes_are_preserved_after_authorized_guard
     for node in expected.body:
         if isinstance(node, ast.ImportFrom) and node.module == "reader":
             node.names = [alias for alias in node.names if alias.name != "strip_added_notes"]
+        # Owner decision of 2026-12-11: "Sam Harris" is off the Author list for now. Only this one
+        # name is removed, and only from the baseline's Author list.
+        if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == "Author" for t in node.targets):
+            node.value.slice.elts = [v for v in node.value.slice.elts
+                                     if not (isinstance(v, ast.Constant) and v.value == "Sam Harris")]
     # Owner subsequently authorized guards inside these two existing nodes.
     # All graph edges, state fields, other node bodies and model chains outside them stay fixed.
     originals = {node.name: node for node in expected.body if isinstance(node, ast.FunctionDef)}
     current.body = [originals[node.name] if isinstance(node, ast.FunctionDef)
                     and node.name in {"translate", "modernize", "retrieve_author"} else node for node in current.body]
-    assert ast.dump(current, include_attributes=False) == ast.dump(expected, include_attributes=False)
+    return ast.dump(current, include_attributes=False), ast.dump(expected, include_attributes=False)
+
+
+def test_graph_wiring_state_and_other_nodes_are_preserved_after_authorized_guards():
+    current, expected = _graph_wiring_dumps((ROOT / "philosophy_query.py").read_text())
+    assert current == expected
+
+
+def test_graph_wiring_guard_still_fails_when_another_author_is_dropped():
+    source = (ROOT / "philosophy_query.py").read_text()
+    dropped = source.replace('"Voltaire",', "", 1)
+    assert dropped != source
+    current, expected = _graph_wiring_dumps(dropped)
+    assert current != expected
+
+
+def test_graph_wiring_guard_still_fails_when_sam_harris_is_re_added_or_another_line_changes():
+    source = (ROOT / "philosophy_query.py").read_text()
+    readded = source.replace('"Adam Smith",', '"Adam Smith", "Sam Harris",', 1)
+    changed = source.replace("max_results=3", "max_results=4", 1)
+    for mutated in (readded, changed):
+        assert mutated != source
+        current, expected = _graph_wiring_dumps(mutated)
+        assert current != expected
 
 
 def test_existing_g6_text_and_embedding_inputs_match_the_frozen_baseline():

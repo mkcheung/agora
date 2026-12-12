@@ -274,6 +274,20 @@ _SHORT_NAMES: dict[str, tuple[str, ...]] = {
     "Rights of Man": ("The Rights of Man",),
     "On Crimes and Punishments": ("Crimes and Punishments", "Dei delitti e delle pene"),
     "The Spirit of Laws": ("The Spirit of the Laws", "De l'esprit des lois"),
+    # G7
+    "The Interesting Narrative of the Life of Olaudah Equiano, or Gustavus Vassa, the African": (
+        "The Interesting Narrative", "Equiano's Narrative", "the Life of Gustavus Vassa"),
+    "Appeal to the Coloured Citizens of the World": (
+        "Walker's Appeal", "David Walker's Appeal", "Appeal to the Colored Citizens of the World"),
+    "An Essay on the Slavery and Commerce of the Human Species, Particularly the African": (
+        "Clarkson's Essay on Slavery", "Essay on Slavery"),
+    "Areopagitica": ("A Speech for the Liberty of Unlicensed Printing",),
+    "On the Duty of Civil Disobedience": ("Civil Disobedience", "Resistance to Civil Government"),
+    "Letters on the Equality of the Sexes, and the Condition of Woman": ("Letters on the Equality of the Sexes",),
+    "Kindred Papers Relating to the Sphere, Condition and Duties of Woman": ("Fuller's Kindred Papers",),
+    "Enfranchisement of Women": ("The Enfranchisement of Women",),
+    "On the Scientific Basis of Morals": ("The Scientific Basis of Morals",),
+    "Right and Wrong: The Scientific Ground of Their Distinction": ("Right and Wrong",),
 }
 
 

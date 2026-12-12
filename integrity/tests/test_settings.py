@@ -34,6 +34,7 @@ def test_per_author_overrides(monkeypatch):
     assert burke["quoted_text_is_other_speaker"] is True and burke["three_points_min_chars"] == 900
     locke = s.author_rules("John Locke")
     assert locke["min_chars"] == 600 and locke["quoted_text_is_other_speaker"] is False
+    assert s.author_rules("Frederick Douglass")["quoted_text_is_other_speaker"] is True
 
 
 def test_config_file_deep_merges(tmp_path, monkeypatch):

@@ -14,7 +14,7 @@ speaker double-check). Does not need Pinecone or Agora.
 ```sh
 integrity corpus                      # paragraphs per author/work, what is eligible and why others are not
 integrity build --dry-run --seed 1    # preview the sampling plan, no model calls
-integrity build --seed 1              # draft 24 passage cards + 6 false-premise cards; bad drafts are binned
+integrity build --seed 1              # draft 25 passage cards + 6 false-premise cards; bad drafts are binned
 integrity review                      # YOU approve / edit / reject each card (resumable)
 integrity publish --note "first sheet"    # writes integrity_data/sheets/sheet-v001.json (read-only)
 ```

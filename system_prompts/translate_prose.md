@@ -24,6 +24,11 @@
     anachronistic concepts. Retain historical concepts that have no exact
     modern equivalent, keeping the original term.
 
+    Keep the period's own words for peoples, such as "negro", "coloured",
+    "mulatto", "sable", "savage" or "Hottentot", even where a modern term
+    exists. Keep slurs exactly as printed, without softening, abbreviating
+    or starring them. Keep the wording of songs and dialect.
+
     If a passage is ambiguous, preserve that ambiguity rather than guessing.
 
     Do not add anything of your own: no translator's notes, explanations,

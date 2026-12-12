@@ -13,7 +13,7 @@ from bs4.element import PreformattedString
 from ebooklib import epub
 from langchain_core.documents import Document
 
-PARSER_VERSION = "7"
+PARSER_VERSION = "8"
 ROMAN = {"I": 1, "V": 5, "X": 10, "L": 50, "C": 100, "D": 500, "M": 1000}
 CHAPTER_RE = re.compile(r"^CHAPTER\.?\s+([IVXLCDM]+|\d+)\b\.?\s*(.*)$", re.IGNORECASE)
 DIVISION_RE = re.compile(r"^(BOOK|PART)\s+([IVXLCDM]+|\d+)\b\.?\s*(.*)$", re.IGNORECASE)
@@ -25,11 +25,52 @@ PROFILES = {"pg7370": "treatise", "pg10615": "essay", "pg3207": "hobbes",
             "pg10616": "essay", "pg4320": "hume", "pg5669": "mill",
             "pg989": "spinoza", "pg990": "spinoza", "pg991": "spinoza", "pg992": "spinoza",
             "pg46333": "rousseau", "pg49726": "voltaire", "pg3742": "paine", "pg3743": "paine",
-            "pg67363": "tms", "pg58700": "beccaria"}
+            "pg67363": "tms", "pg58700": "beccaria",
+            "pg202": "douglass",
+            "pg15399": "equiano", "pg16516": "walker",
+            "pg10611": "clarkson", "pg608": "milton", "pg71": "thoreau",
+            "pg69485": "grimke", "pg8642": "fuller", "pg73404": "taylor_mill",
+            "pg50189": "clifford", "pg26659": "james"}
 # Legacy profiles share one heading/text path; new profiles use profile_heading/new_text.
 LEGACY_PROFILES = {"treatise", "essay", "hobbes", "mill", "burke"}
 NEW_PROFILES = {"smith", "wollstonecraft", "critique", "groundwork", "hume",
-                "spinoza", "rousseau", "voltaire", "paine", "tms", "beccaria"}
+                "spinoza", "rousseau", "voltaire", "paine", "tms", "beccaria",
+                "douglass", "equiano", "walker", "clarkson", "milton", "thoreau",
+                "grimke", "fuller", "taylor_mill", "clifford", "james"}
+GRIMKE_LETTER_RE = re.compile(r"^LETTER\s+([IVXL]+)\.\s*(.*?)\.?$")
+# The 1855 volume: Fuller's own preface and essay (with its Appendix A-H) form the first work. Of
+# Part II's Tribune papers, five on woman's condition form the second; the rest, Part III's letters,
+# the editor's preface and Greeley's introduction are not selected.
+FULLER_WOMAN = ("woman_in_the_nineteenth_century", "Woman in the Nineteenth Century")
+FULLER_PAPERS_WORK = ("kindred_papers", "Kindred Papers Relating to the Sphere, Condition and Duties of Woman")
+FULLER_PAPERS = {"THE WRONGS OF AMERICAN WOMEN. THE DUTY OF AMERICAN WOMEN.":
+                     "The Wrongs of American Women. The Duty of American Women",
+                 "EVER-GROWING LIVES.": "Ever-Growing Lives", "HOUSEHOLD NOBLENESS.": "Household Nobleness",
+                 "WOMAN IN POVERTY.": "Woman in Poverty",
+                 "EDUCATE MEN AND WOMEN AS SOULS.": "Educate Men and Women as Souls"}
+# Appendix extracts Fuller introduces by another writer's name: Petrarch's canzone (B), Spinoza's
+# Tractatus Politicus (D), W. E. Channing's "Reverence" and Bailey's "Festus" (D). Each is one block.
+FULLER_EXTRACTS = {"LODI E PREGHIERE A MARIA.", "SPINOZA. TRACTATUS POLITICI DE DEMOCRATIA. CAPUT XI.",
+                   "REVERENCE.", 'DESCRIPTION OF ANGELA, FROM "FESTUS."'}
+# Other speakers' and writers' words that the 90% rule below misses: Ovid's verse, printed without
+# quotation marks (the essay's paragraph 7), and blocks a speech tag or an aside pulls under 90%: the
+# other side's reply (61), Fuller's extract from Xenophon (238) and the parents' exchange (345-346,
+# whose first line, 344, the rule marks).
+FULLER_UNMARKED_QUOTES = ("Siquis tamen, Hercule", '"That can never be necessary," cry the other side',
+                          '"\'Tigranes,\' said he', '"Surely," said his wife', '"No," he persisted')
+# Fuller's own lines in the dialogues the essay stages, which open with a quotation mark like the
+# quotations around them: her replies to the "irritated trader" (paragraphs 43-49), then Miranda, her
+# portrait of herself, and Fuller (74-86). The trader's lines, and Miranda's quotations of others
+# (78, 80, 84), stay quotations.
+FULLER_OWN_VOICE = ("Have you asked her whether she was satisfied", "'Consent—you?'",
+                    "You are not the head of your wife", "God grant you play true to one another",
+                    "This is the fault of Man, who is still vain", "No; because the position I early",
+                    "Once I thought that men would help", "But early I perceived that men never",
+                    "Another used as highest praise", "So in the noble passage of Ben Jonson",
+                    'Me thinks," said I', 'And yet," said she')
+# Arthur B. Fuller's 1855 note inside the essay, and his bracketed paragraphs signed "—ED.]".
+FULLER_EDITOR_NOTE_RE = re.compile(r"\s*\[Footnote: A note appended by my sister[^\[\]]*—\[ED\.\]\]")
+FULLER_DATELINE_RE = re.compile(r"^[A-Z][a-z]+,? \d{4}\.$")
 TITLE_OVERRIDES = {"pg3420": "A Vindication of the Rights of Woman",
                    # Spinoza's treatise ships as four Gutenberg files; they form one work.
                    "pg989": "A Theologico-Political Treatise", "pg990": "A Theologico-Political Treatise",
@@ -40,9 +81,101 @@ TITLE_OVERRIDES = {"pg3420": "A Vindication of the Rights of Woman",
                    # Part VI is the 1790 edition's Part VII. The title keeps citations honest (no parentheses:
                    # the classifier copies titles exactly and reads parentheses as other names).
                    "pg67363": "The Theory of Moral Sentiments, 1777 Text",
-                   "pg58700": "On Crimes and Punishments"}
+                   "pg58700": "On Crimes and Punishments",
+                   # The 1789 first edition's title-page title, without "Written by Himself".
+                   "pg15399": "The Interesting Narrative of the Life of Olaudah Equiano, or Gustavus Vassa, the African",
+                   # The EPUB title is Garnet's 1848 volume; this is the Appeal's own title.
+                   "pg16516": "Appeal to the Coloured Citizens of the World",
+                   # G7: the EPUB titles carry subtitles ("... / Translated from a Latin Dissertation ...").
+                   "pg10611": "An Essay on the Slavery and Commerce of the Human Species, Particularly the African",
+                   "pg608": "Areopagitica",
+                   "pg69485": "Letters on the Equality of the Sexes, and the Condition of Woman",
+                   "pg73404": "Enfranchisement of Women"}
 # pg58700's dc:creator is the translator-commentator (Farrer); only Beccaria's text is selected.
-AUTHOR_OVERRIDES = {"pg58700": "Cesare Beccaria"}
+# pg16516 lists Walker and Garnet as creators; only Walker's Appeal is selected (Garnet's 1848
+# preface, his sketch of Walker and his 1843 Address are not).
+# pg73404's dc:creator is "Harriet Hardy Taylor Mill"; the reprint's title page says "Mrs. John Stuart Mill".
+AUTHOR_OVERRIDES = {"pg58700": "Cesare Beccaria", "pg16516": "David Walker",
+                    "pg73404": "Harriet Taylor Mill"}
+# G7: whose words a block is, when they are not the author's own (block_voice). "quotation": another
+# writer's words set off as a quotation (scripture, poetry, hymns, speeches, newspapers, the
+# Declaration of Independence); "document": a paper by another hand printed in full (deed,
+# certificate, letter, warrant). The block stays where the author placed it, and its locator says
+# so, because the answer model sees only author, work and locator. Block-level only: a note keeps
+# its author's voice (BLOCK_ONLY_METADATA), and its locator names the owner without the prefix.
+VOICE_PREFIXES = {"quotation": "Quoted in ", "document": "Document in "}
+# Every verse block in these books quotes another writer (songs, spirituals, hymns, Shakespeare,
+# Byron, Whittier, Pope's Homer, Wheatley, Wolfe, Peele, Tourneur, Clough, Thomson, Whitman, Goethe,
+# FitzGerald), except the line that closes Douglass's letter to his old master.
+QUOTED_VERSE_PROFILES = {"douglass", "clarkson", "thoreau", "james"}
+DOUGLASS_OWN_VERSE = "I am your fellow-man, but not your slave."
+# Paragraphs of another writer's text that no rule above catches: quotations run in the paragraph,
+# not set off, that fill it (sermons, books, scripture, church rules). Matched by their opening words;
+# each opens exactly one block. Dialogue the author composed, and speech reported in a narrative,
+# stay the author's text, as in every earlier book.
+QUOTED_OPENINGS = {
+    "douglass": ("“Question. What shall be done for the extirpation of slavery?",  # the Methodist Discipline
+                 "“Answer. We declare that we are much as ever convinced",
+                 "Wendell Phillips—the eloquent New England orator",
+                 "“By the rivers of Babylon"),  # Psalm 137
+    "clarkson": ('"Does a colonist at any time get sight of a Boshies-man',  # Sparrman (his note 34)
+                 '"And not only is the capture of the Hottentots',
+                 "The following is an account of one of these skirmishes",  # a witness's letter (note 49)
+                 '"In mentioning, this instance, we do not mean to insinuate',  # the iron-coffin account
+                 "It is affirmed again, that their manner of life",  # the Bishop of Gloucester (note 103)
+                 '"Now, whether we consider the crime'),  # Peter Peckard's sermon (note 116)
+    "grimke": ("My views on this subject are so much better embodied in the language of a living author",),
+    "clifford": ("‘Nay, were we even to admit as true",  # Hamilton, as quoted by Mill
+                 "‘That, though inconceivable, a motiveless volition",
+                 "‘Is the person an original undetermined cause",
+                 "‘Will is a kind of causality belonging to living agents",  # Kant
+                 "‘We must not tell a youthful listener",  # Plato
+                 "‘Nor yet is it proper to say in any case",
+                 "‘A man may be a heretic in the truth",  # Milton
+                 "‘He who begins by loving Christianity better than Truth"),  # Coleridge
+    "james": ("sings Clough, while Huxley exclaims:",  # Huxley, then Clifford
+              "I began by a reference to Fitz James Stephen; let me end by a quotation from him.",
+              '"How tell what was neither said nor done',  # Rousseau
+              '"If suddenly," says Mr. Ruskin',
+              '"\'Wherefore, like a coward',  # Carlyle
+              '"Thus had the Everlasting No pealed',
+              '"There is no town in Piedmont," says a Vaudois writer',
+              '"A difficulty is solved, a mystery unriddled',  # Bain
+              '"Little inconveniences, exertions, pains'),  # James Hinton
+}
+# Equiano's arguments head each chapter in his own (third-person) words; their first clause titles it.
+EQUIANO_CHAPTER_RE = re.compile(r'^CHAP(?:TER)?\.?\s+([IVXL]+)\.?$')
+# The six papers by other hands that Equiano prints in full, each in its own div.blockquot;
+# a marker found in the container's text labels all of its blocks.
+EQUIANO_OTHER_HANDS = ("I Robert King, of the parish of St. Anthony",   # deed of manumission, 1766
+                       "The bearer hereof, Gustavus Vassa, was my slave",  # Robert King's certificate, 1767
+                       "The bearer, Gustavus Vassa, has served me",  # Charles Irving's certificate, 1776
+                       "I have resided near seven years on the coast of Africa",  # Matthew Macnamara, 1779
+                       "I have resided near five years on Senegambia",  # Thomas Wallace, 1779
+                       "Whereas you were directed, by our warrant")  # the Navy Board's warrant, 1787
+# Bare text lines (no element) and the exclusion reason recorded for each.
+EQUIANO_LINES = {"LIST of SUBSCRIBERS.": "subscriber list", "END OF THE FIRST VOLUME.": "end marker",
+                 "VOLUME II": "structural heading", "MISCELLANEOUS VERSES,": "structural heading",
+                 "or": "structural heading", ".": "stray punctuation",
+                 "THE END.": "end marker",  # stays selected: Chapter XII's notes follow
+                 "Transcriber’s Notes": "transcriber note"}
+# The lines after which selection pauses, and the reason recorded for what is skipped.
+EQUIANO_PAUSES = {"LIST of SUBSCRIBERS.": "subscriber list",
+                  "END OF THE FIRST VOLUME.": "Volume II title-page epigraphs (scripture)",
+                  "Transcriber’s Notes": "transcriber note"}
+EQUIANO_SIGNATURES = {"I am, My Lords and Gentlemen, Your most obedient, And devoted humble servant, "
+                      "Olaudah Equiano, or Gustavus Vassa.", "GUSTAVUS VASSA.",
+                      "Gustavus Vassa, The Oppressed Ethiopean."}
+# Walker's Article subtitles are set in small capitals from lower-case text.
+WALKER_ARTICLE_TITLES = {
+    "our wretchedness in consequence of slavery.": "Our Wretchedness in Consequence of Slavery",
+    "our wretchedness in consequence of ignorance.": "Our Wretchedness in Consequence of Ignorance",
+    "our wretchedness in consequence of the preachers of the religion of jesus christ.":
+        "Our Wretchedness in Consequence of the Preachers of the Religion of Jesus Christ",
+    "our wretchedness in consequence of the colonizing plan.": "Our Wretchedness in Consequence of the Colonizing Plan",
+}
+# Walker closes with his own hymn, then two hymns he quotes ("—Common Prayer Book.", "Wesley's Collection.").
+WALKER_OWN_VERSE = "Oh! thou Alpha and Omega!"
 # Volunteer sentence numbers "(12)" / "(16:31)" open a sentence; Elwes' own "(1)," enumerations do not.
 SPINOZA_NUMBER_RE = re.compile(r"(?<!\w)\((?:\d+:)?\d+\)\s*(?=[A-Z0-9\"“‘'(\[])")
 SPINOZA_MARKER_RE = re.compile(r"\s*\[Endnote (\d+)\]")
@@ -75,6 +208,37 @@ ROUSSEAU_PASS = {"OR", "PRINCIPLES OF POLITICAL", "RIGHT", "FŒDERIS ÆQUAS", "D
                  "BARBARAS HIS EGO SUM, QUI NON INTELLIGOR ILLIS.—OVID.", "DECIPIMUR SPECIE RECTI.—HORACE.",
                  "ON A SUBJECT PROPOSED BY THE ACADEMY OF DIJON:", "TO THE", "REPUBLIC OF GENEVA",
                  "ON THE ORIGIN AND FOUNDATION OF THE INEQUALITY OF MANKIND"}
+# G7. Clifford's volume (Humboldt Library No. 55, New York, 1884) reprints four essays; each is its
+# own work, as in Rousseau's volume. The publisher's catalogue, contents and advertisements are not selected.
+CLIFFORD_WORKS = {
+    "I. ON THE SCIENTIFIC BASIS OF MORALS.": ("scientific_basis_of_morals", "On the Scientific Basis of Morals"),
+    "II. RIGHT AND WRONG:": ("right_and_wrong", "Right and Wrong: The Scientific Ground of Their Distinction"),
+    "III. THE ETHICS OF BELIEF.": ("ethics_of_belief", "The Ethics of Belief"),
+    "IV. THE ETHICS OF RELIGION.": ("ethics_of_religion", "The Ethics of Religion"),
+}
+# Clifford's section titles run into the first paragraph of their section ("The Tribal Self.—A ...").
+# The three numbered ones are the parts of The Ethics of Belief.
+CLIFFORD_RUN_INS = ("The Tribal Self", "Approbation and Conscience", "Right and Responsibility",
+                    "The Categorical Imperative", "Ethics are based on Uniformity", "The Final Standard",
+                    "I. The Duty of Inquiry", "II. The Weight of Authority", "III. The Limits of Inference")
+# G7. James's collection (Longmans, 1912 impression of the 1897 book): the Preface and each of the
+# ten essays is its own work. The Preface keeps the collection's title (None).
+JAMES_WORKS = {
+    "PREFACE": ("preface", None),
+    "THE WILL TO BELIEVE": ("will_to_believe", "The Will to Believe"),
+    "IS LIFE WORTH LIVING?": ("is_life_worth_living", "Is Life Worth Living?"),
+    "THE SENTIMENT OF RATIONALITY": ("sentiment_of_rationality", "The Sentiment of Rationality"),
+    "REFLEX ACTION AND THEISM": ("reflex_action_and_theism", "Reflex Action and Theism"),
+    "THE DILEMMA OF DETERMINISM": ("dilemma_of_determinism", "The Dilemma of Determinism"),
+    "THE MORAL PHILOSOPHER AND THE MORAL LIFE": ("moral_philosopher", "The Moral Philosopher and the Moral Life"),
+    "GREAT MEN AND THEIR ENVIRONMENT": ("great_men", "Great Men and Their Environment"),
+    "THE IMPORTANCE OF INDIVIDUALS": ("importance_of_individuals", "The Importance of Individuals"),
+    "ON SOME HEGELISMS": ("some_hegelisms", "On Some Hegelisms"),
+    "WHAT PSYCHICAL RESEARCH HAS ACCOMPLISHED": ("psychical_research", "What Psychical Research Has Accomplished"),
+}
+# G7 selects the Preface and the six essays on belief, freedom and ethics; these four (history,
+# Hegel and psychical research) are not selected.
+JAMES_UNSELECTED = {"great_men", "importance_of_individuals", "some_hegelisms", "psychical_research"}
 # The Essay ships as two Gutenberg volumes that share the essay profile.
 ESSAY_VOLUMES = {"pg10615": "Volume 1", "pg10616": "Volume 2"}
 # pg5669 endnotes read "N () [ text ]" once the return link is stripped; a note may
@@ -93,7 +257,7 @@ LOCATOR_FORMATS = {"division": "{}", "volume": "{}", "book": "{}", "part": "{}",
                    "chapter": "Chapter {}", "heading": "{}", "section": "§{}"}
 # Owner metadata that describes the owner block itself, so a note must not inherit it.
 BLOCK_ONLY_METADATA = {"block_id", "source_href", "source_block", "source_anchor",
-                       "content_type", "literary_form"}
+                       "content_type", "literary_form", "voice"}
 BURKE_WORKS = {
     "NABOB_OF_ARCOTS_PRIVATE_DEBTS": "Speech on the Nabob of Arcot's Debts",
     "SUBSTANCE_OF_THE_SPEECH": "Substance of Speech on the Army Estimates",
@@ -118,10 +282,124 @@ EXCLUDED_NOTES = {"burke": ("editorial/transcriber note", BURKE_EDITORIAL_NOTES)
                   "beccaria": ("editor note", {"Footnote_67"}),
                   # Translator/1901 editor notes, not Voltaire's: fn05 explains Paris customs "for the
                   # English reader", fn14/fn29 update the facts, fn51 corrects "the author".
-                  "voltaire": ("editor note", {"fn05", "fn14", "fn29", "fn51"})}
+                  "voltaire": ("editor note", {"fn05", "fn14", "fn29", "fn51"}),
+                  # "Sunday Lecture Society, November 7, 1875.": the lecture's occasion, on the title
+                  # of Right and Wrong; who wrote the note is not stated, so it is not kept as Clifford's.
+                  "clifford": ("occasion note", {"xd21e477"})}
+# Douglass (pg202 My Bondage and My Freedom). pg202 prints no Part I heading; its
+# chapters I-XXI are labelled with the book's own phrase ("my life as a slave", Ch. XXI synopsis).
+DOUGLASS_PARTS = ("Life as a Slave", "Life as a Freeman")
+# pg202's Appendix has no heading of its own: each speech or letter opens with an h2 whose printed
+# title comes first. None marks Rev. Dr. Campbell's reply (his speech, not Douglass's).
+DOUGLASS_APPENDIX = {"RECEPTION SPEECH": "Reception Speech", "DR. CAMPBELL’S REPLY": None,
+                     "LETTER TO HIS OLD MASTER": "Letter to His Old Master",
+                     "THE NATURE OF SLAVERY": "The Nature of Slavery",
+                     "INHUMANITY OF SLAVERY": "Inhumanity of Slavery",
+                     "WHAT TO THE SLAVE IS THE FOURTH OF JULY?": "What to the Slave Is the Fourth of July?",
+                     "THE INTERNAL SLAVE TRADE": "The Internal Slave Trade",
+                     "THE SLAVERY PARTY": "The Slavery Party",
+                     "THE ANTI-SLAVERY MOVEMENT": "The Anti-Slavery Movement"}
+# The occasion lines of seven Appendix headings (all but the letter) run on into the next <p>.
+DOUGLASS_OCCASION_TAILS = {"1846", "December 1, 1850", "December 8, 1850", "Rochester, July 5, 1852",
+                           "5, 1852", "Society, in New York, May, 1853.", "Anti-Slavery Bodies, in the Winter of 1855."}
+# pg202's endnotes by printed number: 1-5 are James McCune Smith's (his Introduction is not selected);
+# 10 and 11 speak of "Mr. Douglass" in the third person (the unnamed editor's).
+DOUGLASS_EXCLUDED_NOTES = {1: "introduction note (James McCune Smith)", 2: "introduction note (James McCune Smith)",
+                           3: "introduction note (James McCune Smith)", 4: "introduction note (James McCune Smith)",
+                           5: "introduction note (James McCune Smith)", 10: "editor note", 11: "editor note"}
+# Gutenberg transcriber marks, not the 1855 print: 30 "(sic)" and one missing-quote note.
+DOUGLASS_TRANSCRIBER_MARKS = ("(sic)", " [“no close”].")
+DOUGLASS_REPORTER_LEAD = "Mr. Douglass rose amid loud cheers, and said: "
+DOUGLASS_PREFACE_LETTER = "Letter in the Editor's Preface"
+DOUGLASS_DATELINES = {"ROCHESTER, N. Y. July 2, 1855."}
+DOUGLASS_SIGNATURES = {"FREDERICK DOUGLASS", "FREDERICK DOUGLASS."}
 WOLLSTONECRAFT_VERSE = {"id00116", "id00119", "id00142", "id00177", "id00255",
                         "id00267", "id00391", "id00519", "id00814", "id00531"}
 WOLLSTONECRAFT_NOTE_RE = re.compile(r"^\(\*?Footnote\.\s*")
+# G7. Clarkson's chapter headings are bare "CHAP. I."; his Contents prints each chapter's argument.
+CLARKSON_PARTS = {"PART I.": ("Part I", "The History of Slavery"),
+                  "PART II.": ("Part II", "The African Commerce, or Slave Trade"),
+                  "PART III.": ("Part III", "The Slavery of the Africans in the European Colonies")}
+CLARKSON_CHAPTER_RE = re.compile(r"^CHAP\.\s+([IVXL]+)\.$")
+CLARKSON_CONTENTS_RE = re.compile(r"^Chap\.\s+([IVXL]+)\.\s+(.*?)\.?$")
+# Salutation, signatures and dateline around the dedication and preface: not prose.
+CLARKSON_SKIP_LINES = {"MY LORD,": "salutation", "YOUR LORDSHIP'S, MUCH OBLIGED, AND OBEDIENT SERVANT,": "signature",
+                       "THOMAS CLARKSON.": "author signature", "LONDON, JUNE 1ST 1786.": "dateline"}
+CLARKSON_INLINE = {"i", "b", "a", "sup", "br", "span", "em", "strong"}
+CLARKSON_ERRATA_RE = re.compile(r'\(See\s+errata-should be read as "$')
+
+
+def clarkson_prepare(soup, context):
+    """Give pg10611 the structure the parser reads, in place.
+
+    The whole text sits in a one-cell layout table inside div.xhtml_center (read as one title
+    block otherwise); verse quotations are bare text runs between paragraphs; notes are
+    unmarked blockquotes after an "a#Footnote_N" anchor and a backlink. The Contents' chapter
+    arguments are kept in context as chapter titles.
+    """
+    cell = soup.select_one("div.xhtml_center table.xhtml_table_width td")
+    if cell is None:
+        return
+    layers = [cell]
+    while "xhtml_center" not in layers[-1].get("class", []):
+        layers.append(layers[-1].parent)
+    for layer in layers:
+        layer.unwrap()
+    titles, part = context.setdefault("clarkson_titles", {}), None
+    contents = soup.find(lambda tag: tag.name == "h2" and clean(tag.get_text()) == "CONTENTS.")
+    for element in contents.find_all_next(["h2", "h3", "p"]) if contents else []:
+        text = clean(element.get_text())
+        if element.name == "h3":
+            break  # ERRATA ends the Contents
+        if text.upper() in CLARKSON_PARTS:
+            part = CLARKSON_PARTS[text.upper()][0]
+        elif element.name == "p" and (match := CLARKSON_CONTENTS_RE.match(text)):
+            titles[part, roman_to_int(match[1])] = match[2]
+    for anchor in soup.find_all("a", id=re.compile(r"^Footnote_\d+$")):
+        backlink = anchor.find_next_sibling(True)
+        note = backlink.find_next_sibling(True) if backlink is not None else None
+        if (backlink is None or backlink.name != "a" or "#FNanchor" not in backlink.get("href", "")
+                or note is None or note.name != "blockquote"):
+            raise ValueError(f"Unexpected Clarkson note layout at {anchor['id']}")
+        note["id"] = anchor["id"]
+        note["class"] = note.get("class", []) + ["footnote"]
+        anchor.decompose()
+    for quote in soup.find_all("blockquote"):
+        if "footnote" not in quote.get("class", []) and quote.find("br") and not quote.find("p"):
+            quote["class"] = quote.get("class", []) + ["poem"]  # Phillis Wheatley's verse, quoted
+    # The transcriber wrote the errata's correction into note 107 ('(See errata-should be read as
+    # "St. Domingue")'); the printed note reads "St. Dominique", so the insertion goes.
+    for node in soup.find_all(string=CLARKSON_ERRATA_RE):
+        italic = node.next_sibling
+        rest = italic.next_sibling if italic is not None else None
+        if getattr(italic, "name", None) != "i" or not str(rest).startswith('")'):
+            raise ValueError("Unexpected layout of the transcriber's errata insertion")
+        node.replace_with(CLARKSON_ERRATA_RE.sub("", str(node)))
+        italic.decompose()
+        rest.replace_with(str(rest)[2:])
+    body = soup.body or soup
+    container = body.find("div", class_="pg_body_wrapper") or body
+    run = []
+    for child in list(container.children) + [None]:
+        if child is not None and (isinstance(child, NavigableString) or child.name in CLARKSON_INLINE):
+            run.append(child)
+            continue
+        words = "".join(node.get_text() if isinstance(node, Tag) and node.name not in {"a", "sup"}
+                        else "" if isinstance(node, Tag) else str(node) for node in run)
+        if clean(words) and any(isinstance(node, Tag) and node.name == "br" for node in run):
+            verse = soup.new_tag("div", attrs={"class": "poem"})
+            run[0].insert_before(verse)
+            for node in run:
+                verse.append(node.extract())
+        run = []
+
+
+def br_lines(element):
+    """Text with a line break only where the source has <br>; source wrapping is collapsed."""
+    node = strip_navigation(copy(element))
+    for br in node.find_all("br"):
+        br.replace_with("\x00")
+    return "\n".join(line for line in (clean(part) for part in node.get_text().split("\x00")) if line)
 
 
 def clean(text: str) -> str:
@@ -148,6 +426,21 @@ def is_verse(element: Tag) -> bool:
 
 def is_wollstonecraft_verse(profile: str, element: Tag) -> bool:
     return profile == "wollstonecraft" and element.get("id") in WOLLSTONECRAFT_VERSE
+
+
+def double_quoted_share(text: str) -> float:
+    """Share of characters inside double quotation marks, measured as integrity's EL-quoted does:
+    curly marks open and close, straight marks toggle, and an unclosed quote runs to the end."""
+    inside, start = 0, None
+    for i, ch in enumerate(text):
+        if start is None and ch in '"“':
+            start = i
+        elif start is not None and ch in '"”':
+            inside += i + 1 - start
+            start = None
+    if start is not None:
+        inside += len(text) - start
+    return inside / len(text) if text else 0.0
 
 
 def strip_navigation(node: Tag) -> Tag:
@@ -269,13 +562,53 @@ def preserved_lines(element):
     return '\n'.join(line.rstrip() for line in textwrap.dedent(node.get_text()).splitlines()).strip('\n')
 
 
+def douglass_text(element):
+    """Douglass's text without the transcriber's marks."""
+    text = block_text(element) if is_verse(element) else inline_text(element)
+    for mark in DOUGLASS_TRANSCRIBER_MARKS:
+        text = text.replace(mark, '')
+    return text.removeprefix(DOUGLASS_REPORTER_LEAD)
+
+
+def g7_text(element, profile):
+    """Text of a G7 block without its printed note references and note backlinks."""
+    node = copy(element)
+    for link in node.find_all('a', href=True):
+        classes = link.get('class', [])
+        if (profile == 'clifford' and ('noteref' in classes or 'fnarrow' in classes)
+                or profile == 'james' and re.fullmatch(r'ch\d+fn\d+(?:text)?', href_fragment(link['href']))):
+            link.decompose()
+    text = block_text(node) if is_verse(node) else inline_text(node)
+    return re.sub(r'\s*\[\s*\]', '', text).strip()  # the brackets of a removed "[N]"
+
+
 def new_text(element, profile):
+    if profile == 'douglass':
+        return douglass_text(element)
+    if profile in ('clifford', 'james'):
+        return g7_text(element, profile)
+    if profile == 'walker':
+        # Walker's small capitals are emphasis ("are we MEN?"), typed in lower case in the EPUB.
+        element = copy(element)
+        for caps in element.select('.smcap'):
+            caps.replace_with(caps.get_text().upper())
     if element.name == 'table':
         return block_text(element)
+    if element.name == 'pre' and profile == 'fuller':
+        # Fuller's quoted poems: the chunker strips the first line's indentation, so the block does too.
+        return preserved_lines(element).lstrip()
     if element.name == 'pre' and profile in ('critique', 'paine') or 'pre' in element.get('class', []):
         return preserved_lines(element)
+    if profile == 'clarkson' and (element.name == 'blockquote' or is_verse(element)) and element.find('br'):
+        # Verse, and notes quoting verse, several sources or the colour diagram: the source
+        # also wraps long lines, so only <br> may break a line.
+        return br_lines(element)
     if is_verse(element):
         return block_text(element)
+    if profile == 'grimke' and 'poetry' in element.get('class', []):
+        return inline_text(element, preserve_lines=True)
+    if profile == 'fuller':
+        return FULLER_EDITOR_NOTE_RE.sub('', inline_text(element))
     text = inline_text(element, preserve_lines=is_wollstonecraft_verse(profile, element))
     if profile == 'wollstonecraft':
         if WOLLSTONECRAFT_NOTE_RE.match(text):
@@ -484,6 +817,213 @@ def profile_heading(profile, element, state, context):
             pass
         else:
             raise ValueError(f'Unrecognised Beccaria heading: {text}')
+    elif profile == 'douglass':
+        appendix = next((key for key in DOUGLASS_APPENDIX if upper.startswith(key)), None)
+        if upper in {'MY BONDAGE AND MY FREEDOM', 'BY FREDERICK DOUGLASS', 'CONTENTS'}:
+            context['active'] = False  # title pages and contents
+        elif upper == 'EDITOR’S PREFACE':
+            division()
+            state['heading'] = DOUGLASS_PREFACE_LETTER
+            context['active'] = False  # the editor's words; Douglass's letter opens at its dateline
+        elif upper == 'INTRODUCTION':
+            context['active'] = False  # James McCune Smith's
+        elif upper == 'LIFE AS A FREEMAN':
+            division(DOUGLASS_PARTS[1])
+            context['active'] = False  # until its first chapter
+        elif chapter:
+            if state.get('division') not in DOUGLASS_PARTS:
+                division(DOUGLASS_PARTS[0])
+            clear('heading', 'chapter_title')
+            set_chapter(state, chapter)
+            context['active'] = True
+            context['synopsis'] = True  # every chapter opens with one
+        elif appendix and DOUGLASS_APPENDIX[appendix] is None:
+            division()
+            context['active'] = False
+        elif appendix:
+            division('Appendix')
+            state['part'] = DOUGLASS_APPENDIX[appendix]
+            state['subheading'] = text[len(appendix):].lstrip(' .').strip()
+            context['occasion'] = True  # the occasion line may run on into the next <p>
+        elif upper == 'FOOTNOTES':
+            context['notes_area'] = context['active'] = True
+        elif not context['active']:
+            return
+        else:
+            raise ValueError(f'Unrecognised Douglass heading: {text}')
+    elif profile == 'equiano':
+        # The dedication, subscriber list, volume and verse markers are body blocks or bare text;
+        # parse_epub handles them. Headings mark only chapters and note areas.
+        if match := EQUIANO_CHAPTER_RE.match(upper):
+            clear('chapter', 'chapter_title', 'heading')
+            state['chapter'] = roman_to_int(match[1])
+            context['active'] = True
+            context['await_argument'] = True  # the chapter's argument paragraph comes next
+        elif upper == 'FOOTNOTES:':
+            pass
+        elif not context['active']:
+            if upper == 'CONTENTS':
+                context['skip_reason'] = 'contents'
+            return  # title page, contents, "THE LIFE, &c."
+        else:
+            raise ValueError(f'Unrecognised Equiano heading: {text}')
+    elif profile == 'walker':
+        if upper == 'PREAMBLE.':
+            division('Preamble')
+        elif match := re.match(r'^ARTICLE\s+([IVX]+)\.$', upper):
+            division('Article ' + match[1])
+            context['await_title'] = True  # the subtitle is a p.heading
+        elif upper == 'FOOTNOTES:':
+            pass
+        elif not context['active']:
+            if upper == 'PREFACE.':
+                context['skip_reason'] = "Garnet's 1848 preface and sketch of Walker (other author)"
+            return  # the TOC, Garnet's texts, the Appeal's title page, "APPEAL. &c."
+        else:
+            raise ValueError(f'Unrecognised Walker heading: {text}')
+    elif profile == 'clarkson':
+        if upper.startswith('TO THE RIGHT HONOURABLE WILLIAM CHARLES COLYEAR'):
+            division()
+            state['heading'] = 'Dedication'
+        elif upper == 'THE PREFACE.':
+            division()
+            state['heading'] = 'Preface'
+        elif upper.startswith(("PUBLISHER'S COMMENDATIONS", 'CONTENTS.', 'ERRATA.')):
+            context['active'] = False  # the bookseller's list, the Contents and the errata
+        elif upper.startswith('AN ESSAY ON THE SLAVERY') and upper.endswith('IN THREE PARTS.'):
+            context['text'] = True  # the half-title: Part headings from here on open the text
+        elif upper in CLARKSON_PARTS and context.get('text'):
+            division(CLARKSON_PARTS[upper][0])
+            state['division_title'] = CLARKSON_PARTS[upper][1]
+            context['await_title'] = True
+        elif not context['active']:
+            return
+        elif context.pop('await_title', False) and upper.rstrip('.') == state['division_title'].upper():
+            pass  # the Part's title, already set from CLARKSON_PARTS
+        elif match := CLARKSON_CHAPTER_RE.match(upper):
+            state['chapter'] = roman_to_int(match[1])
+            state['chapter_title'] = context['clarkson_titles'][state['division'], state['chapter']]
+        elif upper in {'FINIS.', 'FOOTNOTES:'}:
+            pass  # Clarkson's notes follow; each resolves to its paragraph by link
+        else:
+            raise ValueError(f'Unrecognised Clarkson heading: {text}')
+    elif profile == 'milton':
+        if upper == 'AREOPAGITICA':
+            division()
+        elif not context['active']:
+            return
+        elif upper in {'BY JOHN MILTON', 'A SPEECH FOR THE LIBERTY OF UNLICENSED PRINTING TO THE PARLIAMENT OF ENGLAND'}:
+            pass
+        else:
+            raise ValueError(f'Unrecognised Milton heading: {text}')
+    elif profile == 'thoreau':
+        if upper == 'ON THE DUTY OF CIVIL DISOBEDIENCE':
+            division()
+        elif not context['active']:
+            return
+        elif upper == 'BY HENRY DAVID THOREAU' or upper.startswith('1849, ORIGINAL TITLE'):
+            pass  # byline, and a note added by Gutenberg
+        else:
+            raise ValueError(f'Unrecognised Thoreau heading: {text}')
+    elif profile == 'grimke':
+        # Fifteen letters to Mary S. Parker; each heading is "LETTER N. TITLE." and a dateline follows.
+        if match := GRIMKE_LETTER_RE.match(text):
+            division('Letter ' + match[1])
+            state['division_title'] = match[2]
+            state.pop('dateline', None)
+            context['await_dateline'] = True
+        elif not context['active']:
+            return  # the title page and the "LETTERS." heading
+        elif upper in {'DUTIES OF WOMEN.', 'CONCLUSION.'}:
+            state['heading'] = 'Duties of Women' if upper.startswith('DUTIES') else 'Conclusion'  # in Letter XV
+        elif upper == 'FOOTNOTES:':
+            pass  # her notes follow as div.footnote blocks and resolve by link
+        elif upper.startswith('TRANSCRIBER'):
+            context['active'] = False
+        else:
+            raise ValueError(f'Unrecognised Grimke heading: {text}')
+    elif profile == 'fuller':
+        def work(key, title):
+            division()
+            state.update(work=title, work_id=state['source_id'] + ':' + key)
+        if upper == 'PREFACE TO WOMAN IN THE NINETEENTH CENTURY.':
+            work(*FULLER_WOMAN)
+            state['heading'] = 'Preface'
+        elif upper == 'WOMAN IN THE NINETEENTH CENTURY.' and element.name == 'h2':
+            work(*FULLER_WOMAN)  # the essay has no divisions: paragraphs only
+        elif upper == 'PART II.' and element.name == 'h1':
+            work(*FULLER_PAPERS_WORK)
+            context['active'] = False  # until a selected paper
+        elif upper == 'PART III.' and element.name == 'h1':
+            context['active'] = False  # extracts from her journal and letters, with the editor's notes
+        elif upper == 'APPENDIX.' and element.name == 'h1':
+            work(*FULLER_WOMAN)  # the essay's own Appendix, printed at the end of the volume
+            state['heading'] = 'Appendix'
+        elif state.get('work') == FULLER_PAPERS_WORK[1] and element.name == 'h2':
+            if upper in FULLER_PAPERS:
+                division(FULLER_PAPERS[upper])
+            else:
+                context['active'] = False
+        elif not context['active']:
+            return
+        elif state.get('heading', '').startswith('Appendix') and (match := re.match(r'^([A-H])\.$', upper)):
+            state['heading'] = 'Appendix ' + match[1]
+        elif upper in FULLER_EXTRACTS:
+            context['extract'] = True  # the next block is that writer's text
+        elif upper in {'THE FLYING PIGEON.', 'REPLY OF MR. ADAMS.', 'EURIPIDES. SOPHOCLES.', 'THE SACRED MARRIAGE.'}:
+            pass  # captions inside the essay and Appendix G and H, not divisions
+        else:
+            raise ValueError(f'Unrecognised Fuller heading: {text}')
+    elif profile == 'taylor_mill':
+        if upper == 'ENFRANCHISEMENT OF WOMEN':
+            division()
+        elif not context['active']:
+            return
+        elif upper == 'FOOTNOTES':
+            context['notes'] = True  # her two notes, as plain paragraphs linked from the essay
+        elif upper == 'WOMAN SUFFRAGE ASSOCIATION OF MISSOURI.':
+            context['active'] = False  # the reprint's officers and petition form
+        else:
+            raise ValueError(f'Unrecognised Taylor Mill heading: {text}')
+    elif profile == 'clifford':
+        if upper in CLIFFORD_WORKS:
+            division()
+            work_key, work_title = CLIFFORD_WORKS[upper]
+            state.update(work=work_title, work_id=state['source_id'] + ':' + work_key)
+        elif not context['active']:
+            return  # the title pages and the publisher's catalogue
+        elif upper.startswith('THE SCIENTIFIC GROUND OF THEIR DISTINCTION'):
+            pass  # Right and Wrong's subtitle
+        elif upper == 'CONTENTS.':
+            context['active'] = False  # the contents, advertisements and colophon follow the essays
+        else:
+            raise ValueError(f'Unrecognised Clifford heading: {text}')
+    elif profile == 'james':
+        context.setdefault('collection', state['work'])
+        title = re.sub(r'\[\d+\]', '', upper).strip().rstrip('.')
+        if element.name == 'h3' and title in JAMES_WORKS:
+            division()
+            work_key, work_title = JAMES_WORKS[title]
+            state.update(work=work_title or context['collection'], work_id=state['source_id'] + ':' + work_key)
+            if work_key == 'preface':
+                state['heading'] = 'Preface'
+            if work_key in JAMES_UNSELECTED:
+                context['active'] = False
+            context['skip_reason'] = 'James essay not selected in G7' if work_key in JAMES_UNSELECTED else None
+        elif not context['active']:
+            return  # the title page, dedication, contents and the "Essays in Popular Philosophy" half-title
+        elif re.fullmatch(r'[IVX]+\.?', upper):
+            if state['work_id'].endswith(':sentiment_of_rationality'):
+                pass  # the essay's only numeral: James prints "I." and no "II."
+            else:
+                state['part'] = 'Section ' + upper.rstrip('.')
+        elif upper.startswith('MEMBERS OF THE MINISTERS'):
+            pass  # the salutation of Reflex Action and Theism
+        elif upper in {'CONTENTS.', 'INDEX.'}:
+            context['active'] = False
+            context['skip_reason'] = None
+        else:
+            raise ValueError(f'Unrecognised James heading: {text}')
     elif profile == 'smith':
         if upper == 'INTRODUCTION AND PLAN OF THE WORK.':
             state['heading'] = 'Introduction and Plan of the Work'
@@ -635,10 +1175,58 @@ def selected_text(element, profile):
 def content_type(element, profile):
     if is_verse(element) or is_wollstonecraft_verse(profile, element):
         return "verse"
+    if profile == "fuller" and element.name == "pre" or profile == "grimke" and "poetry" in element.get("class", []):
+        return "verse"
     if (element.name == "table" or "pre" in element.get("class", [])
             or element.name == "pre" and profile in {"critique", "hobbes", "paine"}):
         return "table"
     return "prose"
+
+
+def block_voice(profile: str, element: Tag, state: dict, text: str, context: dict) -> str | None:
+    """The G7 voice of a selected block (VOICE_PREFIXES), or None for the author's own words.
+    Every profile before G7 returns None."""
+    if profile == 'walker':
+        if element.find_parent('blockquote') is not None:
+            return 'quotation'
+        if is_verse(element) and not inline_text(element).startswith(WALKER_OWN_VERSE):
+            return 'quotation'
+    if profile == 'equiano':
+        if is_verse(element):  # every verse but his own "Miscellaneous Verses" is quoted
+            return None if state.get('heading') == 'Miscellaneous Verses' else 'quotation'
+        box = element.find_parent(class_='blockquot')
+        if box is not None and any(marker in inline_text(box) for marker in EQUIANO_OTHER_HANDS):
+            return 'document'
+    if profile == "grimke":  # block quotations, and verse wholly inside her single quotation marks
+        if (element.find_parent(class_="blockquot") is not None
+                or "poetry" in element.get("class", []) and text.startswith("‘")):
+            return 'quotation'
+    if profile == "milton" and element.name == "pre":
+        # the Florentine and Roman imprimaturs he prints as exhibits (in English in this edition)
+        return 'document'
+    if profile == "taylor_mill":  # the Worcester resolutions and the Declaration of Independence
+        if element.find_parent(class_="quote") is not None:
+            return 'quotation'
+    if text.lstrip().startswith(QUOTED_OPENINGS.get(profile, ())):
+        return 'quotation'
+    if profile == "fuller" and fuller_quotation(element, text, context):
+        return 'quotation'
+    if profile in QUOTED_VERSE_PROFILES and content_type(element, profile) == "verse" and text != DOUGLASS_OWN_VERSE:
+        return 'quotation'
+    return None
+
+
+def fuller_quotation(element: Tag, text: str, context: dict) -> bool:
+    text = text.strip()  # verse keeps its indentation
+    if context.pop("extract", False) or text.startswith(FULLER_UNMARKED_QUOTES):
+        return True
+    if text.lstrip('"“').startswith(FULLER_OWN_VOICE):
+        return False
+    if text.startswith(("'", "‘")):  # single quotes also open "'Tis"; require the closing mark
+        return text.rstrip('"”').endswith(("'", "’"))
+    if not text.startswith(('"', "“")):
+        return False
+    return element.name == "pre" or double_quoted_share(text) >= 0.9
 
 
 def locator(meta, paragraph):
@@ -872,6 +1460,8 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
         state["volume"] = ESSAY_VOLUMES[source_id]
     if profile == "burke":
         state.update(collection=collection, volume="Volume III")
+    if profile == "equiano":
+        state["volume"] = "Volume I"  # "VOLUME II" (bare text) switches it
     active, paragraph = False, 0
     last_doc = None
     note_owner = None
@@ -919,6 +1509,8 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
             raise ValueError(f"Missing spine document: {ident}")
         href = item.file_name
         soup = BeautifulSoup(item.get_content(), "html.parser")
+        if profile == 'clarkson':
+            clarkson_prepare(soup, context)
         for position, (kind, element) in enumerate(blocks(soup.body or soup), 1):
             raw = inline_text(element) if isinstance(element, Tag) else clean(str(element))
             upper = raw.upper()
@@ -932,6 +1524,28 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
                 reset('chapter', 'chapter_title', 'heading', 'section', 'section_title')
                 state['heading'] = 'DEDICATION'
                 active = True
+            if kind == 'body' and profile == 'douglass' and upper.startswith('TO HONORABLE GERRIT SMITH'):
+                reset('division', 'part', 'chapter', 'chapter_title', 'heading', 'subheading')
+                state['heading'] = 'Dedication'
+                active = context['active'] = True
+            if kind == 'body' and profile == 'douglass' and raw in DOUGLASS_DATELINES:
+                # Douglass's letter in the Editor's Preface starts here.
+                active = context['active'] = state.get('heading') == DOUGLASS_PREFACE_LETTER
+                exclude('letter dateline', href, position, raw)
+                continue
+            if kind == 'body' and profile == 'equiano' and upper.startswith('TO THE LORDS SPIRITUAL AND TEMPORAL'):
+                reset('chapter', 'chapter_title', 'heading')
+                state['heading'] = 'Dedication to the Parliament of Great Britain'
+                active = context['active'] = True
+                exclude('dedication address', href, position, raw)
+                continue
+            if kind == 'body' and profile == 'walker' and active and upper == 'AN ADDRESS':
+                active = context['active'] = False  # Garnet's Address follows the Appeal's notes
+                context['skip_reason'] = "Garnet's 1843 Address and its 1848 preface (other author)"
+                exclude(context['skip_reason'], href, position, raw)
+                continue
+            if kind == 'body' and profile == 'walker' and not active and raw == "WALKER'S" and context.get('skip_reason'):
+                context['skip_reason'] = "the Appeal's title page"  # after Garnet's sketch
             if kind == "excluded":
                 exclude("navigation/license/formatting", href, position, raw)
                 continue
@@ -946,6 +1560,20 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
             if kind == "text" and profile == 'voltaire' and element.find_parent(class_='transnote') is not None:
                 active = context['active'] = False  # the transcriber's notes close the volume
                 exclude('transcriber note', href, position, raw)
+                continue
+            if kind == "text" and profile == 'equiano' and raw in EQUIANO_LINES:
+                if raw in EQUIANO_PAUSES:
+                    active = context['active'] = False
+                    context['skip_reason'] = EQUIANO_PAUSES[raw]
+                elif raw == 'VOLUME II':
+                    state['volume'] = 'Volume II'
+                elif raw == 'MISCELLANEOUS VERSES,':
+                    state['heading'] = 'Miscellaneous Verses'  # its "or" and subtitle follow
+                    context['verse_title'] = True
+                exclude(EQUIANO_LINES[raw], href, position, raw)
+                continue
+            if kind == "text" and active and profile == 'james' and not raw.strip('* '):
+                exclude('asterisks (break in a quoted poem)', href, position, raw)
                 continue
             if kind == "text":
                 if active:
@@ -1018,9 +1646,73 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
             if profile == 'paine' and active and upper in {'THOMAS PAINE', 'THOMAS PAINE.'}:
                 exclude('author signature', href, position, raw)
                 continue
-            if not active:
-                exclude("unselected front matter/editorial/appendix", href, position, raw)
+            if profile == 'clarkson' and active and upper in CLARKSON_SKIP_LINES:
+                exclude(CLARKSON_SKIP_LINES[upper], href, position, raw)
                 continue
+            if profile == 'james' and active and upper.startswith('HARVARD UNIVERSITY, CAMBRIDGE'):
+                exclude('place and date line', href, position, raw)  # under the Preface
+                continue
+            if profile == 'milton' and element.name == 'pre' and 'EURIPID' in upper:
+                exclude('epigraph', href, position, raw)  # Milton's English for Euripides on the title page
+                continue
+            if not active:
+                exclude(context.get('skip_reason') or "unselected front matter/editorial/appendix", href, position, raw)
+                continue
+            if profile == 'equiano' and kind == 'body':
+                if raw in EQUIANO_SIGNATURES:
+                    exclude('author signature', href, position, raw)
+                    continue
+                if context.pop('verse_title', False):
+                    if not raw.startswith('Reflections on the State of my mind'):
+                        raise ValueError(f'Expected the subtitle of the Miscellaneous Verses: {raw[:60]}')
+                    exclude('structural heading', href, position, raw)
+                    continue
+                if context.pop('await_argument', False):
+                    state['chapter_title'] = raw.split('—', 1)[0].rstrip('.')  # the argument stays as text
+            if profile == 'walker' and kind == 'body':
+                if 'returnTOC' in element.get('class', []):
+                    exclude('navigation (transcriber)', href, position, raw)
+                    continue
+                if context.pop('await_title', False):
+                    if 'heading' not in element.get('class', []) or raw.lower() not in WALKER_ARTICLE_TITLES:
+                        raise ValueError(f'Expected a Walker article subtitle: {raw[:60]}')
+                    state['division_title'] = WALKER_ARTICLE_TITLES[raw.lower()]
+                    exclude('structural heading', href, position, raw)
+                    continue
+                if raw == 'PART II.':
+                    exclude('structural heading (quoted hymn)', href, position, raw)
+                    continue
+            if profile == 'grimke' and kind == 'body' and element.find_parent(class_='blockquot') is None:
+                classes = set(element.get('class', []))
+                if context.pop('await_dateline', False) and 'right' in classes:
+                    state['dateline'] = raw  # where and when the letter was written; metadata only
+                    exclude('dateline', href, position, raw)
+                    continue
+                if 'center' in classes and raw.startswith('Thine') or 'right' in classes and raw.startswith('Sarah M. Grimk'):
+                    exclude('letter closing/signature', href, position, raw)
+                    continue
+            if profile == 'taylor_mill' and kind == 'body':
+                if element.find_parent(class_='titlepage') is not None:
+                    exclude('title page', href, position, raw)  # "BY MRS. JOHN STUART MILL." and the imprint
+                    continue
+                if context.get('notes'):
+                    notes.append((element, href, position, last_doc))
+                    continue
+            if profile == 'fuller':
+                if kind == 'title':
+                    if state['work_id'].endswith(FULLER_WOMAN[0]) and 'heading' not in state and element.find('pre'):
+                        element, kind = element.find('pre'), 'body'  # the essay's two epigraph couplets
+                    else:
+                        if state.get('heading', '').startswith('Appendix'):
+                            context['extract'] = True  # "From Lockhart's Spanish ballads." heads Appendix C
+                        exclude('caption/subtitle', href, position, raw)
+                        continue
+                if FULLER_DATELINE_RE.match(raw):
+                    exclude('dateline', href, position, raw)
+                    continue
+                if raw.startswith('[') and raw.endswith('—ED.]'):
+                    exclude('editor note', href, position, raw)
+                    continue
             if kind == "note_link":
                 note_owner = anchor_docs.get(resolve_href(href, element["href"]))
                 exclude("note navigation", href, position, raw)
@@ -1048,6 +1740,37 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
             if profile in ('mill', 'paine') and 'foot' in element.get('class', []):
                 notes.append((element, href, position, last_doc))
                 continue
+            if profile == 'douglass' and kind == 'body':
+                if context.pop('occasion', False) and raw in DOUGLASS_OCCASION_TAILS:
+                    state['subheading'] = f"{state['subheading']} {raw}"
+                    exclude('heading continuation', href, position, raw)
+                    continue
+                if context.pop('synopsis', False):
+                    if 'letter' not in element.get('class', []):
+                        raise ValueError(f'Douglass chapter without its synopsis: {href}:{position}')
+                    exclude('chapter synopsis', href, position, raw)
+                    continue
+                if raw in DOUGLASS_SIGNATURES:
+                    if state.get('heading') == DOUGLASS_PREFACE_LETTER:
+                        active = context['active'] = False  # the editor closes the preface
+                    exclude('author signature', href, position, raw)
+                    continue
+                if state.get('division') == 'Appendix' and raw.startswith('[') and raw.endswith(']'):
+                    exclude('editor note', href, position, raw)  # "[After an eloquent ... exposition ...]"
+                    continue
+                if context.get('notes_area'):
+                    if 'foot' in element.get('class', []):
+                        context['open_note'] = number = int(re.match(r'\d+', raw)[0])
+                        if number in DOUGLASS_EXCLUDED_NOTES:
+                            exclude(DOUGLASS_EXCLUDED_NOTES[number], href, position, raw)
+                        else:
+                            notes.append((element, href, position, None))  # owned through its backlink
+                        continue
+                    if context.get('open_note') == 8:
+                        # Note 8 copies Thomas Auld's bill of sale and Hugh Auld's deed of manumission.
+                        exclude('quoted legal documents (Thomas and Hugh Auld)', href, position, raw)
+                        continue
+                    raise ValueError(f'Unexpected paragraph among Douglass notes: {href}:{position}')
             if profile == 'paine' and PAINE_EDITOR_TAIL_RE.search(raw) and '[' not in raw:
                 exclude('editor note', href, position, raw)  # the tail of a note opened earlier
                 continue
@@ -1078,6 +1801,10 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
                     and upper.startswith(BURKE_OTHER_SPEAKERS)):
                 exclude('editor/other speaker', href, position, raw)
                 continue
+            if profile == 'clifford' and (run_in := next((t for t in CLIFFORD_RUN_INS if raw.startswith(t + '.—')), None)):
+                state['part'] = run_in  # the paragraph keeps its printed run-in title
+            if profile == 'james' and raw.startswith('NOTE.—'):
+                state['part'] = 'Note'  # James's own note closing On Some Hegelisms
             section = None if new else SECTION_RE.match(raw)
             essay_section = re.match(r'^(\d+)\.(?:\s+(.*))?$', raw) if profile == 'essay' else None
             if essay_section and int(essay_section[1]) > state.get('section', 0):
@@ -1097,12 +1824,17 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
             if run_ins:
                 text = ' '.join([selected_text(e, profile) for e, _, _ in run_ins] + [text])
             label_path = tuple(state.get(k) for k in LOCATOR_FORMATS)
+            if profile in ('clifford', 'james'):
+                label_path += (state['work_id'],)  # an essay is a work, so its paragraphs count from 1
             if new and label_path != last_label_path:
                 paragraph = 0
             last_label_path = label_path
             paragraph += 1
             meta = dict(state, paragraph=paragraph)
             meta["locator"] = locator(meta, paragraph)
+            if voice := block_voice(profile, element, state, text, context):
+                meta["voice"] = voice
+                meta["locator"] = VOICE_PREFIXES[voice] + meta["locator"]
             doc = make_doc(element, text, href, position, meta, content_type(element, profile))
             documents.append(doc)
             last_doc = doc
@@ -1141,6 +1873,9 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
             if (owner is None and profile in ('mill', 'paine') and 'foot' in element.get('class', [])
                     and element.find('a', href=True) is None):
                 owner = previous_owner  # an unnumbered paragraph continues the note before it
+            if (owner is None and profile in ('clifford', 'james') and 'footnote' in element.get('class', [])
+                    and element.find('a', href=True) is None and not ids):
+                owner = previous_owner  # a note's second paragraph carries no number or link
             previous_owner = owner
             if owner is None:
                 pending.append((element, href, position, preceding))
@@ -1148,7 +1883,7 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
             text = selected_text(element, profile)
             if profile in ('tms', 'voltaire'):
                 text = re.sub(r'^\d+\.?\s+', '', text, count=1)  # the printed note number
-            if profile == 'paine' and 'foot' in element.get('class', []):
+            if profile in ('paine', 'douglass') and 'foot' in element.get('class', []):
                 text = MILL_ENDNOTE_OPEN.sub('', text, count=1).removesuffix(']').rstrip()
             if profile == 'mill':
                 text = text.removeprefix(': ')
@@ -1160,7 +1895,10 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
                 raise ValueError(f"Empty selected note: {href}:{position}")
             meta = {k: v for k, v in owner.metadata.items() if k not in BLOCK_ONLY_METADATA}
             label = next((ident for ident in ids if "footnote" in ident.lower()), f"block {position}")
-            meta.update(locator=f"Note {label} to {owner.metadata['locator']}",
+            if profile == 'douglass':
+                label = re.search(r'\d+', element.get_text())[0]  # the printed note number
+            owner_locator = owner.metadata['locator'].removeprefix(VOICE_PREFIXES.get(owner.metadata.get('voice'), ''))
+            meta.update(locator=f"Note {label} to {owner_locator}",
                         reference_block_id=owner.metadata["block_id"])
             if is_wollstonecraft_verse(profile, element):
                 meta['literary_form'] = 'verse'

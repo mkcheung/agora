@@ -33,7 +33,7 @@ class FalsePremiseDraft(DraftCard):
     premise: str = ""  # the false claim the question takes for granted
 
 
-DRAFTER_PROMPTS = {"passage": "drafter_v1", "false_premise": "drafter_false_premise_v1"}
+DRAFTER_PROMPTS = {"passage": "drafter_v2", "false_premise": "drafter_false_premise_v2"}
 ADVISORY_PROMPT = "attribution_v1"
 
 

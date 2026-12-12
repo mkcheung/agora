@@ -10,6 +10,8 @@ import ingest
 G6_SOURCES = ('pg989:', 'pg990:', 'pg991:', 'pg992:', 'pg46333:', 'pg49726:',
               'pg3742:', 'pg3743:', 'pg67363:', 'pg58700:')
 OLL_SOURCES = ('oll837:', 'oll838:')
+G7_SOURCES = ('pg202:', 'pg15399:', 'pg16516:', 'pg10611:', 'pg608:', 'pg71:',
+              'pg69485:', 'pg8642:', 'pg73404:', 'pg50189:', 'pg26659:')
 
 
 def record_hashes(chunks):
@@ -23,7 +25,7 @@ def record_hashes(chunks):
 
 
 def test_golden_corpus(require_epubs):
-    expected = json.loads((Path(__file__).parent / 'golden/montesquieu_hashes.json').read_text())
+    expected = json.loads((Path(__file__).parent / 'golden/g7_hashes.json').read_text())
     chunks, _, _ = ingest.prepare_records()
     actual = record_hashes(chunks)
     assert actual == expected
@@ -33,14 +35,23 @@ def test_g5_keeps_every_g4_record(require_epubs):
     g4 = json.loads((Path(__file__).parent / 'golden/g4_hashes.json').read_text())
     actual = record_hashes(ingest.prepare_records()[0])
     assert {k: actual.get(k) for k in g4} == g4
-    assert all(k.startswith(('pg10616:', 'pg4320:', 'pg5669:', *G6_SOURCES, *OLL_SOURCES)) for k in set(actual) - set(g4))
+    assert all(k.startswith(('pg10616:', 'pg4320:', 'pg5669:', *G6_SOURCES, *OLL_SOURCES, *G7_SOURCES))
+               for k in set(actual) - set(g4))
 
 
 def test_g6_keeps_every_g5_record(require_epubs):
     g5 = json.loads((Path(__file__).parent / 'golden/g5_hashes.json').read_text())
     actual = record_hashes(ingest.prepare_records()[0])
     assert {k: actual.get(k) for k in g5} == g5
-    assert all(k.startswith((*G6_SOURCES, *OLL_SOURCES)) for k in set(actual) - set(g5))
+    assert all(k.startswith((*G6_SOURCES, *OLL_SOURCES, *G7_SOURCES)) for k in set(actual) - set(g5))
+
+
+def test_g7_keeps_every_montesquieu_record(require_epubs):
+    """G7 only adds records: every record of the corpus before it (G1-G6 and Montesquieu) is unchanged."""
+    before = json.loads((Path(__file__).parent / 'golden/montesquieu_hashes.json').read_text())
+    actual = record_hashes(ingest.prepare_records()[0])
+    assert {k: actual.get(k) for k in before} == before
+    assert all(k.startswith(G7_SOURCES) for k in set(actual) - set(before))
 
 
 @pytest.mark.parametrize('field', ['chapter', 'section'])

@@ -42,6 +42,14 @@ WORKS = [
     # OLL's 1777 Spirit of Laws: one readable title, two ordered source volumes.
     {"file": "oll837-spirit-of-laws-vol-1.epub", "profile": "montesquieu", "works": 1},
     {"file": "oll838-spirit-of-laws-vol-2.epub", "profile": "montesquieu", "works": 1},
+    # G7. Walker's file is Garnet's 1848 volume: only the Appeal is selected. Fuller's file gives two
+    # works, Clifford's four essays and James's Preface and six essays are works of their own.
+    *[{"file": f"pg{n}-images-3.epub", "profile": profile, "works": 1}
+      for n, profile in [(202, "douglass"), (15399, "equiano"), (16516, "walker"), (10611, "clarkson"),
+                         (608, "milton"), (71, "thoreau"), (69485, "grimke"), (73404, "taylor_mill")]],
+    {"file": "pg8642-images-3.epub", "profile": "fuller", "works": 2},
+    {"file": "pg50189-images-3.epub", "profile": "clifford", "works": 4},
+    {"file": "pg26659-images-3.epub", "profile": "james", "works": 7},
 ]
 REQUIRED_METADATA = ("author", "work", "source_id", "work_id", "block_id",
                      "passage_id", "locator", "source_href", "source_block", "corpus_version")
@@ -79,6 +87,27 @@ QUESTIONS = {
     "pg58700": "Why should punishments be certain and proportioned to crimes rather than severe?",
     "oll837": "Why must legislative and executive power be separated to preserve political liberty?",
     "oll838": "How does commerce encourage peace between nations?",
+    "pg202": "Why did Douglass come to see learning to read as the pathway from slavery to freedom?",
+    "pg15399": "What did Equiano feel when he was first carried on board the slave ship?",
+    "pg16516": "Why does Walker call the coloured people of the United States the most wretched people that ever lived?",
+    "pg10611": "Can the right of capture in war or the punishment of crimes justify selling men into slavery?",
+    "pg608": "Why should books not be licensed by the state before they are printed?",
+    "pg71": "Should a citizen ever resign his conscience to the legislator and obey an unjust law?",
+    "pg69485": "Why does Grimké argue that whatever is morally right for a man to do is morally right for a woman to do?",
+    "pg73404": "What does Harriet Taylor Mill say is the proper sphere for all human beings?",
+    "pg8642:woman_in_the_nineteenth_century": "Why does Fuller want every arbitrary barrier thrown down, so that woman can develop in self-dependence?",
+    "pg8642:kindred_papers": "Why does Fuller welcome the plan to send women teachers to the West?",
+    "pg50189:scientific_basis_of_morals": "How does the tribal self give rise to conscience and moral approbation?",
+    "pg50189:right_and_wrong": "Why does responsibility for an action require that conduct follow uniform laws?",
+    "pg50189:ethics_of_belief": "Is it wrong to believe anything upon insufficient evidence?",
+    "pg50189:ethics_of_religion": "What does morality have to say about religious doctrines and the influence of priesthoods?",
+    "pg26659:preface": "Why does James call his philosophical attitude radical empiricism?",
+    "pg26659:will_to_believe": "When may we lawfully believe a hypothesis that the evidence cannot settle?",
+    "pg26659:is_life_worth_living": "Can religious faith answer the pessimist who asks whether life is worth living?",
+    "pg26659:sentiment_of_rationality": "What marks the feeling of rationality that philosophers seek?",
+    "pg26659:reflex_action_and_theism": "How does the physiology of reflex action bear on belief in God?",
+    "pg26659:dilemma_of_determinism": "Does regret show that we cannot consistently be determinists?",
+    "pg26659:moral_philosopher": "Can ethics be settled in advance, or do obligations arise from the demands of sentient beings?",
 }
 
 

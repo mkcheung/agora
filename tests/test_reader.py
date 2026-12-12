@@ -212,6 +212,24 @@ def test_unstructured_work_is_cut_into_paragraph_ranges(monkeypatch):
     assert [(s.label, s.start, s.end) for s in sections] == [("Paragraphs 1–2", 0, 3), ("Paragraphs 3–3", 3, 4)]
 
 
+def test_restarted_numbering_starts_a_range_named_after_its_heading(monkeypatch):
+    # Fuller's Woman in the Nineteenth Century: the Preface and each appendix number from 1 again
+    monkeypatch.setattr("reader.PARAGRAPHS_PER_RANGE", 2)
+    docs = [doc("p", paragraph=1, heading="Preface"), doc("a", paragraph=1), doc("b", paragraph=2), doc("c", paragraph=3),
+            doc("x", paragraph=1, heading="Appendix A"), doc("y", paragraph=2, heading="Appendix A"),
+            doc("z", paragraph=3, heading="Appendix A")]
+    assert [(s.label, s.start, s.end) for s in list_sections(docs)] == [
+        ("Preface, paragraph 1", 0, 1), ("Paragraphs 1–2", 1, 3), ("Paragraphs 3–3", 3, 4),
+        ("Appendix A, paragraphs 1–2", 4, 6), ("Appendix A, paragraph 3", 6, 7)]
+
+
+def test_heading_without_a_restart_keeps_plain_ranges(monkeypatch):
+    # Burke's Reflections opens under a heading but never restarts its numbering
+    monkeypatch.setattr("reader.PARAGRAPHS_PER_RANGE", 2)
+    docs = [doc("a", paragraph=1, heading="REFLECTIONS"), doc("b", paragraph=2), doc("c", paragraph=3)]
+    assert [s.label for s in list_sections(docs)] == ["Paragraphs 1–2", "Paragraphs 3–3"]
+
+
 def test_load_work_rejects_unknown_title(monkeypatch):
     monkeypatch.setattr("reader.prep_cache_for_translation", lambda: {"Leviathan": (doc("a"),)})
     assert ids(load_work("Leviathan")) == ["a"]

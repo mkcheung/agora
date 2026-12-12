@@ -38,6 +38,13 @@ NAME_CUES: dict[str, list[tuple[str, bool]]] = {
         (r"\bPrice\b", True), (r"Revolution Society", True), (r"National Assembly", True),
         (r"\bMr\.\s+(?:Fox|Sheridan|Pitt|Dundas)\b", True), (r"La Tour du Pin", True),
     ],
+    # G7: people whose words or views these authors report (each cue occurs in eligible paragraphs)
+    "Frederick Douglass": [(r"\bCovey\b", True), (r"\bAuld\b", True)],
+    "David Walker": [(r"\bJefferson\b", True), (r"\bClay\b", True), (r"\bCaldwell\b", True)],
+    "Sarah Grimké": [(r"Pastoral Letter", True)],
+    "Margaret Fuller": [(r"\bMiranda\b", True)],
+    "Henry David Thoreau": [(r"\bWebster\b", True)],
+    "William James": [(r"\bClifford\b", True), (r"\bHuxley\b", True)],
 }
 # "Bellarmine" is matched without a trailing boundary because the source writes the possessive "Bellarmines".
 

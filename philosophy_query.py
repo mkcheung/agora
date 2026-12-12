@@ -63,10 +63,13 @@ ANSWER_MODEL = "anthropic:claude-sonnet-5-5"
 load_dotenv()
 console = Console()
 Author = Literal["Thomas Hobbes", "John Locke", "Edmund Burke",
-                 "John Stuart Mill", "Adam Smith", "Sam Harris",
+                 "John Stuart Mill", "Adam Smith",
                  "Immanuel Kant", "David Hume", "Mary Wollstonecraft",
                  "Benedictus de Spinoza", "Jean-Jacques Rousseau", "Voltaire",
-                 "Thomas Paine", "Cesare Beccaria", "Charles Louis de Secondat, Baron de Montesquieu"]
+                 "Thomas Paine", "Cesare Beccaria", "Charles Louis de Secondat, Baron de Montesquieu",
+                 "Frederick Douglass", "Olaudah Equiano", "David Walker", "Thomas Clarkson",
+                 "John Milton", "Henry David Thoreau", "Sarah Grimké", "Margaret Fuller",
+                 "Harriet Taylor Mill", "William Kingdon Clifford", "William James"]
 web_search_tool = langchain_tavily.TavilySearch(max_results=3)
 
 
@@ -85,7 +88,7 @@ def classify(state):
 
     class GateDecision(BaseModel):
         reason: str = Field(description="One sentence naming the topic of the question")
-        is_philosophical: bool = Field(description="True if the question is philosophical")
+        is_philosophical: bool = Field(description="True if the question is in scope as the system prompt defines it: philosophy, the history of moral, political and religious ideas, or the listed authors, their works and their lives")
         is_translation_job: bool = Field(description="True if the question is a request for translating the work into modern prose")
         work_to_translate: list[str] = Field(description="The work that a modern translation is being requested of. The title ONLY.")
         sections_to_translate: list[str] = Field(description="The specific sections of a work requested to be translated into modern prose")
@@ -438,7 +441,7 @@ def modernize(state):
     }
 
 def deny(state):
-    message = f"Agora only answer questions related to philosophy. {state['reason']}"
+    message = f"Agora only answers questions about philosophy and the history of moral and political ideas. {state['reason']}"
 
     return {
         'display_answer': message

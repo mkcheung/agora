@@ -38,6 +38,30 @@ MAX_TRANSLATION_CHARS = 30_000  # most text a single request will translate
 BATCH_CHARS = 6_000             # most text sent to the model in one call
 PARAGRAPHS_PER_RANGE = 40       # section size for works with no chapters (Burke)
 
+# Works printed without headings that are cut at the author's own turns instead of every
+# PARAGRAPHS_PER_RANGE paragraphs, so each section stays under MAX_TRANSLATION_CHARS.
+# Each entry: (first paragraph, its opening words, label). The opening words guard the
+# paragraph numbering: if a parser change shifts it, list_sections fails loudly.
+READING_SECTIONS = {
+    # Milton announces four heads in paragraph 7; each section opens at his own transition.
+    "Areopagitica": (
+        (1, "They, who to states and governors", "Address to Parliament, and the plan of the speech"),
+        (8, "I deny not, but that it is of greatest concernment", "The inventors of licensing"),
+        (27, "But some will say, what though the inventors were bad", "What is to be thought in general of reading"),
+        (41, "It was the task which I began with", "That the Order avails nothing to suppress scandalous books"),
+        (52, "I lastly proceed from the no good it can do", "The discouragement of all learning"),
+        (72, "There is yet behind of what I purposed to lay open", "The stop of truth"),
+        (85, "What would be best advised, then", "What Parliament should do"),
+    ),
+    # Paragraphs 32 and 40 open this edition's two section breaks (extra space before them).
+    "On the Duty of Civil Disobedience": (
+        (1, "I heartily accept the motto", "Government, conscience and unjust laws"),
+        (25, "I meet this American government", "Meeting the State face to face: the tax-gatherer and the prison"),
+        (32, "The night in prison was novel", "The night in prison"),
+        (40, "I have never declined paying the highway tax", "Obedience, and the authority of government"),
+    ),
+}
+
 # Metadata fields that mark a chapter-level division. Finer levels (§ numbers,
 # subheadings inside a chapter) are deliberately left out so a chapter stays one section.
 # Same order as the parser's locators ("Book II, Part I"), so labels read alike.
@@ -111,12 +135,17 @@ def list_sections(paragraphs: list[Document]) -> list[Section]:
 
     Consecutive paragraphs with the same chapter-level fields form one section. A
     work with no chapter-level fields at all (Burke) is cut into ranges of
-    PARAGRAPHS_PER_RANGE paragraphs. Notes stay in their paragraph's section.
+    PARAGRAPHS_PER_RANGE paragraphs; where its printed numbering restarts under a
+    new heading (Fuller's Preface and appendices), a new range starts and is
+    labelled with that heading. Notes stay in their paragraph's section.
     """
     structured = any(field in doc.metadata for doc in paragraphs for field in STRUCTURAL_FIELDS)
+    named = {} if structured or not paragraphs else {
+        first: (opening, label) for first, opening, label in READING_SECTIONS.get(paragraphs[0].metadata.get("work"), ())}
 
-    # Find where each section starts: a change of key, or every Nth paragraph.
+    # Find where each section starts: a change of key, a named turn, or every Nth paragraph.
     starts, key, count = [], None, 0
+    last_number, restarts = None, False
     for index, doc in enumerate(paragraphs):
         if is_note(doc):
             continue
@@ -125,10 +154,21 @@ def list_sections(paragraphs: list[Document]) -> list[Section]:
             if new_key != key:
                 starts.append(index)
             key = new_key
+        elif named:
+            if (number := doc.metadata["paragraph"]) in named:
+                if not doc.page_content.startswith(named[number][0]):
+                    raise ValueError(f"Paragraph {number} no longer opens {named[number][0]!r}")
+                starts.append(index)
         else:
+            number = doc.metadata["paragraph"]
+            if last_number is not None and number <= last_number:
+                count, restarts = 0, True  # a range never runs backwards or across two headings
             if count % PARAGRAPHS_PER_RANGE == 0:
                 starts.append(index)
             count += 1
+            last_number = number
+    if named and len(starts) != len(named):
+        raise ValueError("A named reading section is missing its first paragraph")
     if starts:
         starts[0] = 0  # leading notes, if any, belong to the first section
 
@@ -140,9 +180,20 @@ def list_sections(paragraphs: list[Document]) -> list[Section]:
         if structured:
             label = _section_label(first)
             unnumbered = not any(field in first for field in STRUCTURAL_FIELDS)
+            if number == 1 and unnumbered and not first.get("heading"):
+                # untitled paragraphs before the first division (James's and Clifford's essays):
+                # name the whole span, not just its first paragraph's locator
+                numbers = [doc.metadata["paragraph"] for doc in span if not is_note(doc)]
+                label = "Opening, " + (f"paragraph {numbers[0]}" if numbers[0] == numbers[-1]
+                                       else f"paragraphs {numbers[0]}–{numbers[-1]}")
         else:
             numbers = [doc.metadata["paragraph"] for doc in span if not is_note(doc)]
             label, unnumbered = f"Paragraphs {numbers[0]}–{numbers[-1]}", False
+            if restarts and first.get("heading"):
+                span_label = f"paragraph {numbers[0]}" if numbers[0] == numbers[-1] else f"paragraphs {numbers[0]}–{numbers[-1]}"
+                label = f"{first['heading']}, {span_label}"
+            if named:
+                label += ": " + named[numbers[0]][1]
         # A division can come back after its chapters (Smith's Book IV appendix,
         # Kant's Analytic appendix); name the heading so the labels stay distinct.
         if label in used_labels and first.get("heading"):

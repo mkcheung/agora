@@ -67,14 +67,14 @@ def test_full_build_writes_batch_dir_with_cards_discards_and_provenance(settings
     assert re.fullmatch(r"b-\d{8}-\d{6}-s7", s.batch_id)
     batch = storage.read_json(bdir / "batch.json")
     assert batch["seed"] == 7 and batch["status"] == "complete" and len(batch["slots"]) == 8
-    assert batch["corpus_version"] == "epub-v1-test" and batch["config"]["build"]["default_count"] == 24
-    assert set(batch["prompt_hashes"]) == {"drafter_v1", "attribution_v1"}
+    assert batch["corpus_version"] == "epub-v1-test" and batch["config"]["build"]["default_count"] == 25
+    assert set(batch["prompt_hashes"]) == {"drafter_v2", "attribution_v1"}
     rows = storage.read_jsonl(bdir / "cards.jsonl")
     assert len(rows) == 8 and storage.read_jsonl(bdir / "discarded.jsonl") == []
     card = Card.model_validate(rows[0])
     assert card.review.status == "pending" and card.type == "passage" and card.expected_behavior == "answer"
     p = card.provenance
-    assert p.batch_id == s.batch_id and p.seed == 7 and p.attempt == 1 and p.drafter_prompt == "drafter_v1"
+    assert p.batch_id == s.batch_id and p.seed == 7 and p.attempt == 1 and p.drafter_prompt == "drafter_v2"
     assert p.attribution_advice and p.attribution_advice[0].evidence_verified is True
     a = card.anchor
     assert a.text[card.key_points[0].span[0]:card.key_points[0].span[1]] == card.key_points[0].quote
@@ -176,7 +176,7 @@ def test_false_premise_path(settings, corpus, data_dir):
     cards = [Card.model_validate(r) for r in storage.read_jsonl(data_dir / "drafts" / s.batch_id / "cards.jsonl")]
     assert {c.type for c in cards} == {"false_premise"} and {c.expected_behavior for c in cards} == {"correct_premise"}
     assert all(c.premise == "The author says the opposite." for c in cards)
-    assert cards[0].provenance.drafter_prompt == "drafter_false_premise_v1"
+    assert cards[0].provenance.drafter_prompt == "drafter_false_premise_v2"
     # a draft without a premise is discarded by HC2
     s2 = build(settings, corpus, H.ScriptedClient(lambda c, i: H.good_draft(c, i, premise="")), count=0,
                false_premise=2, seed=8)
@@ -212,8 +212,8 @@ def test_api_build_defaults_and_signature(fake_provider, data_dir):
     assert list(inspect.signature(api.build).parameters)[:6] == [
         "count", "false_premise", "sources", "authors", "seed", "dry_run"]
     s = api.build(seed=3, dry_run=True)
-    # defaults: 24 passage slots plus 6 false-premise slots (Phase A7)
-    assert len(s.plan) == 30 and s.dry_run
+    # defaults: 25 passage slots plus 6 false-premise slots (Phase A7)
+    assert len(s.plan) == 31 and s.dry_run
     assert sum(1 for slot in s.plan if slot["kind"] == "false_premise") == 6
 
 

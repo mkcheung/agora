@@ -6,6 +6,12 @@ as philosophy_query.py retrieves when a question names a corpus author. A card i
 quiz's own M1 rule (integrity/quiz/grading/mechanical.py): a retrieved chunk is the anchor paragraph
 (same block_id, trusted only when its corpus_version equals the anchor's) or holds a key-point quote.
 
+M1 trusts the block_id in the anchor's own namespace only, so on identical text a card can be found
+in the old namespace and missed in the new one. Lost, gained and lower rank therefore compare both
+namespaces by the same rule: a chunk of the anchor paragraph also counts when its text is still part
+of the anchor's text. Cards that only M1's version rule loses are listed apart: expect the quiz to
+miss them too, on unchanged text.
+
 The new books have no cards, so they get author probes instead: each new work's check question
 (ingest.QUESTIONS) is asked of the new namespace filtered by that work's author, exactly as
 philosophy_query.retrieve_author filters a question that names the author.
@@ -26,12 +32,20 @@ from retrieval import get_vectorstore
 K = 8  # retrieve()'s default, used by ask.py and both routes in philosophy_query.py
 
 
-def anchor_rank(docs, card):
-    """The rank of the first chunk M1 would accept, or None."""
+def unchanged(doc, anchor):
+    """The chunk's text is still part of the anchor paragraph's text (whitespace ignored)."""
+    return "".join(doc.page_content.split()) in "".join(anchor.get("text", "").split())
+
+
+def anchor_rank(docs, card, same_text=False):
+    """The rank of the first chunk M1 would accept, or None. With same_text, a chunk of the anchor
+    paragraph also counts when its text is unchanged, whatever its corpus_version."""
     anchor = card["anchor"]
     quotes = [kp["quote"] for kp in card["key_points"]]
     for rank, doc in enumerate(docs, start=1):
         trusted = bool(anchor.get("corpus_version")) and doc.metadata.get("corpus_version") == anchor["corpus_version"]
+        if same_text and not trusted:
+            trusted = unchanged(doc, anchor)
         if trusted and doc.metadata.get("block_id") == anchor["block_id"]:
             return rank
         if any(find_span(q, doc.page_content) is not None for q in quotes):
@@ -50,6 +64,7 @@ def replay(cards, old_ns, new_ns, new_sources):
                 found = store.similarity_search_by_vector_with_score(vector, k=K, filter=filters, namespace=namespace)
                 docs = [doc for doc, _ in found]
                 row[f"{label}_{route}"] = anchor_rank(docs, card)
+                row[f"{label}_{route}_same_text"] = anchor_rank(docs, card, same_text=True)
                 if label == "new":
                     row[f"new_{route}_new_books"] = sum(d.metadata.get("source_id") in new_sources for d in docs)
         rows.append(row)
@@ -113,12 +128,16 @@ def summary(rows):
     for route in ("all", "author"):
         old = sum(r[f"old_{route}"] is not None for r in rows)
         new = sum(r[f"new_{route}"] is not None for r in rows)
-        lost = [r["card_id"] for r in rows if r[f"old_{route}"] and not r[f"new_{route}"]]
-        gained = [r["card_id"] for r in rows if not r[f"old_{route}"] and r[f"new_{route}"]]
-        worse = [r["card_id"] for r in rows if r[f"old_{route}"] and r[f"new_{route}"] and r[f"new_{route}"] > r[f"old_{route}"]]
+        o, n = f"old_{route}_same_text", f"new_{route}_same_text"  # both namespaces judged alike
+        lost = [r["card_id"] for r in rows if r[o] and not r[n]]
+        gained = [r["card_id"] for r in rows if not r[o] and r[n]]
+        worse = [r["card_id"] for r in rows if r[o] and r[n] and r[n] > r[o]]
+        version_only = [r["card_id"] for r in rows
+                        if r[f"old_{route}"] and not r[f"new_{route}"] and r["card_id"] not in lost]
         crowd = sum(r[f"new_{route}_new_books"] for r in rows)
-        lines.append(f"{route:>6}: found {old}/{len(rows)} -> {new}/{len(rows)}; lost {lost}; gained {gained}; "
-                     f"lower rank {len(worse)}; new-book chunks in these top-{K}s: {crowd}")
+        lines.append(f"{route:>6}: found {old}/{len(rows)} -> {new}/{len(rows)} (quiz rule); lost {lost}; gained {gained}; "
+                     f"lower rank {len(worse)}; lost to the quiz's version rule only {version_only}; "
+                     f"new-book chunks in these top-{K}s: {crowd}")
     return "\n".join(lines)
 
 
