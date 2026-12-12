@@ -183,8 +183,9 @@ def test_a_title_outside_the_corpus_is_recorded_not_raised(pq, monkeypatch):
     from translation_requests import resolve_work_title
 
     row = tsc.ROWS[2]
-    record, fake = spot(pq, monkeypatch, row, title="Appeal to the Colored Citizens of the World")
-    assert record["kind"] == "message" and record["text"] == resolve_work_title("Appeal to the Colored Citizens").message
+    unknown = "Appeal to the Christian Women of the South"  # Angelina Grimké's, which the prompt says cannot be read
+    record, fake = spot(pq, monkeypatch, row, title=unknown)
+    assert record["kind"] == "message" and record["text"] == resolve_work_title(unknown).message
     assert not any(record["auto"].values()) and fake.translation_calls == 0 and "error" not in record
 
 

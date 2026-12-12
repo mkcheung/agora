@@ -29,23 +29,45 @@ def _key(value: str) -> str:
     return " ".join(value.split()).casefold()
 
 
+def _split_final_parenthetical(text: str) -> tuple[str, str] | None:
+    """("Author: Title", "other names") for "Author: Title (other names)"; None without one final group."""
+    text = text.rstrip()
+    start = text.rfind("(")
+    if not text.endswith(")") or start < 0:
+        return None
+    inner = text[start + 1:-1]
+    return None if "(" in inner or ")" in inner else (text[:start].rstrip(), inner)
+
+
 def resolve_work_title(requested_title: object, catalog: Mapping | None = None) -> WorkResolution:
-    """Accept catalog titles and known author-prefixed aliases, never arbitrary prefixes."""
+    """Accept catalog titles, their listed short names and author-prefixed aliases, never arbitrary prefixes.
+
+    The classifier is asked for an exact title but sometimes returns a short name from the prompt's list, or the
+    whole list line, "Author: Title (other names)". Both resolve. A final parenthetical is dropped only when the
+    text does not resolve with it, and not when it names a book, part or volume the work's title lacks
+    ("Locke's Essay (Books 3 and 4)" would otherwise open the first volume).
+    """
     if catalog is None:
         from reader import prep_cache_for_translation
         catalog = prep_cache_for_translation()
     aliases: dict[str, set[str]] = defaultdict(set)
     for title, documents in catalog.items():
-        names = {title}
-        if title == "The Spirit of Laws":
-            names.add("The Spirit of the Laws")
+        names = {title, *_SHORT_NAMES.get(title, ())}
         authors = {d.metadata.get("author") for d in documents} - {None, ""}
         for name in names:
             aliases[_key(name)].add(title)
             for author in authors:
                 aliases[_key(f"{author}: {name}")].add(title)
                 aliases[_key(f"{author.split()[-1]}: {name}")].add(title)
-    choices = aliases.get(_key(requested_title), set()) if isinstance(requested_title, str) else set()
+    choices: set[str] = set()
+    if isinstance(requested_title, str):
+        choices = aliases.get(_key(requested_title), set())
+        split = _split_final_parenthetical(requested_title) if len(choices) != 1 else None
+        if split:
+            found = aliases.get(_key(split[0]), set())
+            if len(found) == 1 and all(match[0].casefold() in next(iter(found)).casefold()
+                                       for match in _REFERENCE.finditer(split[1])):
+                choices = found
     if len(choices) == 1:
         return WorkResolution(next(iter(choices)))
     return WorkResolution(None, "I couldn't match that request to one readable work. Please choose one exact title from the library.")

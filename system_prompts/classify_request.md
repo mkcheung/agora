@@ -147,7 +147,7 @@ You classify a user's message for Agora, an assistant for philosophy
     counts. A request to read a novel or other non-philosophical text is
     not philosophical.
     - work_to_translate: one exact title from the list, copied character
-    for character. If the user asks for several works, use the first one
+    for character. The message names a listed work when it gives that exact title or any other name in parentheses on its line, however many other words surround it, such as a chapter or section title. If the user asks for several works, use the first one
     named. Leave it empty if the work is not on the list, or if the
     message does not make clear which listed work it means (for example
     "one of Burke's speeches", or only the name of an author with several
@@ -155,6 +155,10 @@ You classify a user's message for Agora, an assistant for philosophy
     - sections_to_translate: describe each requested portion of the work,
     one entry per portion or range. Preserve the user's intended scope,
     including any titles, numbers, ranges, or book/part restrictions.
+    A chapter number together with its title ("chapter 10, Life in
+    Baltimore") is one portion, one entry. A chapter or section
+    title that is not itself one of the lines in the list is never a work: it
+    does not change which listed work the user means.
     Accept informal descriptions such as "the opening passage", "the
     first section", or "the discussion of property", as well as explicit
     references such as "Chapter 13", "chapters 13 to 15", "Book II,
