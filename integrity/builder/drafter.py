@@ -61,6 +61,8 @@ def render(kind: str, p: Paragraph, settings: Settings, prompt: Prompt | None = 
         "leakage_ngram": rules["leakage_ngram"], "max_question_chars": rules["max_question_chars"],
         "three_points_min_chars": rules["three_points_min_chars"],
         "quote_min_words": rules["quote_min_words"], "quote_max_words": rules["quote_max_words"],
+        # the name HC9 requires (author setting question_name); templates that don't use it ignore it
+        "question_name": rules["question_name"] or p.author,
     }
     # the template is split first so that paragraph text containing the marker cannot move the split
     tmpl_system, sep, tmpl_user = prompt.text.partition(USER_MARKER)

@@ -109,6 +109,12 @@ class AuthorOverride(_M):
     max_question_chars: int | None = None
     # author flags
     quoted_text_is_other_speaker: bool | None = None
+    # the edition prints quotations in single marks (‘…’): count them as quotation (EL-quoted, HC10, SF)
+    single_quotes_are_quotations: bool | None = None
+    # also count scripture references written without brackets, such as "Gen. 9: 6" (EL-bible)
+    unbracketed_bible_refs: bool | None = None
+    # the name a question must contain (HC9) and the drafter is told to use; default: the surname
+    question_name: str | None = None
 
 
 class Sampling(_M):
@@ -171,10 +177,13 @@ class Settings(_M):
         return p if p.is_absolute() else self.project_root / p
 
     def author_rules(self, author: str) -> dict[str, Any]:
-        """Effective eligibility + checks values (and quoted_text_is_other_speaker) for one author."""
+        """Effective eligibility + checks values (and the author flags) for one author."""
         rules = self.eligibility.model_dump(exclude={"denylist"})
         rules.update(self.checks.model_dump())
         rules["quoted_text_is_other_speaker"] = False
+        rules["single_quotes_are_quotations"] = False
+        rules["unbracketed_bible_refs"] = False
+        rules["question_name"] = None
         ov = self.authors.get(author)
         if ov is not None:
             rules.update(ov.model_dump(exclude_none=True))

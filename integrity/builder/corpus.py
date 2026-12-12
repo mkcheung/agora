@@ -18,6 +18,7 @@ REQUIRED_FIELDS = ("author", "work", "work_id", "block_id", "passage_id", "locat
 INT_FIELDS = ("chapter", "section", "part", "book", "volume", "paragraph", "chunk", "chunk_count", "source_block")
 OPTIONAL_FIELDS = (
     "chapter", "section", "part", "book", "volume", "heading", "chapter_title", "section_title",
+    "voice",  # parser: words by other hands ("quotation", "document"); EL-voice keeps them from anchors
 )
 OVERLAP_MIN = 20
 OVERLAP_MAX = 400

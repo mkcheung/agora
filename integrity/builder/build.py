@@ -119,11 +119,15 @@ def resolve_authors(requested: list[str] | None, corpus: Corpus) -> list[str] | 
     known = corpus.authors()
     out: list[str] = []
     for r in requested:
+        words = r.casefold().split()
+        # a full name, or its last words ("Mill", "Taylor Mill")
         hits = [a for a in known if a.casefold() == r.casefold()] or [
-            a for a in known if a.split()[-1].casefold() == r.casefold()
+            a for a in known if words and a.casefold().split()[-len(words):] == words
         ]
         if not hits:
             raise BuildError(f"unknown author {r!r}; the corpus has: {', '.join(known)}", 1)
+        if len(hits) > 1:
+            raise BuildError(f"author {r!r} could mean {' or '.join(hits)}; give the full name", 1)
         out.extend(h for h in hits if h not in out)
     return out
 

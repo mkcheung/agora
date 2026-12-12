@@ -34,21 +34,56 @@ BIBLE_BOOKS = (
     "Gal|Eph|Phil|Col|Thess|Tim|Tit|Heb|Jam|Pet|Jude|Rev"
 )
 BIBLE_RE = re.compile(r"\(\s*(?:[123]\s*)?(?:" + BIBLE_BOOKS + r")\.?\s+\d+")
+# Chapter and verse with no bracket before them ("Gen. 9: 6", "1 John iii. 15"); counted only for
+# authors with unbracketed_bible_refs, because Hobbes, Spinoza and Locke cite this way too.
+UNBRACKETED_BIBLE_RE = re.compile(
+    r"(?<![\w(])(?:[123]\s*)?(?:" + BIBLE_BOOKS + r")\.?\s+[ivxlcIVXLC\d]+\s*[:.,]\s*\d+")
 EDITORIAL_RE = re.compile(r"^N\.B\.|\bthe editor\b|^Mr\. (?:Fox|Sheridan|Pitt)\b")
 
 REASON_IDS = (
     "EL-type", "EL-len", "EL-rebuild", "EL-lang", "EL-quote-led", "EL-quoted", "EL-introducer", "EL-ibid",
     "EL-gap", "EL-midsentence", "EL-questions", "EL-money", "EL-bible", "EL-editorial", "EL-deny", "EL-used",
+    "EL-voice",
 )
 
 _OPEN_CLOSE = {"“": "”", "‘": None}
 
 
-def quoted_ranges(text: str) -> list[tuple[int, int]]:
+def single_quoted_ranges(text: str) -> list[tuple[int, int]]:
+    """Character ranges inside curly single quotation marks, for editions that quote with them.
+
+    ‘ opens; the first later ’ that is not followed by a letter closes, so the apostrophes in
+    "don’t" and "men’s" do not. An unclosed opening quote runs to the end of the paragraph.
+    """
+    ranges: list[tuple[int, int]] = []
+    i = text.find("‘")
+    while i != -1:
+        j = text.find("’", i + 1)
+        while j != -1 and j + 1 < len(text) and text[j + 1].isalpha():
+            j = text.find("’", j + 1)
+        end = len(text) if j == -1 else j + 1
+        ranges.append((i, end))
+        i = text.find("‘", end)
+    return ranges
+
+
+def _merged(ranges: list[tuple[int, int]]) -> list[tuple[int, int]]:
+    out: list[tuple[int, int]] = []
+    for s, e in sorted(ranges):
+        if out and s <= out[-1][1]:
+            out[-1] = (out[-1][0], max(out[-1][1], e))
+        else:
+            out.append((s, e))
+    return out
+
+
+def quoted_ranges(text: str, single_quotes: bool = False) -> list[tuple[int, int]]:
     """Character ranges inside double quotation marks (curly pairs and straight toggles).
 
     An unclosed opening quote runs to the end of the paragraph. Single quotes are ignored
-    (apostrophes). Straight quotes toggle; curly marks open and close.
+    (apostrophes) unless single_quotes is set (author setting single_quotes_are_quotations):
+    then ‘…’ ranges are added and overlapping ranges merged. Straight quotes toggle; curly
+    marks open and close.
     """
     ranges: list[tuple[int, int]] = []
     start: int | None = None
@@ -68,13 +103,15 @@ def quoted_ranges(text: str) -> list[tuple[int, int]]:
                 start = None
     if start is not None:
         ranges.append((start, len(text)))
+    if single_quotes:
+        ranges = _merged(ranges + single_quoted_ranges(text))
     return ranges
 
 
-def quoted_fraction(text: str) -> float:
+def quoted_fraction(text: str, single_quotes: bool = False) -> float:
     if not text:
         return 0.0
-    return sum(e - s for s, e in quoted_ranges(text)) / len(text)
+    return sum(e - s for s, e in quoted_ranges(text, single_quotes)) / len(text)
 
 
 def _words(text: str) -> list[str]:
@@ -227,9 +264,10 @@ def evaluate(
         sr, lm = stopword_ratio(text), latin_markers(text)
         if sr < r["min_stopword_ratio"] or lm > r["max_latin_markers"]:
             hit("EL-lang", f"stopwords={sr:.2f} latin={lm}")
-        if text.lstrip().startswith(OPENERS):
+        single = r["single_quotes_are_quotations"]
+        if text.lstrip().startswith(OPENERS + (("‘",) if single else ())):
             hit("EL-quote-led")
-        qf = quoted_fraction(text)
+        qf = quoted_fraction(text, single)
         if qf > r["max_quoted_fraction"]:
             hit("EL-quoted", f"{qf:.2f}")
         pv = prev.get(p.block_id)
@@ -249,6 +287,8 @@ def evaluate(
         if n_money > r["max_money_terms"]:
             hit("EL-money", str(n_money))
         n_bible = len(BIBLE_RE.findall(text))
+        if r["unbracketed_bible_refs"]:
+            n_bible += len(UNBRACKETED_BIBLE_RE.findall(text))
         if n_bible > r["max_bible_refs"]:
             hit("EL-bible", str(n_bible))
         if EDITORIAL_RE.search(text):
@@ -258,6 +298,9 @@ def evaluate(
             hit("EL-deny", d)
         if p.block_id in excluded_used:
             hit("EL-used")
+        if p.meta.get("voice"):
+            # the parser marks words by other hands (quotation, document): never the author's claim
+            hit("EL-voice", p.meta["voice"])
         out.append(Verdict(p, reasons, detail))
     del by_block
     return out

@@ -34,6 +34,22 @@ def _title_in_question(title: str, question: str) -> bool:
                          + r"(?!\w)", question, flags=re.IGNORECASE) for name in names)
 
 
+_REFERENCE = r"\b(?:volumes?|books?|parts?|chapters?|sections?)\s+(?:\d+|[ivxlcdm]+)\b|\bfirst\s+chapter\b"
+# "Book XI, Chapter 6" is one reference to a place in a work.
+_REFERENCES = re.compile(rf"(?:{_REFERENCE})(?:\s*,?\s*(?:{_REFERENCE}))*", flags=re.IGNORECASE)
+
+
+def _every_reference_is_of(question: str, author: str, title: str) -> bool:
+    """Every numbered reference reads "<reference> of <title>", perhaps "of the <title>" or "of <author>'s <title>"."""
+    def phrase(name):
+        return r"\s+".join(re.escape(word) for word in name.split())
+    titles = "|".join(phrase(name) for name in [title] + (["The Spirit of the Laws"] if title == "The Spirit of Laws" else []))
+    owner = "|".join(phrase(name) for name in (author, author.split()[-1]))
+    of_work = re.compile(rf"\s+of\s+(?:the\s+)?(?:(?:{owner})['’]s\s+)?(?:{titles})(?!\w)", flags=re.IGNORECASE)
+    references = list(_REFERENCES.finditer(question))
+    return bool(references) and all(of_work.match(question, reference.end()) for reference in references)
+
+
 def _work_scope_is_clear(question: str, author: str, title: str) -> bool:
     """Accept only recognized work scopes; ambiguous wording uses ordinary search.
 
@@ -92,6 +108,13 @@ def retrieve_named_chapter(question: str, author: str) -> list[Document] | None:
     if not works:
         return None
     named = [title for title in catalog if _title_in_question(title, question)]
+    # Another author's title can also be an ordinary phrase ("The Social Contract", "The Will to Believe"). Read it
+    # that way only when every chapter reference in the question is "<reference> of <this author's work>". Any
+    # other title keeps the ordinary search: the question may be about that work, or about its chapter
+    # ("Does Locke answer Leviathan chapter 13 in the Second Treatise?").
+    own = [title for title in named if title in works]
+    if len(own) == 1 and _every_reference_is_of(question, author, own[0]):
+        named = own
     if any(title not in works for title in named):
         return None
     if len(named) > 1 or (not named and len(works) != 1):

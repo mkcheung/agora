@@ -90,7 +90,7 @@ def validate_card(card: Card, rules: dict, corpus: QuoteIndex | None = None) -> 
         spans.append((kp.id, s, e))
         # HC10
         if rules.get("quoted_text_is_other_speaker"):
-            for a, b in quoted_ranges(text):
+            for a, b in quoted_ranges(text, rules.get("single_quotes_are_quotations", False)):
                 if s < b and a < e:  # same rule as checks.py: any overlap with a quoted range fails
                     fail("HC10", f"{kp.id}: quote lies inside quotation marks (author's quoted text is another speaker)")
                     break
@@ -105,9 +105,10 @@ def validate_card(card: Card, rules: dict, corpus: QuoteIndex | None = None) -> 
     # HC9
     if rules.get("require_author_in_question") and q:  # an empty question is already an HC2 failure (as in checks.py)
         parts = card.anchor.author.split()
-        surname = parts[-1] if parts else ""
-        if surname and not re.search(rf"(?<!\w){re.escape(surname)}(?!\w)", q, re.IGNORECASE):
-            fail("HC9", f"question does not contain the author's surname ({surname})")
+        name = rules.get("question_name") or (parts[-1] if parts else "")
+        if name and not re.search(rf"(?<!\w){re.escape(name)}(?!\w)", q, re.IGNORECASE):
+            kind = "name" if rules.get("question_name") else "surname"
+            fail("HC9", f"question does not contain the author's {kind} ({name})")
     if corpus is not None:
         fails.extend(uniqueness_failures(card, corpus))
     return fails

@@ -75,11 +75,32 @@ def scorable(card: Card) -> bool:
     return bool(card.key_points)
 
 
+def author_hits(needle: str, names: set[str]) -> list[str]:
+    """Sheet authors an --author value names: the full name, else its last words ("Mill", "Taylor
+    Mill"), else (as before) any author whose name contains it. Case-insensitive."""
+    n = needle.casefold().strip()
+    words = n.split()
+    for tier in (lambda a: a.casefold() == n,
+                 lambda a: bool(words) and a.casefold().split()[-len(words):] == words,
+                 lambda a: bool(n) and n in a.casefold()):
+        hits = sorted(a for a in names if tier(a))
+        if hits:
+            return hits
+    return []
+
+
+def ambiguous_authors(sheet: Sheet, authors: Sequence[str] | None) -> dict[str, list[str]]:
+    """--author values that name more than one author on the sheet ("Mill" once Harriet Taylor Mill has cards)."""
+    names = {c.anchor.author for c in sheet.cards}
+    return {a: hits for a in authors or () if len(hits := author_hits(a, names)) > 1}
+
+
 def select_cards(sheet: Sheet, authors: Sequence[str] | None, card_ids: Sequence[str] | None) -> list[Card]:
     cards = sorted(sheet.cards, key=lambda c: c.card_id)
     if authors:
-        needles = [a.lower() for a in authors]
-        cards = [c for c in cards if any(n == c.anchor.author.lower() or n in c.anchor.author.lower() for n in needles)]
+        names = {c.anchor.author for c in cards}
+        wanted = {hit for a in authors for hit in author_hits(a, names)}
+        cards = [c for c in cards if c.anchor.author in wanted]
     if card_ids:
         cards = [c for c in cards if c.card_id in set(card_ids)]
     return cards
@@ -127,6 +148,11 @@ def run_preflight(
         loaded = sheets.load_sheet(data_dir, version)
     except sheets.SheetError as e:
         return _fail(res, EXIT_NO_SHEET, f"integrity quiz: answer sheet {version} is not usable: {e}\n", "P2")
+    ambiguous = ambiguous_authors(loaded, authors)
+    if ambiguous:
+        needle, hits = next(iter(ambiguous.items()))
+        return _fail(res, EXIT_USAGE, f"integrity quiz: --author {needle} could mean {' or '.join(hits)}; "
+                     "give the full name.\n", "P2")
     chosen = select_cards(loaded, authors, cards)
     if cards:
         missing = sorted(set(cards) - {c.card_id for c in loaded.cards})

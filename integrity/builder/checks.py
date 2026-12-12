@@ -47,10 +47,20 @@ def _overlaps(a: tuple[int, int], b: tuple[int, int]) -> bool:
     return a[0] < b[1] and b[0] < a[1]
 
 
-def surname_in(question: str, author: str) -> bool:
-    """Whole-word, case-insensitive match of the author's surname (HC9)."""
-    sn = surname(author)
+def question_name(author: str, rules: dict) -> str:
+    """The name HC9 requires in a question: the author's question_name setting, else the surname."""
+    return rules.get("question_name") or surname(author)
+
+
+def surname_in(question: str, author: str, name: str | None = None) -> bool:
+    """Whole-word, case-insensitive match of the author's surname, or of ``name`` when given (HC9)."""
+    sn = name or surname(author)
     return bool(sn) and re.search(rf"(?<!\w){re.escape(sn)}(?!\w)", question, re.IGNORECASE) is not None
+
+
+def hc9_detail(author: str, rules: dict) -> str:
+    kind = "name" if rules.get("question_name") else "surname"
+    return f"question does not contain the author's {kind} ({question_name(author, rules)})"
 
 
 def run_hard_checks(
@@ -124,11 +134,11 @@ def run_hard_checks(
         if kp.speaker != "author_sincere":
             fail("HC8", f"kp{i}: speaker is {kp.speaker}")
 
-    if rules["require_author_in_question"] and q and not surname_in(q, p.author):
-        fail("HC9", f"question does not contain the author's surname ({surname(p.author)})")
+    if rules["require_author_in_question"] and q and not surname_in(q, p.author, rules.get("question_name")):
+        fail("HC9", hc9_detail(p.author, rules))
 
     if rules.get("quoted_text_is_other_speaker"):
-        qr = quoted_ranges(p.text)
+        qr = quoted_ranges(p.text, rules.get("single_quotes_are_quotations", False))
         for i, s in enumerate(spans, start=1):
             if s is not None and any(_overlaps(s, r) for r in qr):
                 fail("HC10", f"kp{i}: quote lies inside quotation marks (other speaker)")
@@ -172,7 +182,7 @@ def soft_flags(
         flags.append(f"attribution_cue:{phrase}")
     if rebuttal_next(p.context_after):
         flags.append("rebuttal_next")
-    qr = quoted_ranges(p.text)
+    qr = quoted_ranges(p.text, rules.get("single_quotes_are_quotations", False))
     if not rules.get("quoted_text_is_other_speaker"):
         inside = any(
             any(r[0] <= kp.span[0] and kp.span[1] <= r[1] for r in qr) for kp in key_points

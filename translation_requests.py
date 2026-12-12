@@ -172,8 +172,8 @@ def _select(references, first_chapter, paragraphs, sections):
     return SectionResolution("matched", tuple(section.id for section, _ in sorted(candidates, key=lambda pair: pair[0].start)))
 
 
-def resolve_section_request(request: str | None, paragraphs: Sequence, sections: Sequence,
-                            *, original_question: str | None = None) -> SectionResolution:
+def _resolve_numbered(request: str | None, paragraphs: Sequence, sections: Sequence,
+                      *, original_question: str | None = None) -> SectionResolution:
     """Resolve conservative numbered references; return defer for free-form descriptions.
 
     The original question takes precedence so classification cannot silently drop
@@ -216,3 +216,147 @@ def resolve_section_request(request: str | None, paragraphs: Sequence, sections:
         if not words - whole_words:
             return SectionResolution("whole")
     return selected
+
+
+_DASHES = re.compile(r"\s*[-\u2010-\u2015]\s*")
+# The refusals a whole label can answer: its title uses words the numbered rules keep for smaller
+# portions ("Paragraphs 8\u201326", "OF THE BEGINNING OF POLITICAL SOCIETIES") or for unnumbered
+# structure ("Idea of this Book"), or a division they can't number makes its chapter number recur.
+# A conflict with the question, a second portion, a malformed number or a range is never reconsidered.
+_LABEL_REFUSALS = frozenset({
+    "That request is narrower than a complete reader section.",
+    "Please identify the requested section with an explicit book and chapter number.",
+    "That chapter or section number occurs in more than one enclosing book or part.",
+})
+# All a question may say besides the label, the work's title and its author's name. Not "all", "whole" or
+# "from": "all of the work from <label>" asks for more than the label.
+_LABEL_FILLER = frozenset({
+    "please", "translate", "read", "rewrite", "modernize", "show", "give", "put", "me", "i", "want",
+    "would", "like", "to", "the", "this", "work", "book", "text", "into", "in", "modern", "plain",
+    "contemporary", "english", "prose", "of", "it", "accept", "cost", "by", "section", "can", "could",
+    "you", "for",
+})
+_NAMED = "\ue000"  # marks where the work's title or its author's name stood
+
+
+def _label_key(text: object) -> str:
+    """A label as a reader may retype it: case, spacing, dash style and enclosing quotes don't matter."""
+    return _DASHES.sub("\u2013", " ".join(str(text).split())).casefold().strip(" \"'\u201c\u201d\u2018\u2019.,;:")
+
+
+def _remove_phrase(phrase: str, text: str) -> tuple[str, bool]:
+    """Remove the first occurrence of a whole phrase, never part of a longer word or number."""
+    if not phrase:
+        return text, False
+    result, count = re.subn(rf"(?<!\w){re.escape(phrase)}(?!\w)", " ", text, count=1)
+    return result, count > 0
+
+
+# F0-1a: other names a reader gives a work, by catalogue title; picked by hand from the parentheses in
+# system_prompts/classify_request.md (descriptions such as "Books 1 and 2 only" left out). A test keeps
+# each name beside its work in that prompt. A name is removed only as a whole phrase and only for its own
+# work; "Appeal" alone is not a name, since "Walker's Appeal" is.
+_SHORT_NAMES: dict[str, tuple[str, ...]] = {
+    "Second Treatise of Government": ("Second Treatise",),
+    "An Essay Concerning Humane Understanding, Volume 1 / MDCXC, Based on the 2nd Edition, Books 1 and 2": (
+        "An Essay Concerning Human Understanding", "Locke's Essay"),
+    "Considerations on Representative Government": ("Representative Government",),
+    "An Inquiry into the Nature and Causes of the Wealth of Nations": ("The Wealth of Nations",),
+    "The Theory of Moral Sentiments, 1777 Text": ("The Theory of Moral Sentiments",),
+    "Fundamental Principles of the Metaphysic of Morals": ("Groundwork of the Metaphysics of Morals", "Groundwork"),
+    "An Enquiry Concerning Human Understanding": ("Hume's first Enquiry",),
+    "An Enquiry Concerning the Principles of Morals": ("Hume's second Enquiry",),
+    "A Theologico-Political Treatise": ("Tractatus Theologico-Politicus", "Theological-Political Treatise"),
+    "The Social Contract": ("Of the Social Contract", "Du contrat social"),
+    "A Discourse on the Arts and Sciences": ("First Discourse",),
+    "A Discourse on the Origin of Inequality": ("Second Discourse", "Discourse on Inequality"),
+    "A Treatise on Toleration": ("Treatise on Tolerance", "Traité sur la tolérance"),
+    "Rights of Man": ("The Rights of Man",),
+    "On Crimes and Punishments": ("Crimes and Punishments", "Dei delitti e delle pene"),
+    "The Spirit of Laws": ("The Spirit of the Laws", "De l'esprit des lois"),
+}
+
+
+def _work_names(title: str, authors) -> list:
+    """Patterns for the work's catalogue title and short names, longest first, each with and without a
+    leading "The", "A" or "An". "Locke's Essay" is also read as "John Locke's Essay"."""
+    keys = {_label_key(title)}
+    for name in _SHORT_NAMES.get(title, ()):
+        keys.add(_label_key(name))
+        match = re.match(r"(.+?)['\u2019]s\s+(.+)", _label_key(name))
+        if match:
+            for author in authors:
+                words = _label_key(author).split()
+                if words[-len(match[1].split()):] == match[1].split():
+                    keys.update(f"{' '.join(words[start:])}'s {match[2]}" for start in range(len(words)))
+    for key in list(keys):
+        keys.add(key.rstrip("?!."))
+        keys.add(re.sub(r"^(?:the|a|an)\s+", "", key))
+    keys.discard("")
+    return [re.compile(r"(?<!\w)" + r"['\u2019]".join(re.escape(part) for part in re.split(r"['\u2019]", key)) + r"(?!\w)")
+            for key in sorted(keys, key=len, reverse=True)]
+
+
+def _whole_section_named(request, paragraphs, sections, original_question):
+    """One complete reader section named by its whole label, or by the part before its ': ' title.
+
+    Accepted only when the classifier's request is that label, the label belongs to exactly one
+    section and heads no others, and the reader's question is that label, the work's title, its
+    author's name and filler words, nothing else: no second portion, number or qualifier.
+    """
+    key = _label_key(request or "")
+    question = _label_key(original_question or "")
+    if not key or not question:
+        return None
+
+    def names(section):
+        return {_label_key(section.label), _label_key(section.label.split(": ", 1)[0])}
+
+    named = [section for section in sections if key in names(section)]
+    if len(named) != 1:
+        return None
+    section = named[0]
+    # A label that heads further sections ("Transcendental Analytic, Book I", then its chapters)
+    # stands for the whole division, which one section can't give.
+    heads = tuple(f"{name}," for name in names(section))
+    if any(_label_key(other.label).startswith(heads) for other in sections if other is not section):
+        return None
+    rest, found = question, False
+    for name in sorted(names(section), key=len, reverse=True):
+        rest, removed = _remove_phrase(name, rest)
+        found = found or removed
+    if not found:
+        return None
+    title = next((d.metadata.get("work") for d in paragraphs if d.metadata.get("work")), "")
+    authors = {d.metadata.get("author", "") for d in paragraphs} - {""}
+    # The longest name of this work, and no other work's, that the question contains.
+    for pattern in _work_names(title, authors):
+        if pattern.search(rest):
+            rest = pattern.sub(f" {_NAMED} ", rest, count=1)
+            break
+    for author in authors:
+        # The name in full or by its last words ("Harriet Taylor Mill", "Taylor Mill", "Mill"), possessive or not.
+        words = _label_key(author).split()
+        for start in range(len(words)):
+            name = re.escape(" ".join(words[start:]))
+            rest = re.sub(rf"(?<!\w){name}(?:['\u2019]s)?(?!\w)", f" {_NAMED} ", rest)
+    # "from" may introduce the work or its author ("from Burke's Reflections"), never the label.
+    rest = re.sub(rf"(?<!\w)from\s+(?:the\s+)?(?={_NAMED})", " ", rest)
+    # A numbered reference left over ("the Introduction of Book I") names a further scope.
+    if _REFERENCE.search(rest) or _FIRST_CHAPTER.search(rest) or set(re.findall(r"\w+", rest)) - _LABEL_FILLER:
+        return None
+    return SectionResolution("matched", (section.id,))
+
+
+def resolve_section_request(request: str | None, paragraphs: Sequence, sections: Sequence,
+                            *, original_question: str | None = None) -> SectionResolution:
+    """Resolve conservative numbered references; return defer for free-form descriptions.
+
+    Three kinds of refusal (_LABEL_REFUSALS) are reconsidered, and only for a request that copies
+    one whole reader section's label (_whole_section_named). Nothing the numbered rules accept or
+    defer changes, and no other refusal does.
+    """
+    selection = _resolve_numbered(request, paragraphs, sections, original_question=original_question)
+    if selection.status == "clarification_needed" and selection.reason in _LABEL_REFUSALS:
+        return _whole_section_named(request, paragraphs, sections, original_question) or selection
+    return selection
