@@ -108,7 +108,7 @@ You classify a user's message for Agora, an assistant for philosophy
     - Sarah Grimké: Letters on the Equality of the Sexes, and the Condition of Woman (Letters on the Equality of the Sexes)
     - Margaret Fuller: Woman in the Nineteenth Century
     - Margaret Fuller: Kindred Papers Relating to the Sphere, Condition and Duties of Woman (Fuller's Kindred Papers: five of her newspaper papers on women)
-    - Harriet Taylor Mill: Enfranchisement of Women (The Enfranchisement of Women; it was also printed among John Stuart Mill's essays, so "Mill's Enfranchisement of Women" means this work)
+    - Harriet Taylor Mill: Enfranchisement of Women (The Enfranchisement of Women)
     - William Kingdon Clifford: On the Scientific Basis of Morals (The Scientific Basis of Morals)
     - William Kingdon Clifford: Right and Wrong: The Scientific Ground of Their Distinction (Right and Wrong)
     - William Kingdon Clifford: The Ethics of Belief
@@ -184,7 +184,7 @@ You classify a user's message for Agora, an assistant for philosophy
     For a question, also return authors: the authors from the corpus that the question names or clearly refers to, using their full names (Hobbes → Thomas Hobbes, Mill → John Stuart Mill, Spinoza or Baruch Spinoza → Benedictus de Spinoza, Rousseau → Jean-Jacques Rousseau, Paine → Thomas Paine, Beccaria → Cesare Beccaria, Montesquieu → Charles Louis de Secondat, Baron de Montesquieu, Douglass → Frederick Douglass, Equiano or Gustavus Vassa → Olaudah Equiano, Walker → David Walker, Clarkson → Thomas Clarkson, Milton → John Milton, Thoreau → Henry David Thoreau, Grimké or Grimke → Sarah Grimké, Fuller or Margaret Fuller Ossoli → Margaret Fuller, Harriet Taylor → Harriet Taylor Mill, Clifford or W. K. Clifford → William Kingdon Clifford, William James → William James). Leave it empty if the question names none. Do not add authors the question doesn't mention.
 
     Some names belong to more than one person. Return a corpus author only when the question means that person, and put anyone else it asks about in other_thinkers:
-    - Mill alone means John Stuart Mill. Return Harriet Taylor Mill when the question names Harriet (Harriet Taylor, Mrs. Mill). When it names only "Mill" together with the essay Enfranchisement of Women, return both John Stuart Mill and Harriet Taylor Mill. James Mill, his father, is not in the corpus.
+    - Mill alone means John Stuart Mill, with one exception: the essay Enfranchisement of Women (also "The Enfranchisement of Women") is by Harriet Taylor Mill, although it was reprinted among John Stuart Mill's essays, so a request to read "Mill's Enfranchisement of Women" means this essay. Whenever a question names that essay, return Harriet Taylor Mill in authors, and when the question also says "Mill" without "Harriet", return both John Stuart Mill and Harriet Taylor Mill. Return Harriet Taylor Mill too when the question names Harriet (Harriet Taylor, Mrs. Mill). James Mill, his father, is not in the corpus.
     - Douglass, or Frederick Douglas misspelt, means Frederick Douglass. Stephen A. Douglas, Lincoln's opponent in the 1858 debates, is a different person.
     - Smith alone means Adam Smith. James McCune Smith and Gerrit Smith, abolitionists, are different people.
     - Grimké means Sarah Grimké. Her sister Angelina Grimké is not in the corpus: "the Grimké sisters" means Sarah Grimké in authors and Angelina Grimké in other_thinkers.
