@@ -38,3 +38,11 @@ Added (12): c-16be42f6c2, c-46a53963c1, c-59d6f7cc10, c-63db201780, c-95112e32d5
 Retired (0): -
 Re-anchored (0): -
 
+## v006 (2026-12-12T06:12:18Z)
+Parent: v005
+Note: G7: Douglass, Equiano, Walker, Clarkson, Milton, Thoreau, Grimké, Fuller, Taylor Mill, Clifford, James (cards reviewed by Claude, two independent passes, at the owner's request)
+Cards: 168 (holdout 18)
+Added (47): c-01561ab3a8, c-0b11f69e1e, c-1298d5663c, c-1d7ccf51f8, c-2278c6ccc3, c-2368d4c5b1, c-25501e53a8, c-2ab0a95da9, c-2f00c60368, c-30f6e13438, c-31a2f8a5b9, c-3603109ecc, c-3b1198b2f9, c-428352f872, c-475f36819d, c-4c6390af63, c-4f1840fdd3, c-4fb5a0c876, c-5a747c6dd6, c-5c75eca5a1, c-63ecbe9cf5, c-64bf10a769, c-67037da79f, c-79c2df0147, c-804d66d147, c-828355f3ab, c-8809503905, c-8ee92a3783, c-94292ee67a, c-97321e2b27, c-974ea2f2ff, c-9c7628b340, c-9dd3ed50ea, c-a0cef19de9, c-a80d838447, c-b174361ece, c-b29c56ef1d, c-b39389b27f, c-b4a010dc12, c-b98afdaec5, c-bcc88f7f41, c-c1c0d446a5, c-cbc880e52a, c-d1f0825124, c-d90b7edbb8, c-db490dd8b1, c-fe366f014b
+Retired (0): -
+Re-anchored (0): -
+

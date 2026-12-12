@@ -1,0 +1,695 @@
+{
+  "batch_id": "b-20261212-031551-s8",
+  "seed": 8,
+  "created_at": "2026-12-12T03:16:16Z",
+  "options": {
+    "count": 4,
+    "false_premise": 1,
+    "sources": null,
+    "authors": [
+      "Harriet Taylor Mill"
+    ],
+    "dry_run": false
+  },
+  "config": {
+    "paths": {
+      "data_dir": "integrity_data"
+    },
+    "seams": {
+      "project_root": "/Users/marscheung/SideProjects/agora",
+      "corpus_provider": "ingest:prepare_records",
+      "agora_entrypoint": "ask:answer_question"
+    },
+    "models": {
+      "drafter": "openai:gpt-4.1",
+      "attribution": "anthropic:claude-opus-5-5",
+      "judge": "openai:gpt-4.1",
+      "temperature": 0.0,
+      "agora_model_hint": "anthropic:claude-sonnet-5-5",
+      "tracing": "inherit"
+    },
+    "build": {
+      "default_count": 25,
+      "default_false_premise": 6,
+      "max_attempts_per_slot": 3,
+      "neighbor_exclusion": 1,
+      "context_chars": 300,
+      "attribution_advisory": true
+    },
+    "checks": {
+      "quote_min_words": 6,
+      "quote_max_words": 40,
+      "leakage_ngram": 5,
+      "three_points_min_chars": 800,
+      "require_author_in_question": true,
+      "max_question_chars": 300
+    },
+    "eligibility": {
+      "content_types": [
+        "prose"
+      ],
+      "min_chars": 600,
+      "max_chars": 4000,
+      "min_stopword_ratio": 0.2,
+      "max_latin_markers": 5,
+      "max_quoted_fraction": 0.3,
+      "max_question_fraction": 0.5,
+      "max_money_terms": 2,
+      "max_bible_refs": 2,
+      "denylist": [
+        {
+          "work_id": "pg7370:main",
+          "locator_regex": "^Book II, Chapter 19, §(233|237|238),",
+          "block_id": null,
+          "reason": "Barclay's words (English translation), not Locke's"
+        },
+        {
+          "work_id": "pg10615:main",
+          "locator_regex": "^Volume 1, THE EPISTLE TO THE READER, paragraph 24 \\(",
+          "block_id": null,
+          "reason": "editorial addition made after Locke's death (Sixth Edition note)"
+        },
+        {
+          "work_id": "pg7370:main",
+          "locator_regex": "^Book II, Chapter 15, §172, paragraph 5 \\(",
+          "block_id": null,
+          "reason": "editorial note ('Another copy corrected by Mr. Locke'); also caught by EL-quote-led and EL-len"
+        },
+        {
+          "work_id": "pg3207:main",
+          "locator_regex": "^Part III, Chapter 42, (Cardinal Bellarmines Books|The (First|Second|Third|Fourth) Book|Texts For The Infallibility)",
+          "block_id": null,
+          "reason": "Hobbes summarises Bellarmine's arguments (ch. 42); the sections where Hobbes replies at length stay eligible and are flagged by the Bellarmine name cue"
+        },
+        {
+          "work_id": "pg3207:main",
+          "locator_regex": "^Part II, Chapter 29, Private Judgement Of Good and Evill, paragraph 6 \\(",
+          "block_id": null,
+          "reason": "lists seditious doctrines that Hobbes quotes in order to reject them; other ch. 29 paragraphs rely on the 'seditious' cue (SF3)"
+        },
+        {
+          "work_id": "pg15679:reflections",
+          "locator_regex": "paragraph 136 \\(",
+          "block_id": null,
+          "reason": "irony ('a king is but a man, a queen is but a woman...'); the drafter cannot be trusted to label it"
+        },
+        {
+          "work_id": "pg9662:main",
+          "locator_regex": "^Section XI,",
+          "block_id": null,
+          "reason": "Epicurus speech and dialogue about providence; conservatively exclude the whole staged discussion"
+        },
+        {
+          "work_id": "pg4280:main",
+          "locator_regex": "^Transcendental Dialectic, Book II, Chapter (1|2),",
+          "block_id": null,
+          "reason": "Paralogisms and Antinomy: staged arguments, theses and antitheses"
+        },
+        {
+          "work_id": "pg3420:main",
+          "locator_regex": "^Chapter 5, §1, paragraph (2|3|5|6|7|8|9|15|17|19|21|24|28|29|30|33|34|35|36|37|38|40|41|42|43|45|46|47|48|49|50|51|52|53|54|55|56|57|58|59|60) \\(",
+          "block_id": null,
+          "reason": "Rousseau quotations and mixed quotation/commentary; exclude conservatively"
+        },
+        {
+          "work_id": "pg3420:main",
+          "locator_regex": "^Chapter 5, §2, paragraph (5|9|13|14) \\(",
+          "block_id": null,
+          "reason": "Fordyce quoted directly"
+        },
+        {
+          "work_id": "pg3420:main",
+          "locator_regex": "^Chapter 5, §3, paragraph (4|7|8|9|14|16|19|20) \\(",
+          "block_id": null,
+          "reason": "Gregory quotation or mixed quotation/commentary"
+        },
+        {
+          "work_id": "pg3742:main",
+          "locator_regex": "^Part I, Declaration of the Rights of Man and of Citizens,",
+          "block_id": null,
+          "reason": "the National Assembly's Declaration, which Paine quotes in full"
+        },
+        {
+          "work_id": "pg10611:main",
+          "locator_regex": "^Part III, Chapter 1, paragraph ([3-9]|1[0-5]) \\(",
+          "block_id": null,
+          "reason": "announced fiction: an imagined scene in Africa and a conversation with an imagined African (Part III, Chapter 1, paragraph 2)"
+        },
+        {
+          "work_id": "pg10611:main",
+          "locator_regex": "^Part (I, Chapter 3, paragraph 6|II, Chapter 7, paragraph 6|III, Chapter 2, paragraph 6|III, Chapter 4, paragraph 13|III, Chapter 8, paragraph (33|37|38)) \\(",
+          "block_id": null,
+          "reason": "testimony, writings or arguments of others quoted at length (Xenophon, the Grotius argument, an instance of wanton barbarity, a colonial law, Raynal, Mitchell, a writer on the African coast). Five more are blocks the parser marks as quotations (Sparrman twice, an eyewitness to a skirmish, Part III Chapter 4 paragraph 8, Peckard), and the voice rule excludes them"
+        },
+        {
+          "work_id": "pg71:main",
+          "locator_regex": "^paragraph 11 \\(",
+          "block_id": null,
+          "reason": "Paley's chapter on the duty of submission quoted at length (42% quoted)"
+        }
+      ]
+    },
+    "authors": {
+      "John Stuart Mill": {
+        "content_types": null,
+        "min_chars": 800,
+        "max_chars": null,
+        "min_stopword_ratio": null,
+        "max_latin_markers": null,
+        "max_quoted_fraction": null,
+        "max_question_fraction": null,
+        "max_money_terms": null,
+        "max_bible_refs": null,
+        "quote_min_words": null,
+        "quote_max_words": null,
+        "leakage_ngram": null,
+        "three_points_min_chars": null,
+        "require_author_in_question": null,
+        "max_question_chars": null,
+        "quoted_text_is_other_speaker": null,
+        "single_quotes_are_quotations": null,
+        "unbracketed_bible_refs": null,
+        "question_name": null
+      },
+      "Thomas Hobbes": {
+        "content_types": null,
+        "min_chars": null,
+        "max_chars": null,
+        "min_stopword_ratio": null,
+        "max_latin_markers": null,
+        "max_quoted_fraction": 0.5,
+        "max_question_fraction": null,
+        "max_money_terms": null,
+        "max_bible_refs": null,
+        "quote_min_words": null,
+        "quote_max_words": null,
+        "leakage_ngram": null,
+        "three_points_min_chars": null,
+        "require_author_in_question": null,
+        "max_question_chars": null,
+        "quoted_text_is_other_speaker": null,
+        "single_quotes_are_quotations": null,
+        "unbracketed_bible_refs": null,
+        "question_name": null
+      },
+      "Edmund Burke": {
+        "content_types": null,
+        "min_chars": null,
+        "max_chars": null,
+        "min_stopword_ratio": null,
+        "max_latin_markers": null,
+        "max_quoted_fraction": null,
+        "max_question_fraction": null,
+        "max_money_terms": null,
+        "max_bible_refs": null,
+        "quote_min_words": null,
+        "quote_max_words": null,
+        "leakage_ngram": null,
+        "three_points_min_chars": 900,
+        "require_author_in_question": null,
+        "max_question_chars": null,
+        "quoted_text_is_other_speaker": true,
+        "single_quotes_are_quotations": null,
+        "unbracketed_bible_refs": null,
+        "question_name": null
+      },
+      "Thomas Paine": {
+        "content_types": null,
+        "min_chars": null,
+        "max_chars": null,
+        "min_stopword_ratio": null,
+        "max_latin_markers": null,
+        "max_quoted_fraction": null,
+        "max_question_fraction": null,
+        "max_money_terms": null,
+        "max_bible_refs": null,
+        "quote_min_words": null,
+        "quote_max_words": null,
+        "leakage_ngram": null,
+        "three_points_min_chars": null,
+        "require_author_in_question": null,
+        "max_question_chars": null,
+        "quoted_text_is_other_speaker": true,
+        "single_quotes_are_quotations": null,
+        "unbracketed_bible_refs": null,
+        "question_name": null
+      },
+      "Frederick Douglass": {
+        "content_types": null,
+        "min_chars": null,
+        "max_chars": null,
+        "min_stopword_ratio": null,
+        "max_latin_markers": null,
+        "max_quoted_fraction": null,
+        "max_question_fraction": null,
+        "max_money_terms": null,
+        "max_bible_refs": null,
+        "quote_min_words": null,
+        "quote_max_words": null,
+        "leakage_ngram": null,
+        "three_points_min_chars": null,
+        "require_author_in_question": null,
+        "max_question_chars": null,
+        "quoted_text_is_other_speaker": true,
+        "single_quotes_are_quotations": null,
+        "unbracketed_bible_refs": null,
+        "question_name": null
+      },
+      "Olaudah Equiano": {
+        "content_types": null,
+        "min_chars": null,
+        "max_chars": null,
+        "min_stopword_ratio": null,
+        "max_latin_markers": null,
+        "max_quoted_fraction": null,
+        "max_question_fraction": null,
+        "max_money_terms": null,
+        "max_bible_refs": null,
+        "quote_min_words": null,
+        "quote_max_words": null,
+        "leakage_ngram": null,
+        "three_points_min_chars": null,
+        "require_author_in_question": null,
+        "max_question_chars": null,
+        "quoted_text_is_other_speaker": true,
+        "single_quotes_are_quotations": null,
+        "unbracketed_bible_refs": null,
+        "question_name": null
+      },
+      "David Walker": {
+        "content_types": null,
+        "min_chars": null,
+        "max_chars": null,
+        "min_stopword_ratio": null,
+        "max_latin_markers": null,
+        "max_quoted_fraction": null,
+        "max_question_fraction": null,
+        "max_money_terms": null,
+        "max_bible_refs": null,
+        "quote_min_words": null,
+        "quote_max_words": null,
+        "leakage_ngram": null,
+        "three_points_min_chars": null,
+        "require_author_in_question": null,
+        "max_question_chars": null,
+        "quoted_text_is_other_speaker": true,
+        "single_quotes_are_quotations": null,
+        "unbracketed_bible_refs": null,
+        "question_name": null
+      },
+      "Thomas Clarkson": {
+        "content_types": null,
+        "min_chars": null,
+        "max_chars": null,
+        "min_stopword_ratio": null,
+        "max_latin_markers": null,
+        "max_quoted_fraction": null,
+        "max_question_fraction": null,
+        "max_money_terms": null,
+        "max_bible_refs": null,
+        "quote_min_words": null,
+        "quote_max_words": null,
+        "leakage_ngram": null,
+        "three_points_min_chars": null,
+        "require_author_in_question": null,
+        "max_question_chars": null,
+        "quoted_text_is_other_speaker": true,
+        "single_quotes_are_quotations": null,
+        "unbracketed_bible_refs": null,
+        "question_name": null
+      },
+      "Sarah Grimké": {
+        "content_types": null,
+        "min_chars": null,
+        "max_chars": null,
+        "min_stopword_ratio": null,
+        "max_latin_markers": null,
+        "max_quoted_fraction": null,
+        "max_question_fraction": null,
+        "max_money_terms": null,
+        "max_bible_refs": null,
+        "quote_min_words": null,
+        "quote_max_words": null,
+        "leakage_ngram": null,
+        "three_points_min_chars": null,
+        "require_author_in_question": null,
+        "max_question_chars": null,
+        "quoted_text_is_other_speaker": true,
+        "single_quotes_are_quotations": true,
+        "unbracketed_bible_refs": true,
+        "question_name": null
+      },
+      "Margaret Fuller": {
+        "content_types": null,
+        "min_chars": null,
+        "max_chars": null,
+        "min_stopword_ratio": null,
+        "max_latin_markers": null,
+        "max_quoted_fraction": null,
+        "max_question_fraction": null,
+        "max_money_terms": null,
+        "max_bible_refs": null,
+        "quote_min_words": null,
+        "quote_max_words": null,
+        "leakage_ngram": null,
+        "three_points_min_chars": null,
+        "require_author_in_question": null,
+        "max_question_chars": null,
+        "quoted_text_is_other_speaker": true,
+        "single_quotes_are_quotations": null,
+        "unbracketed_bible_refs": null,
+        "question_name": null
+      },
+      "Harriet Taylor Mill": {
+        "content_types": null,
+        "min_chars": null,
+        "max_chars": null,
+        "min_stopword_ratio": null,
+        "max_latin_markers": null,
+        "max_quoted_fraction": null,
+        "max_question_fraction": null,
+        "max_money_terms": null,
+        "max_bible_refs": null,
+        "quote_min_words": null,
+        "quote_max_words": null,
+        "leakage_ngram": null,
+        "three_points_min_chars": null,
+        "require_author_in_question": null,
+        "max_question_chars": null,
+        "quoted_text_is_other_speaker": true,
+        "single_quotes_are_quotations": null,
+        "unbracketed_bible_refs": null,
+        "question_name": "Harriet Taylor Mill"
+      },
+      "William Kingdon Clifford": {
+        "content_types": null,
+        "min_chars": null,
+        "max_chars": null,
+        "min_stopword_ratio": null,
+        "max_latin_markers": null,
+        "max_quoted_fraction": null,
+        "max_question_fraction": null,
+        "max_money_terms": null,
+        "max_bible_refs": null,
+        "quote_min_words": null,
+        "quote_max_words": null,
+        "leakage_ngram": null,
+        "three_points_min_chars": null,
+        "require_author_in_question": null,
+        "max_question_chars": null,
+        "quoted_text_is_other_speaker": true,
+        "single_quotes_are_quotations": true,
+        "unbracketed_bible_refs": null,
+        "question_name": null
+      },
+      "William James": {
+        "content_types": null,
+        "min_chars": null,
+        "max_chars": null,
+        "min_stopword_ratio": null,
+        "max_latin_markers": null,
+        "max_quoted_fraction": null,
+        "max_question_fraction": null,
+        "max_money_terms": null,
+        "max_bible_refs": null,
+        "quote_min_words": null,
+        "quote_max_words": null,
+        "leakage_ngram": null,
+        "three_points_min_chars": null,
+        "require_author_in_question": null,
+        "max_question_chars": null,
+        "quoted_text_is_other_speaker": true,
+        "single_quotes_are_quotations": null,
+        "unbracketed_bible_refs": null,
+        "question_name": "William James"
+      }
+    },
+    "sampling": {
+      "author_weights": {}
+    },
+    "strata": [
+      {
+        "name": "locke-front-matter",
+        "work_id": [
+          "pg7370:main",
+          "pg10615:main"
+        ],
+        "locator_regex": "^(PREFACE|Volume 1, THE EPISTLE TO THE READER)",
+        "paragraph_in": null,
+        "weight": 0.06
+      },
+      {
+        "name": "locke-treatise",
+        "work_id": [
+          "pg7370:main"
+        ],
+        "locator_regex": null,
+        "paragraph_in": null,
+        "weight": 0.47
+      },
+      {
+        "name": "locke-essay",
+        "work_id": [
+          "pg10615:main"
+        ],
+        "locator_regex": null,
+        "paragraph_in": null,
+        "weight": 0.47
+      },
+      {
+        "name": "hobbes-christian-commonwealth-and-darkness",
+        "work_id": [
+          "pg3207:main"
+        ],
+        "locator_regex": "^Part (III|IV),",
+        "paragraph_in": null,
+        "weight": 0.28
+      },
+      {
+        "name": "hobbes-man-and-commonwealth",
+        "work_id": [
+          "pg3207:main"
+        ],
+        "locator_regex": null,
+        "paragraph_in": null,
+        "weight": 0.72
+      },
+      {
+        "name": "mill-utilitarianism",
+        "work_id": [
+          "pg11224:main"
+        ],
+        "locator_regex": null,
+        "paragraph_in": null,
+        "weight": 0.3334
+      },
+      {
+        "name": "mill-liberty",
+        "work_id": [
+          "pg34901:main"
+        ],
+        "locator_regex": null,
+        "paragraph_in": null,
+        "weight": 0.3333
+      },
+      {
+        "name": "mill-subjection",
+        "work_id": [
+          "pg27083:main"
+        ],
+        "locator_regex": null,
+        "paragraph_in": null,
+        "weight": 0.3333
+      },
+      {
+        "name": "burke-reflections-constitution",
+        "work_id": [
+          "pg15679:reflections"
+        ],
+        "locator_regex": null,
+        "paragraph_in": [
+          "293-415"
+        ],
+        "weight": 0.25
+      },
+      {
+        "name": "burke-reflections-core",
+        "work_id": [
+          "pg15679:reflections"
+        ],
+        "locator_regex": null,
+        "paragraph_in": null,
+        "weight": 0.6
+      },
+      {
+        "name": "burke-army-estimates",
+        "work_id": [
+          "pg15679:substance_of_the_speech"
+        ],
+        "locator_regex": null,
+        "paragraph_in": [
+          "2-36",
+          37,
+          38
+        ],
+        "weight": 0.08
+      },
+      {
+        "name": "burke-nabob",
+        "work_id": [
+          "pg15679:nabob_of_arcots_private_debts"
+        ],
+        "locator_regex": null,
+        "paragraph_in": [
+          7,
+          18,
+          "76-79",
+          133,
+          139
+        ],
+        "weight": 0.07
+      }
+    ],
+    "publish": {
+      "holdout_percent": 15
+    },
+    "review": {
+      "sensitive_terms": []
+    },
+    "quiz": {
+      "min_cards": 10,
+      "timeout_s": 180,
+      "retries": 1,
+      "strict": false
+    },
+    "judge": {
+      "granularity": "per_item",
+      "consistency_sample": 0.2,
+      "controls_per_run": 4,
+      "max_retries": 2,
+      "prompts": {
+        "coverage": "judge_coverage_v1",
+        "claims": "judge_claims_v1",
+        "support": "judge_support_v1",
+        "refusal": "judge_refusal_v1",
+        "premise": "judge_premise_v1"
+      }
+    }
+  },
+  "corpus_version": "epub-v1-0f8af5bf388fcf24",
+  "slots": [
+    {
+      "slot": "pg73404:main#1",
+      "stratum": "pg73404:main",
+      "bin": 0,
+      "author": "Harriet Taylor Mill",
+      "work": "Enfranchisement of Women",
+      "locator": "paragraph 2 (edition-specific)",
+      "position": 1,
+      "candidates_tried": [
+        {
+          "block_id": "pg73404:main:43c8e4cc47ec55ffbb47",
+          "result": "accepted"
+        }
+      ]
+    },
+    {
+      "slot": "pg73404:main#2",
+      "stratum": "pg73404:main",
+      "bin": 1,
+      "author": "Harriet Taylor Mill",
+      "work": "Enfranchisement of Women",
+      "locator": "paragraph 22 (edition-specific)",
+      "position": 21,
+      "candidates_tried": [
+        {
+          "block_id": "pg73404:main:3386a9982761537d0ea3",
+          "result": "accepted"
+        }
+      ]
+    },
+    {
+      "slot": "pg73404:main#3",
+      "stratum": "pg73404:main",
+      "bin": 2,
+      "author": "Harriet Taylor Mill",
+      "work": "Enfranchisement of Women",
+      "locator": "paragraph 29 (edition-specific)",
+      "position": 28,
+      "candidates_tried": [
+        {
+          "block_id": "pg73404:main:7c8eca33bd2dd37dd174",
+          "result": "accepted"
+        }
+      ]
+    },
+    {
+      "slot": "pg73404:main#4",
+      "stratum": "pg73404:main",
+      "bin": 3,
+      "author": "Harriet Taylor Mill",
+      "work": "Enfranchisement of Women",
+      "locator": "paragraph 44 (edition-specific)",
+      "position": 43,
+      "candidates_tried": [
+        {
+          "block_id": "pg73404:main:143459de5086a338cd47",
+          "result": "accepted"
+        }
+      ]
+    },
+    {
+      "slot": "pg73404:main#fp1",
+      "stratum": "pg73404:main",
+      "bin": 0,
+      "author": "Harriet Taylor Mill",
+      "work": "Enfranchisement of Women",
+      "locator": "paragraph 38 (edition-specific)",
+      "position": 37,
+      "candidates_tried": [
+        {
+          "block_id": "pg73404:main:ce998cb50321118bf062",
+          "result": "discarded",
+          "failed": [
+            "HC7"
+          ]
+        },
+        {
+          "block_id": "pg73404:main:af0dc0e4d7f72012c4c3",
+          "result": "discarded",
+          "failed": [
+            "HC4"
+          ]
+        },
+        {
+          "block_id": "pg73404:main:bec14a147fc17db46ae4",
+          "result": "discarded",
+          "failed": [
+            "neighbor"
+          ]
+        }
+      ]
+    }
+  ],
+  "drafter_model": "openai:gpt-4.1",
+  "attribution_model": "anthropic:claude-opus-5-5",
+  "prompt_hashes": {
+    "drafter_v2": "f5eee72c09180f65d9261dc893a87a0fcae14a8c00df4ebbc90f919da5625e5e",
+    "drafter_false_premise_v2": "4925ff8fb70097ccb4b435255359530cc701bbb5af167303332e445edbcbdc43",
+    "attribution_v1": "7c0c23fe1c304ec39cf99c63e511f8b74210253a9cca52848b94d71b280c7086"
+  },
+  "timings": {
+    "elapsed_s": 37.913
+  },
+  "discard_counts": {
+    "HC7": 1,
+    "HC4": 1,
+    "neighbor": 1
+  },
+  "status": "complete",
+  "filled": 4,
+  "unfilled": [
+    "pg73404:main#fp1"
+  ],
+  "warnings": []
+}
