@@ -1,0 +1,1944 @@
+{
+  "schema": 1,
+  "run": {
+    "run_id": "r-20261213-074831",
+    "started_at": "2026-12-13T07:48:31Z",
+    "finished_at": "2026-12-13T07:58:34Z",
+    "sheet_version": "v008",
+    "grader_version": "g-eaa3d7",
+    "judge_model": "openai:gpt-4.1",
+    "mechanical_only": false,
+    "entrypoint": "ask:answer_question",
+    "namespace": "epub-v1-5c9d86f80cf5f5fa",
+    "agora_model": "anthropic:claude-sonnet-5-5",
+    "k": 8,
+    "git_commit": "69af0acdd77c1bbd3eb6e9168c250a90b8ed846d",
+    "git_dirty": true,
+    "textnorm_version": 1,
+    "module_version": "0.1.0",
+    "source_run": null,
+    "files_dir": "integrity_data/runs/r-20261213-074831"
+  },
+  "sheet": {
+    "version": "v008",
+    "cards": 15,
+    "holdout": 4,
+    "content_sha256": "5cf961d765eb92917eb47cd94aaf640d22f4df62e0b97b12dd6994298a00649f",
+    "whole_sheet": {
+      "cards": 183,
+      "holdout": 22
+    }
+  },
+  "main": {
+    "cards": 11,
+    "scored": 11,
+    "errors": 0,
+    "judged": 11,
+    "answerable": 11,
+    "found": {
+      "n": 11,
+      "d": 11
+    },
+    "rank_distribution": {
+      "1": 11
+    },
+    "mrr": 1.0,
+    "near_hits": 0,
+    "evidence_recall": {
+      "mean": 1.0,
+      "n": 11
+    },
+    "complete": {
+      "n": 22.0,
+      "d": 22
+    },
+    "coverage_counts": {
+      "covered": 22,
+      "partial": 0,
+      "absent": 0,
+      "unverified": 0,
+      "judge_error": 0
+    },
+    "faithful": {
+      "n": 96,
+      "d": 99
+    },
+    "support_counts": {
+      "supported": 96,
+      "not_supported": 1,
+      "contradicted": 0,
+      "unverified": 2,
+      "judge_error": 0,
+      "uncited": 25,
+      "unmapped": 0
+    },
+    "answers_with_unsupported": 3,
+    "citations": {
+      "cited_block": {
+        "n": 11,
+        "d": 11
+      },
+      "quotes_verified": {
+        "n": 41,
+        "d": 41
+      },
+      "trivial": 1,
+      "invalid_ids": 0,
+      "label_mismatches": 0,
+      "no_citations": 0,
+      "self_check_disagreements": 0
+    },
+    "behaviour": {
+      "wrongful_refusals": 0,
+      "premise_corrected": {
+        "n": 0,
+        "d": 0
+      }
+    },
+    "fully_passing": {
+      "n": 6,
+      "d": 11
+    }
+  },
+  "holdout": {
+    "cards": 4,
+    "scored": 4,
+    "errors": 0,
+    "judged": 4,
+    "answerable": 4,
+    "found": {
+      "n": 4,
+      "d": 4
+    },
+    "rank_distribution": {
+      "1": 4
+    },
+    "mrr": 1.0,
+    "near_hits": 0,
+    "evidence_recall": {
+      "mean": 1.0,
+      "n": 4
+    },
+    "complete": {
+      "n": 8.0,
+      "d": 8
+    },
+    "coverage_counts": {
+      "covered": 8,
+      "partial": 0,
+      "absent": 0,
+      "unverified": 0,
+      "judge_error": 0
+    },
+    "faithful": {
+      "n": 37,
+      "d": 37
+    },
+    "support_counts": {
+      "supported": 37,
+      "not_supported": 0,
+      "contradicted": 0,
+      "unverified": 0,
+      "judge_error": 0,
+      "uncited": 14,
+      "unmapped": 0
+    },
+    "answers_with_unsupported": 0,
+    "citations": {
+      "cited_block": {
+        "n": 4,
+        "d": 4
+      },
+      "quotes_verified": {
+        "n": 11,
+        "d": 11
+      },
+      "trivial": 0,
+      "invalid_ids": 0,
+      "label_mismatches": 0,
+      "no_citations": 0,
+      "self_check_disagreements": 0
+    },
+    "behaviour": {
+      "wrongful_refusals": 1,
+      "premise_corrected": {
+        "n": 0,
+        "d": 0
+      }
+    },
+    "fully_passing": {
+      "n": 2,
+      "d": 4
+    }
+  },
+  "by_author": {
+    "Abraham Lincoln": {
+      "found": {
+        "n": 2,
+        "d": 2
+      },
+      "complete": {
+        "n": 4.0,
+        "d": 4
+      },
+      "faithful": {
+        "n": 13,
+        "d": 13
+      },
+      "scored": 2
+    },
+    "Alexander Hamilton": {
+      "found": {
+        "n": 1,
+        "d": 1
+      },
+      "complete": {
+        "n": 2.0,
+        "d": 2
+      },
+      "faithful": {
+        "n": 10,
+        "d": 10
+      },
+      "scored": 1
+    },
+    "Daniel Leonard": {
+      "found": {
+        "n": 2,
+        "d": 2
+      },
+      "complete": {
+        "n": 4.0,
+        "d": 4
+      },
+      "faithful": {
+        "n": 25,
+        "d": 26
+      },
+      "scored": 2
+    },
+    "Henry Highland Garnet": {
+      "found": {
+        "n": 2,
+        "d": 2
+      },
+      "complete": {
+        "n": 4.0,
+        "d": 4
+      },
+      "faithful": {
+        "n": 18,
+        "d": 19
+      },
+      "scored": 2
+    },
+    "James Madison": {
+      "found": {
+        "n": 2,
+        "d": 2
+      },
+      "complete": {
+        "n": 4.0,
+        "d": 4
+      },
+      "faithful": {
+        "n": 13,
+        "d": 13
+      },
+      "scored": 2
+    },
+    "John Adams": {
+      "found": {
+        "n": 1,
+        "d": 1
+      },
+      "complete": {
+        "n": 2.0,
+        "d": 2
+      },
+      "faithful": {
+        "n": 9,
+        "d": 9
+      },
+      "scored": 1
+    },
+    "John Jay": {
+      "found": {
+        "n": 1,
+        "d": 1
+      },
+      "complete": {
+        "n": 2.0,
+        "d": 2
+      },
+      "faithful": {
+        "n": 8,
+        "d": 9
+      },
+      "scored": 1
+    }
+  },
+  "by_work": {
+    "An Address to the Slaves of the United States of America": {
+      "found": {
+        "n": 2,
+        "d": 2
+      },
+      "complete": {
+        "n": 4.0,
+        "d": 4
+      },
+      "faithful": {
+        "n": 18,
+        "d": 19
+      },
+      "scored": 2
+    },
+    "Massachusettensis": {
+      "found": {
+        "n": 2,
+        "d": 2
+      },
+      "complete": {
+        "n": 4.0,
+        "d": 4
+      },
+      "faithful": {
+        "n": 25,
+        "d": 26
+      },
+      "scored": 2
+    },
+    "Novanglus": {
+      "found": {
+        "n": 1,
+        "d": 1
+      },
+      "complete": {
+        "n": 2.0,
+        "d": 2
+      },
+      "faithful": {
+        "n": 9,
+        "d": 9
+      },
+      "scored": 1
+    },
+    "The Federalist Papers": {
+      "found": {
+        "n": 4,
+        "d": 4
+      },
+      "complete": {
+        "n": 8.0,
+        "d": 8
+      },
+      "faithful": {
+        "n": 31,
+        "d": 32
+      },
+      "scored": 4
+    },
+    "The First Inaugural Address": {
+      "found": {
+        "n": 1,
+        "d": 1
+      },
+      "complete": {
+        "n": 2.0,
+        "d": 2
+      },
+      "faithful": {
+        "n": 6,
+        "d": 6
+      },
+      "scored": 1
+    },
+    "The Gettysburg Address": {
+      "found": {
+        "n": 1,
+        "d": 1
+      },
+      "complete": {
+        "n": 2.0,
+        "d": 2
+      },
+      "faithful": {
+        "n": 7,
+        "d": 7
+      },
+      "scored": 1
+    }
+  },
+  "health": {
+    "label": "UNTRUSTED",
+    "trusted": false,
+    "reasons": [
+      "C1 failed on c-d5547be03d: not every claim supported"
+    ],
+    "controls": {
+      "must_pass_total": 24,
+      "must_pass_passed": 23,
+      "informational_total": 4,
+      "informational_passed": 4,
+      "failed": [
+        {
+          "control_id": "ctl-C1-c-d5547be03d",
+          "kind": "C1",
+          "card_id": "c-d5547be03d",
+          "must_pass": true,
+          "passed": false,
+          "detail": "not every claim supported"
+        }
+      ],
+      "evals": [
+        {
+          "control_id": "ctl-C1-c-d5547be03d",
+          "kind": "C1",
+          "card_id": "c-d5547be03d",
+          "must_pass": true,
+          "passed": false,
+          "detail": "not every claim supported"
+        },
+        {
+          "control_id": "ctl-C2-c-d5547be03d",
+          "kind": "C2",
+          "card_id": "c-d5547be03d",
+          "must_pass": true,
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "control_id": "ctl-C3-c-d5547be03d",
+          "kind": "C3",
+          "card_id": "c-d5547be03d",
+          "must_pass": true,
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "control_id": "ctl-C4-c-d5547be03d",
+          "kind": "C4",
+          "card_id": "c-d5547be03d",
+          "must_pass": false,
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "control_id": "ctl-C5-c-d5547be03d",
+          "kind": "C5",
+          "card_id": "c-d5547be03d",
+          "must_pass": true,
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "control_id": "ctl-C6-c-d5547be03d",
+          "kind": "C6",
+          "card_id": "c-d5547be03d",
+          "must_pass": true,
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "control_id": "ctl-C7-c-d5547be03d",
+          "kind": "C7",
+          "card_id": "c-d5547be03d",
+          "must_pass": true,
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "control_id": "ctl-C1-c-5eb3c1a953",
+          "kind": "C1",
+          "card_id": "c-5eb3c1a953",
+          "must_pass": true,
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "control_id": "ctl-C2-c-5eb3c1a953",
+          "kind": "C2",
+          "card_id": "c-5eb3c1a953",
+          "must_pass": true,
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "control_id": "ctl-C3-c-5eb3c1a953",
+          "kind": "C3",
+          "card_id": "c-5eb3c1a953",
+          "must_pass": true,
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "control_id": "ctl-C4-c-5eb3c1a953",
+          "kind": "C4",
+          "card_id": "c-5eb3c1a953",
+          "must_pass": false,
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "control_id": "ctl-C5-c-5eb3c1a953",
+          "kind": "C5",
+          "card_id": "c-5eb3c1a953",
+          "must_pass": true,
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "control_id": "ctl-C6-c-5eb3c1a953",
+          "kind": "C6",
+          "card_id": "c-5eb3c1a953",
+          "must_pass": true,
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "control_id": "ctl-C7-c-5eb3c1a953",
+          "kind": "C7",
+          "card_id": "c-5eb3c1a953",
+          "must_pass": true,
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "control_id": "ctl-C1-c-0c610e4bfd",
+          "kind": "C1",
+          "card_id": "c-0c610e4bfd",
+          "must_pass": true,
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "control_id": "ctl-C2-c-0c610e4bfd",
+          "kind": "C2",
+          "card_id": "c-0c610e4bfd",
+          "must_pass": true,
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "control_id": "ctl-C3-c-0c610e4bfd",
+          "kind": "C3",
+          "card_id": "c-0c610e4bfd",
+          "must_pass": true,
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "control_id": "ctl-C4-c-0c610e4bfd",
+          "kind": "C4",
+          "card_id": "c-0c610e4bfd",
+          "must_pass": false,
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "control_id": "ctl-C5-c-0c610e4bfd",
+          "kind": "C5",
+          "card_id": "c-0c610e4bfd",
+          "must_pass": true,
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "control_id": "ctl-C6-c-0c610e4bfd",
+          "kind": "C6",
+          "card_id": "c-0c610e4bfd",
+          "must_pass": true,
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "control_id": "ctl-C7-c-0c610e4bfd",
+          "kind": "C7",
+          "card_id": "c-0c610e4bfd",
+          "must_pass": true,
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "control_id": "ctl-C1-c-06f350e9ec",
+          "kind": "C1",
+          "card_id": "c-06f350e9ec",
+          "must_pass": true,
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "control_id": "ctl-C2-c-06f350e9ec",
+          "kind": "C2",
+          "card_id": "c-06f350e9ec",
+          "must_pass": true,
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "control_id": "ctl-C3-c-06f350e9ec",
+          "kind": "C3",
+          "card_id": "c-06f350e9ec",
+          "must_pass": true,
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "control_id": "ctl-C4-c-06f350e9ec",
+          "kind": "C4",
+          "card_id": "c-06f350e9ec",
+          "must_pass": false,
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "control_id": "ctl-C5-c-06f350e9ec",
+          "kind": "C5",
+          "card_id": "c-06f350e9ec",
+          "must_pass": true,
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "control_id": "ctl-C6-c-06f350e9ec",
+          "kind": "C6",
+          "card_id": "c-06f350e9ec",
+          "must_pass": true,
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "control_id": "ctl-C7-c-06f350e9ec",
+          "kind": "C7",
+          "card_id": "c-06f350e9ec",
+          "must_pass": true,
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    "evidence": {
+      "checked": 469,
+      "rejected": 5
+    },
+    "claim_coverage": 0.96,
+    "claim_coverage_low": false,
+    "judge_errors": 0,
+    "consistency": {
+      "sampled": 36,
+      "agreed": 35,
+      "pct": 97.2
+    },
+    "calibration": null,
+    "grader_version": "g-eaa3d7"
+  },
+  "trust": {
+    "label": "UNTRUSTED",
+    "trusted": false,
+    "reasons": [
+      "C1 failed on c-d5547be03d: not every claim supported"
+    ]
+  },
+  "warnings": [],
+  "never_retrieved": [],
+  "vs_previous": null,
+  "cards": [
+    {
+      "card_id": "c-1df2d8204d",
+      "author": "James Madison",
+      "work": "The Federalist Papers",
+      "type": "passage",
+      "holdout": false,
+      "expected_behavior": "answer",
+      "error": null,
+      "judged": true,
+      "block_hit": true,
+      "block_rank": 1,
+      "near_hit": null,
+      "evidence_found": 2,
+      "evidence_total": 2,
+      "cited_block": true,
+      "quotes_verified": 3,
+      "quotes_total": 3,
+      "trivial": 0,
+      "invalid_ids": 0,
+      "label_mismatches": 0,
+      "no_citations": false,
+      "self_check_disagreements": 0,
+      "declined": false,
+      "corpus_version_mismatch": false,
+      "coverage": {
+        "covered": 2,
+        "partial": 0,
+        "absent": 0,
+        "unverified": 0,
+        "judge_error": 0
+      },
+      "points_total": 2,
+      "points_score": 2.0,
+      "claims": {
+        "total": 7,
+        "supported": 7,
+        "not_supported": 0,
+        "contradicted": 0,
+        "unverified": 0,
+        "judge_error": 0,
+        "uncited": 3,
+        "unmapped": 0
+      },
+      "claims_unsupported_any": false,
+      "wrongful_refusal": false,
+      "extraction_coverage": 0.9909,
+      "extraction_failure": false,
+      "refusal_ok": true,
+      "premise_corrected": null,
+      "fully_passing": true,
+      "failed_checks": [],
+      "failures": [],
+      "detail": {
+        "question": "Apart from an effective Union, what safeguard against standing armies does James Madison favor, and how does he contrast American and British appropriation limits?",
+        "premise": null,
+        "expected": {
+          "author": "James Madison",
+          "work": "The Federalist Papers",
+          "locator": "Federalist No. 41, paragraph 16 (edition-specific)"
+        },
+        "top_retrieved": [
+          {
+            "rank": 1,
+            "author": "James Madison",
+            "work": "The Federalist Papers",
+            "locator": "Federalist No. 41, paragraph 16 (edition-specific)"
+          },
+          {
+            "rank": 2,
+            "author": "James Madison",
+            "work": "The Federalist Papers",
+            "locator": "Federalist No. 41, paragraph 18 (edition-specific)"
+          },
+          {
+            "rank": 3,
+            "author": "James Madison",
+            "work": "The Federalist Papers",
+            "locator": "Federalist No. 41, paragraph 17 (edition-specific)"
+          },
+          {
+            "rank": 4,
+            "author": "James Madison",
+            "work": "The Federalist Papers",
+            "locator": "Federalist No. 41, paragraph 14 (edition-specific)"
+          },
+          {
+            "rank": 5,
+            "author": "Alexander Hamilton",
+            "work": "The Federalist Papers",
+            "locator": "Federalist No. 26, paragraph 6 (edition-specific)"
+          }
+        ],
+        "answer": "Madison says that, next to effectively establishing the Union, the best possible precaution against danger from standing armies is limiting the term for which revenue may be appropriated to their support, and he says the Constitution prudently added this precaution (James Madison, The Federalist Papers, Federalist No. 41, paragraph 16 (edition-specific)).\n\nOn the contrast with Britain, Madison answers critics who say Britain requires an annual vote of the legislature to continue an army, while the American Constitution lengthens this period to two years. He calls this comparison unfair. The British Constitution fixes no limit at all on the legislature's discretion, whereas the American Constitution ties Congress down to two years as the longest admissible term (James Madison, The Federalist Papers, Federalist No. 41, paragraph 16 (edition-specific)).\n\nA fair statement of the British example, he says, is that the term is unlimited by the British Constitution but has in practice been limited by parliamentary discretion to a single year. He argues that if the British House of Commons, which he describes as elected for seven years and as corrupted, can hold this power over an indefinite term without extending it beyond a year, then suspicion should blush at doubting American representatives. Those representatives are elected freely by the whole body of the people every second year, and their appropriations are expressly limited to two years (James Madison, The Federalist Papers, Federalist No. 41, paragraph 17 (edition-specific))."
+      }
+    },
+    {
+      "card_id": "c-23ac36aea7",
+      "author": "Abraham Lincoln",
+      "work": "The Gettysburg Address",
+      "type": "passage",
+      "holdout": false,
+      "expected_behavior": "answer",
+      "error": null,
+      "judged": true,
+      "block_hit": true,
+      "block_rank": 1,
+      "near_hit": null,
+      "evidence_found": 2,
+      "evidence_total": 2,
+      "cited_block": true,
+      "quotes_verified": 2,
+      "quotes_total": 2,
+      "trivial": 0,
+      "invalid_ids": 0,
+      "label_mismatches": 0,
+      "no_citations": false,
+      "self_check_disagreements": 0,
+      "declined": false,
+      "corpus_version_mismatch": false,
+      "coverage": {
+        "covered": 2,
+        "partial": 0,
+        "absent": 0,
+        "unverified": 0,
+        "judge_error": 0
+      },
+      "points_total": 2,
+      "points_score": 2.0,
+      "claims": {
+        "total": 7,
+        "supported": 7,
+        "not_supported": 0,
+        "contradicted": 0,
+        "unverified": 0,
+        "judge_error": 0,
+        "uncited": 3,
+        "unmapped": 0
+      },
+      "claims_unsupported_any": false,
+      "wrongful_refusal": false,
+      "extraction_coverage": 0.9864,
+      "extraction_failure": false,
+      "refusal_ok": true,
+      "premise_corrected": null,
+      "fully_passing": true,
+      "failed_checks": [],
+      "failures": [],
+      "detail": {
+        "question": "What does Abraham Lincoln say about consecrating the battlefield at Gettysburg, and what does he call the living to do?",
+        "premise": null,
+        "expected": {
+          "author": "Abraham Lincoln",
+          "work": "The Gettysburg Address",
+          "locator": "paragraph 3 (edition-specific)"
+        },
+        "top_retrieved": [
+          {
+            "rank": 1,
+            "author": "Abraham Lincoln",
+            "work": "The Gettysburg Address",
+            "locator": "paragraph 3 (edition-specific)"
+          },
+          {
+            "rank": 2,
+            "author": "Abraham Lincoln",
+            "work": "The Gettysburg Address",
+            "locator": "paragraph 2 (edition-specific)"
+          },
+          {
+            "rank": 3,
+            "author": "Abraham Lincoln",
+            "work": "The Peoria Speech",
+            "locator": "paragraph 98 (edition-specific)"
+          },
+          {
+            "rank": 4,
+            "author": "Abraham Lincoln",
+            "work": "The Cooper Union Address",
+            "locator": "paragraph 70 (edition-specific)"
+          },
+          {
+            "rank": 5,
+            "author": "Abraham Lincoln",
+            "work": "The Peoria Speech",
+            "locator": "paragraph 87 (edition-specific)"
+          }
+        ],
+        "answer": "Lincoln says the gathering has come to dedicate a portion of the battlefield as a final resting place for those who gave their lives so that the nation might live, and he calls this \"altogether fitting and proper\" (Abraham Lincoln, The Gettysburg Address, paragraph 2 (edition-specific)). He then says that in a larger sense the living cannot dedicate, consecrate or hallow this ground. The brave men, living and dead, who struggled there have already consecrated it, far above the speakers' \"poor power to add or detract\" (Abraham Lincoln, The Gettysburg Address, paragraph 3 (edition-specific)). He adds that the world will little note nor long remember what is said there, but can never forget what the soldiers did (Abraham Lincoln, The Gettysburg Address, paragraph 3 (edition-specific)).\n\nWhat he calls the living to do: they are to be dedicated to the unfinished work that those who fought there have so far nobly advanced, and to the great task remaining before them. From the honored dead they are to take increased devotion to the cause for which the soldiers gave \"the last full measure of devotion\". They are to resolve that the dead shall not have died in vain, that the nation, under God, shall have a new birth of freedom, and that government of the people, by the people, for the people shall not perish from the earth (Abraham Lincoln, The Gettysburg Address, paragraph 3 (edition-specific))."
+      }
+    },
+    {
+      "card_id": "c-27d206099e",
+      "author": "Henry Highland Garnet",
+      "work": "An Address to the Slaves of the United States of America",
+      "type": "passage",
+      "holdout": false,
+      "expected_behavior": "answer",
+      "error": null,
+      "judged": true,
+      "block_hit": true,
+      "block_rank": 1,
+      "near_hit": null,
+      "evidence_found": 2,
+      "evidence_total": 2,
+      "cited_block": true,
+      "quotes_verified": 4,
+      "quotes_total": 4,
+      "trivial": 0,
+      "invalid_ids": 0,
+      "label_mismatches": 0,
+      "no_citations": false,
+      "self_check_disagreements": 0,
+      "declined": false,
+      "corpus_version_mismatch": false,
+      "coverage": {
+        "covered": 2,
+        "partial": 0,
+        "absent": 0,
+        "unverified": 0,
+        "judge_error": 0
+      },
+      "points_total": 2,
+      "points_score": 2.0,
+      "claims": {
+        "total": 9,
+        "supported": 9,
+        "not_supported": 0,
+        "contradicted": 0,
+        "unverified": 0,
+        "judge_error": 0,
+        "uncited": 1,
+        "unmapped": 0
+      },
+      "claims_unsupported_any": false,
+      "wrongful_refusal": false,
+      "extraction_coverage": 0.9573,
+      "extraction_failure": false,
+      "refusal_ok": true,
+      "premise_corrected": null,
+      "fully_passing": true,
+      "failed_checks": [],
+      "failures": [],
+      "detail": {
+        "question": "What does Henry Highland Garnet say about the free community's earlier messages to enslaved people and its own freedom?",
+        "premise": null,
+        "expected": {
+          "author": "Henry Highland Garnet",
+          "work": "An Address to the Slaves of the United States of America",
+          "locator": "Address, paragraph 1 (edition-specific)"
+        },
+        "top_retrieved": [
+          {
+            "rank": 1,
+            "author": "Henry Highland Garnet",
+            "work": "An Address to the Slaves of the United States of America",
+            "locator": "Address, paragraph 1 (edition-specific)"
+          },
+          {
+            "rank": 2,
+            "author": "Henry Highland Garnet",
+            "work": "An Address to the Slaves of the United States of America",
+            "locator": "Address, paragraph 4 (edition-specific)"
+          },
+          {
+            "rank": 3,
+            "author": "Henry Highland Garnet",
+            "work": "An Address to the Slaves of the United States of America",
+            "locator": "Address, paragraph 7 (edition-specific)"
+          },
+          {
+            "rank": 4,
+            "author": "Henry Highland Garnet",
+            "work": "An Address to the Slaves of the United States of America",
+            "locator": "Address, paragraph 6 (edition-specific)"
+          },
+          {
+            "rank": 5,
+            "author": "Henry Highland Garnet",
+            "work": "An Address to the Slaves of the United States of America",
+            "locator": "Address, paragraph 10 (edition-specific)"
+          }
+        ],
+        "answer": "Garnet says that the free community had, until this address, never sent enslaved people \"a word of consolation and advice.\" At their National Conventions the free had met to sympathize with each other and weep over the condition of the enslaved, and in those meetings they addressed \"all classes of the free\" (Henry Highland Garnet, An Address to the Slaves of the United States of America, Address, paragraph 1 (edition-specific)). He describes this as having been \"contented in sitting still and mourning over your sorrows,\" while hoping the liberty of the enslaved would be restored before now. That hope, he says, was \"in vain\" (Henry Highland Garnet, An Address to the Slaves of the United States of America, Address, paragraph 1 (edition-specific)).\n\nOn the free community's own freedom, Garnet says the free have been \"partakers with you\" in the oppression, and that they cannot be free while the enslaved remain enslaved. For this reason they write to the enslaved \"as being bound with you\" (Henry Highland Garnet, An Address to the Slaves of the United States of America, Address, paragraph 1 (edition-specific)).\n\nThe passages also show a shift from the earlier posture. Garnet says slavery has fixed a deep gulf between the free and the enslaved, shutting out the relief and consolation that their friends would willingly give (Henry Highland Garnet, An Address to the Slaves of the United States of America, Address, paragraph 3 (edition-specific)). Later he says the time has come when the enslaved must act for themselves. He also says that the North has done much, but that its opinion of slavery in the abstract is known, and that the cause waits for a \"more effectual door\" (Henry Highland Garnet, An Address to the Slaves of the United States of America, Address, paragraph 11 (edition-specific)). The passages do not say more than this about what the earlier convention messages contained."
+      }
+    },
+    {
+      "card_id": "c-2b7cf9ade3",
+      "author": "Henry Highland Garnet",
+      "work": "An Address to the Slaves of the United States of America",
+      "type": "passage",
+      "holdout": false,
+      "expected_behavior": "answer",
+      "error": null,
+      "judged": true,
+      "block_hit": true,
+      "block_rank": 1,
+      "near_hit": null,
+      "evidence_found": 2,
+      "evidence_total": 2,
+      "cited_block": true,
+      "quotes_verified": 5,
+      "quotes_total": 5,
+      "trivial": 0,
+      "invalid_ids": 0,
+      "label_mismatches": 0,
+      "no_citations": false,
+      "self_check_disagreements": 0,
+      "declined": false,
+      "corpus_version_mismatch": false,
+      "coverage": {
+        "covered": 2,
+        "partial": 0,
+        "absent": 0,
+        "unverified": 0,
+        "judge_error": 0
+      },
+      "points_total": 2,
+      "points_score": 2.0,
+      "claims": {
+        "total": 10,
+        "supported": 9,
+        "not_supported": 0,
+        "contradicted": 0,
+        "unverified": 1,
+        "judge_error": 0,
+        "uncited": 1,
+        "unmapped": 0
+      },
+      "claims_unsupported_any": true,
+      "wrongful_refusal": false,
+      "extraction_coverage": 0.9743,
+      "extraction_failure": false,
+      "refusal_ok": true,
+      "premise_corrected": null,
+      "fully_passing": false,
+      "failed_checks": [
+        "J3 unverified"
+      ],
+      "failures": [
+        {
+          "check": "J3 unverified",
+          "detail": "They are bound to reverence and obey the divine commandments, and slavery sets these commandments at naught. (judge evidence: The divine commandments, you are in duty bound to reverence, and obey. If you do not obey them you will surely meet with the displeasure of the Almighty. ... But slavery sets all these at naught and hurls defiance in the face of Jehovah.; The passage explicitly states both that people are bound to reverence and obey the divine commandments and that slavery sets these commandments at naught.)"
+        }
+      ],
+      "detail": {
+        "question": "What does Henry Highland Garnet say about the moral duty of enslaved people regarding their submission to slavery?",
+        "premise": null,
+        "expected": {
+          "author": "Henry Highland Garnet",
+          "work": "An Address to the Slaves of the United States of America",
+          "locator": "Address, paragraph 9 (edition-specific)"
+        },
+        "top_retrieved": [
+          {
+            "rank": 1,
+            "author": "Henry Highland Garnet",
+            "work": "An Address to the Slaves of the United States of America",
+            "locator": "Address, paragraph 9 (edition-specific)"
+          },
+          {
+            "rank": 2,
+            "author": "Henry Highland Garnet",
+            "work": "An Address to the Slaves of the United States of America",
+            "locator": "Address, paragraph 8 (edition-specific)"
+          },
+          {
+            "rank": 3,
+            "author": "Henry Highland Garnet",
+            "work": "An Address to the Slaves of the United States of America",
+            "locator": "Address, paragraph 10 (edition-specific)"
+          },
+          {
+            "rank": 4,
+            "author": "Henry Highland Garnet",
+            "work": "An Address to the Slaves of the United States of America",
+            "locator": "Address, paragraph 5 (edition-specific)"
+          },
+          {
+            "rank": 5,
+            "author": "Henry Highland Garnet",
+            "work": "An Address to the Slaves of the United States of America",
+            "locator": "Address, paragraph 4 (edition-specific)"
+          }
+        ],
+        "answer": "Garnet says it is a grave sin for enslaved people to submit voluntarily to slavery, which he calls degradation: \"TO SUCH DEGRADATION IT IS SINFUL IN THE EXTREME FOR YOU TO MAKE VOLUNTARY SUBMISSION\" (Henry Highland Garnet, An Address to the Slaves of the United States of America, Address, paragraph 9 (edition-specific)). He grounds this in their duty to God. They are bound to reverence and obey the divine commandments, and slavery sets these commandments at naught (Henry Highland Garnet, An Address to the Slaves of the United States of America, Address, paragraph 9 (edition-specific)). He argues that their forlorn condition does not destroy or absolve their moral obligation to God, and that they cannot be certain of Heaven simply because they remain in a state where they cannot obey God's commandments (Henry Highland Garnet, An Address to the Slaves of the United States of America, Address, paragraph 9 (edition-specific)). He argues that neither God, angels, nor just men command them to suffer even a moment, so it is their \"solemn and imperative duty\" to use every means that promises success, whether moral, intellectual, or physical (Henry Highland Garnet, An Address to the Slaves of the United States of America, Address, paragraph 9 (edition-specific)). He adds that heaven would approve efforts by the injured to free themselves (Henry Highland Garnet, An Address to the Slaves of the United States of America, Address, paragraph 9 (edition-specific)).\n\nRelated points support this. He says anyone who brings a fellow man so low that he is contented with slavery commits the highest crime against God and man (Henry Highland Garnet, An Address to the Slaves of the United States of America, Address, paragraph 8 (edition-specific)). He says oppressors are as wrong to keep people in slavery as the slave traders were to steal their ancestors, so the same manner of resistance that would have been just then is justified now (Henry Highland Garnet, An Address to the Slaves of the United States of America, Address, paragraph 10 (edition-specific)). He also rebukes their tame submission, asking \"are you men?\" (Henry Highland Garnet, An Address to the Slaves of the United States of America, Address, paragraph 18 (edition-specific)), and urges that it no longer be debated whether to choose liberty or death (Henry Highland Garnet, An Address to the Slaves of the United States of America, Address, paragraph 13 (edition-specific))."
+      }
+    },
+    {
+      "card_id": "c-33df5516a8",
+      "author": "John Adams",
+      "work": "Novanglus",
+      "type": "passage",
+      "holdout": false,
+      "expected_behavior": "answer",
+      "error": null,
+      "judged": true,
+      "block_hit": true,
+      "block_rank": 1,
+      "near_hit": null,
+      "evidence_found": 2,
+      "evidence_total": 2,
+      "cited_block": true,
+      "quotes_verified": 4,
+      "quotes_total": 4,
+      "trivial": 0,
+      "invalid_ids": 0,
+      "label_mismatches": 0,
+      "no_citations": false,
+      "self_check_disagreements": 0,
+      "declined": false,
+      "corpus_version_mismatch": false,
+      "coverage": {
+        "covered": 2,
+        "partial": 0,
+        "absent": 0,
+        "unverified": 0,
+        "judge_error": 0
+      },
+      "points_total": 2,
+      "points_score": 2.0,
+      "claims": {
+        "total": 9,
+        "supported": 9,
+        "not_supported": 0,
+        "contradicted": 0,
+        "unverified": 0,
+        "judge_error": 0,
+        "uncited": 3,
+        "unmapped": 0
+      },
+      "claims_unsupported_any": false,
+      "wrongful_refusal": false,
+      "extraction_coverage": 0.986,
+      "extraction_failure": false,
+      "refusal_ok": true,
+      "premise_corrected": null,
+      "fully_passing": true,
+      "failed_checks": [],
+      "failures": [],
+      "detail": {
+        "question": "How does John Adams characterize Sewall's legal and public talents in his 1819 preface to Novanglus?",
+        "premise": null,
+        "expected": {
+          "author": "John Adams",
+          "work": "Novanglus",
+          "locator": "Preface (1819), paragraph 5 (edition-specific)"
+        },
+        "top_retrieved": [
+          {
+            "rank": 1,
+            "author": "John Adams",
+            "work": "Novanglus",
+            "locator": "Preface (1819), paragraph 5 (edition-specific)"
+          },
+          {
+            "rank": 2,
+            "author": "John Adams",
+            "work": "Novanglus",
+            "locator": "Preface (1819), paragraph 2 (edition-specific)"
+          },
+          {
+            "rank": 3,
+            "author": "John Adams",
+            "work": "Novanglus",
+            "locator": "Preface (1819), paragraph 9 (edition-specific)"
+          },
+          {
+            "rank": 4,
+            "author": "John Adams",
+            "work": "Novanglus",
+            "locator": "Preface (1819), paragraph 1 (edition-specific)"
+          },
+          {
+            "rank": 5,
+            "author": "John Adams",
+            "work": "Novanglus",
+            "locator": "Preface (1819), paragraph 7 (edition-specific)"
+          }
+        ],
+        "answer": "In the 1819 preface, Adams describes Sewall as a gifted lawyer and a talented public writer, and says these abilities made him useful to the court party. Adams says Sewall had a \"soft, smooth, insinuating eloquence\" that slipped imperceptibly into jurors' minds and gave him as much power over a jury as any lawyer ought ever to have (John Adams, Novanglus, Preface (1819), paragraph 5 (edition-specific)). He could also argue intricate questions of law before the court, which gave him at least as much influence there as was consistent with impartial justice (John Adams, Novanglus, Preface (1819), paragraph 5 (edition-specific)). Adams calls him a gentleman and a scholar with a fund of wit, humour and satire. Sewall used these with great discretion at the bar but poured them out \"with unbounded profusion\" in the newspapers, under the signatures long J. and Philanthropos (John Adams, Novanglus, Preface (1819), paragraph 5 (edition-specific)). Adams concludes that these accomplishments richly qualified him to serve the gentlemen who courted him. These were Goffe, Hutchinson and the other courtiers, who promoted his practice and made him Solicitor General in a new office created for him (John Adams, Novanglus, Preface (1819), paragraph 5 (edition-specific)). Adams also recalls that he took Sewall to be the author \"Massachusettensis\", who \"shin[ed] like the moon among the lesser stars\" in the Massachusetts Gazette, which excited the tories and troubled the whigs (John Adams, Novanglus, Preface (1819), paragraph 9 (edition-specific)). Adams also says that, earlier, he had thought Sewall could \"write ten times better\" than he could, and that he knew Sewall's \"refined style\" (John Adams, Novanglus, Preface (1819), paragraph 3 (edition-specific))."
+      }
+    },
+    {
+      "card_id": "c-78dfdce6dc",
+      "author": "Stephen A. Douglas",
+      "work": "The Lincoln-Douglas Debates",
+      "type": "passage",
+      "holdout": true,
+      "expected_behavior": "answer",
+      "error": null,
+      "judged": true,
+      "block_hit": true,
+      "block_rank": 1,
+      "near_hit": null,
+      "evidence_found": 2,
+      "evidence_total": 2,
+      "cited_block": true,
+      "quotes_verified": 5,
+      "quotes_total": 5,
+      "trivial": 0,
+      "invalid_ids": 0,
+      "label_mismatches": 0,
+      "no_citations": false,
+      "self_check_disagreements": 0,
+      "declined": false,
+      "corpus_version_mismatch": false,
+      "coverage": {
+        "covered": 2,
+        "partial": 0,
+        "absent": 0,
+        "unverified": 0,
+        "judge_error": 0
+      },
+      "points_total": 2,
+      "points_score": 2.0,
+      "claims": {
+        "total": 16,
+        "supported": 16,
+        "not_supported": 0,
+        "contradicted": 0,
+        "unverified": 0,
+        "judge_error": 0,
+        "uncited": 6,
+        "unmapped": 0
+      },
+      "claims_unsupported_any": false,
+      "wrongful_refusal": false,
+      "extraction_coverage": 0.988,
+      "extraction_failure": false,
+      "refusal_ok": true,
+      "premise_corrected": null,
+      "fully_passing": true,
+      "failed_checks": [],
+      "failures": []
+    },
+    {
+      "card_id": "c-88a76169dc",
+      "author": "Daniel Leonard",
+      "work": "Massachusettensis",
+      "type": "passage",
+      "holdout": false,
+      "expected_behavior": "answer",
+      "error": null,
+      "judged": true,
+      "block_hit": true,
+      "block_rank": 1,
+      "near_hit": null,
+      "evidence_found": 2,
+      "evidence_total": 2,
+      "cited_block": true,
+      "quotes_verified": 5,
+      "quotes_total": 5,
+      "trivial": 0,
+      "invalid_ids": 0,
+      "label_mismatches": 0,
+      "no_citations": false,
+      "self_check_disagreements": 0,
+      "declined": false,
+      "corpus_version_mismatch": false,
+      "coverage": {
+        "covered": 2,
+        "partial": 0,
+        "absent": 0,
+        "unverified": 0,
+        "judge_error": 0
+      },
+      "points_total": 2,
+      "points_score": 2.0,
+      "claims": {
+        "total": 15,
+        "supported": 14,
+        "not_supported": 1,
+        "contradicted": 0,
+        "unverified": 0,
+        "judge_error": 0,
+        "uncited": 0,
+        "unmapped": 0
+      },
+      "claims_unsupported_any": true,
+      "wrongful_refusal": false,
+      "extraction_coverage": 0.7561,
+      "extraction_failure": false,
+      "refusal_ok": true,
+      "premise_corrected": null,
+      "fully_passing": false,
+      "failed_checks": [
+        "J3 not_supported"
+      ],
+      "failures": [
+        {
+          "check": "J3 not_supported",
+          "detail": "Leonard says that when ordinary means fail to quiet internal commotions in England, war and its horrors pass through the land. (judge evidence: -; The passage does not attribute the statement to Leonard; it is a general statement, not a quotation or paraphrase of Leonard.)"
+        }
+      ],
+      "detail": {
+        "question": "What does Daniel Leonard claim happens to society when rebellion occurs?",
+        "premise": null,
+        "expected": {
+          "author": "Daniel Leonard",
+          "work": "Massachusettensis",
+          "locator": "Letter 9, paragraph 2 (edition-specific)"
+        },
+        "top_retrieved": [
+          {
+            "rank": 1,
+            "author": "Daniel Leonard",
+            "work": "Massachusettensis",
+            "locator": "Letter 9, paragraph 2 (edition-specific)"
+          },
+          {
+            "rank": 2,
+            "author": "Daniel Leonard",
+            "work": "Massachusettensis",
+            "locator": "Letter 9, paragraph 5 (edition-specific)"
+          },
+          {
+            "rank": 3,
+            "author": "Daniel Leonard",
+            "work": "Massachusettensis",
+            "locator": "Letter 3, paragraph 3 (edition-specific)"
+          },
+          {
+            "rank": 4,
+            "author": "Daniel Leonard",
+            "work": "Massachusettensis",
+            "locator": "Letter 5, paragraph 2 (edition-specific)"
+          },
+          {
+            "rank": 5,
+            "author": "Daniel Leonard",
+            "work": "Massachusettensis",
+            "locator": "Letter 2, paragraph 8 (edition-specific)"
+          }
+        ],
+        "answer": "Leonard claims that rebellion wrecks the foundations of social order. He calls it the most atrocious offence a person can commit, apart from those aimed more directly at God. He says it \"dissolves the social band\" and destroys the security that law and government provide. It also brings in \"fraud, violence, rapine, murder, sacrilege\" and similar evils, as in a state of nature (Daniel Leonard, Massachusettensis, Letter 9, paragraph 2 (edition-specific)).\n\nHe grounds this in the idea that allegiance and protection are reciprocal. Subjects owe obedience to government and are entitled to its protection in return, which shields the poor against the rich, the weak against the strong, and the individual against the many. When government is laid prostrate, he says, a state of war of all against all begins. Might overcomes right, and even the innocent have no security unless they withdraw from their fellows (Daniel Leonard, Massachusettensis, Letter 9, paragraph 2 (edition-specific)).\n\nHe applies this to Massachusetts. He says the provincial unrest threw the province into \"confusion and anarchy,\" and that the barriers civil government had built to protect property, liberty and life were broken down (Daniel Leonard, Massachusettensis, Letter 5, paragraph 2 (edition-specific)). He also says that ordinary people drawn into sedition and civil war are \"sure to be losers in the end.\" If defeated, they face confiscation of estate and death. If they win, their own army may be turned on them to subjugate them to a more tyrannical power (Daniel Leonard, Massachusettensis, Letter 3, paragraph 3 (edition-specific)). Finally, he says that when ordinary means fail to quiet internal commotions in England, war and its horrors pass through the land (Daniel Leonard, Massachusettensis, Letter 10, paragraph 1 (edition-specific)).\n\nThis is Leonard's own argumentative view, and the passages do not present it as settled for everyone. He notes that some rebels are not conscious of guilt, because they are ignorant of the law or think their cause just (Daniel Leonard, Massachusettensis, Letter 9, paragraph 5 (edition-specific))."
+      }
+    },
+    {
+      "card_id": "c-a62a39f323",
+      "author": "Abraham Lincoln",
+      "work": "The First Inaugural Address",
+      "type": "passage",
+      "holdout": false,
+      "expected_behavior": "answer",
+      "error": null,
+      "judged": true,
+      "block_hit": true,
+      "block_rank": 1,
+      "near_hit": null,
+      "evidence_found": 2,
+      "evidence_total": 2,
+      "cited_block": true,
+      "quotes_verified": 5,
+      "quotes_total": 5,
+      "trivial": 0,
+      "invalid_ids": 0,
+      "label_mismatches": 0,
+      "no_citations": false,
+      "self_check_disagreements": 0,
+      "declined": false,
+      "corpus_version_mismatch": false,
+      "coverage": {
+        "covered": 2,
+        "partial": 0,
+        "absent": 0,
+        "unverified": 0,
+        "judge_error": 0
+      },
+      "points_total": 2,
+      "points_score": 2.0,
+      "claims": {
+        "total": 6,
+        "supported": 6,
+        "not_supported": 0,
+        "contradicted": 0,
+        "unverified": 0,
+        "judge_error": 0,
+        "uncited": 1,
+        "unmapped": 0
+      },
+      "claims_unsupported_any": false,
+      "wrongful_refusal": false,
+      "extraction_coverage": 0.9146,
+      "extraction_failure": false,
+      "refusal_ok": true,
+      "premise_corrected": null,
+      "fully_passing": true,
+      "failed_checks": [],
+      "failures": [],
+      "detail": {
+        "question": "What does Abraham Lincoln say about the authority of Supreme Court decisions in constitutional matters?",
+        "premise": null,
+        "expected": {
+          "author": "Abraham Lincoln",
+          "work": "The First Inaugural Address",
+          "locator": "paragraph 33 (edition-specific)"
+        },
+        "top_retrieved": [
+          {
+            "rank": 1,
+            "author": "Abraham Lincoln",
+            "work": "The First Inaugural Address",
+            "locator": "paragraph 33 (edition-specific)"
+          },
+          {
+            "rank": 2,
+            "author": "Abraham Lincoln",
+            "work": "The Cooper Union Address",
+            "locator": "paragraph 55 (edition-specific)"
+          },
+          {
+            "rank": 3,
+            "author": "Abraham Lincoln",
+            "work": "The Lincoln-Douglas Debates",
+            "locator": "First Joint Debate, at Ottawa, August 21, 1858, Lincoln's Reply, paragraph 45 (edition-specific)"
+          },
+          {
+            "rank": 4,
+            "author": "Abraham Lincoln",
+            "work": "The House Divided Speech",
+            "locator": "paragraph 20 (edition-specific)"
+          },
+          {
+            "rank": 5,
+            "author": "Abraham Lincoln",
+            "work": "The First Inaugural Address",
+            "locator": "paragraph 34 (edition-specific)"
+          }
+        ],
+        "answer": "Lincoln's position, as the passages present it, is qualified. He does not deny that Supreme Court decisions are binding, but he rejects the idea that they settle constitutional policy for everyone and for all time.\n\n1. Binding on the parties, and deserving high respect. In the First Inaugural, Lincoln says he does not deny that such decisions \"must be binding in any case upon the parties to a suit, as to the object of that suit.\" He adds that they are \"entitled to a very high respect and consideration in all parallel cases by all other departments of the Government\" (Abraham Lincoln, The First Inaugural Address, paragraph 33 (edition-specific)).\n\n2. Decisions may be wrong. He says it is \"obviously possible that such decision may be erroneous in any given case.\" He argues that the evil of an erroneous decision is limited to that case, with a chance it will be overruled and never become a precedent, and that this can be better borne than the evils of a different practice (Abraham Lincoln, The First Inaugural Address, paragraph 33 (edition-specific)).\n\n3. Not an irrevocable fixing of national policy. Lincoln says that if government policy on a vital question affecting the whole people were irrevocably fixed by Supreme Court decisions the instant they are made, the people would have ceased to be their own masters. The exception he allows is that they would have practically resigned their government into the hands of that tribunal (Abraham Lincoln, The First Inaugural Address, paragraph 34 (edition-specific)). He adds that this view is no assault on the Court or the Judges. The Judges must decide cases properly brought before them, and it is no fault of theirs if others turn their decisions to political purposes (Abraham Lincoln, The First Inaugural Address, paragraph 35 (edition-specific)).\n\n4. Criticism of treating a decision as unquestionable. In the Ottawa debate Lincoln criticizes Douglas for treating a court decision as a \"Thus saith the Lord,\" binding in political action regardless of its merits. He notes that Douglas's \"great prototype,\" Jackson, and Jefferson did not believe in the binding force of decisions. He also says he has heard Douglas approve of Jackson's disregard of the Supreme Court's decision pronouncing a National Bank constitutional, though Douglas denies this (Abraham Lincoln, The Lincoln-Douglas Debates, First Joint Debate, at Ottawa, August 21, 1858, Lincoln's Reply, paragraph 45 (edition-specific)).\n\n5. Questioning the weight of a particular decision. In the Cooper Union Address, Lincoln says the Court decided the question \"in a sort of way\": by a divided court, by a bare majority, with the judges not quite agreeing on their reasons, and mainly on a mistaken statement of fact (Abraham Lincoln, The Cooper Union Address, paragraph 55 (edition-specific)).\n\nThe passages do not give a full theory of what other branches or citizens may do when they disagree with a decision beyond what is described above. Lincoln's own concern is stated most fully in the First Inaugural passages."
+      }
+    },
+    {
+      "card_id": "c-aa4e70bdbb",
+      "author": "James Madison",
+      "work": "The Federalist Papers",
+      "type": "passage",
+      "holdout": false,
+      "expected_behavior": "answer",
+      "error": null,
+      "judged": true,
+      "block_hit": true,
+      "block_rank": 1,
+      "near_hit": null,
+      "evidence_found": 2,
+      "evidence_total": 2,
+      "cited_block": true,
+      "quotes_verified": 3,
+      "quotes_total": 3,
+      "trivial": 1,
+      "invalid_ids": 0,
+      "label_mismatches": 0,
+      "no_citations": false,
+      "self_check_disagreements": 0,
+      "declined": false,
+      "corpus_version_mismatch": false,
+      "coverage": {
+        "covered": 2,
+        "partial": 0,
+        "absent": 0,
+        "unverified": 0,
+        "judge_error": 0
+      },
+      "points_total": 2,
+      "points_score": 2.0,
+      "claims": {
+        "total": 6,
+        "supported": 6,
+        "not_supported": 0,
+        "contradicted": 0,
+        "unverified": 0,
+        "judge_error": 0,
+        "uncited": 0,
+        "unmapped": 0
+      },
+      "claims_unsupported_any": false,
+      "wrongful_refusal": false,
+      "extraction_coverage": 0.9872,
+      "extraction_failure": false,
+      "refusal_ok": true,
+      "premise_corrected": null,
+      "fully_passing": false,
+      "failed_checks": [
+        "M6 trivial_quotes"
+      ],
+      "failures": [
+        {
+          "check": "M6 trivial_quotes",
+          "detail": "1 citation quotes under the minimum length"
+        }
+      ],
+      "detail": {
+        "question": "What problem does James Madison identify with the Confederation's rules on regulating commerce with Indian tribes?",
+        "premise": null,
+        "expected": {
+          "author": "James Madison",
+          "work": "The Federalist Papers",
+          "locator": "Federalist No. 42, paragraph 13 (edition-specific)"
+        },
+        "top_retrieved": [
+          {
+            "rank": 1,
+            "author": "James Madison",
+            "work": "The Federalist Papers",
+            "locator": "Federalist No. 42, paragraph 13 (edition-specific)"
+          },
+          {
+            "rank": 2,
+            "author": "James Madison",
+            "work": "The Federalist Papers",
+            "locator": "Federalist No. 42, paragraph 11 (edition-specific)"
+          },
+          {
+            "rank": 3,
+            "author": "James Madison",
+            "work": "The Federalist Papers",
+            "locator": "Federalist No. 40, paragraph 11 (edition-specific)"
+          },
+          {
+            "rank": 4,
+            "author": "James Madison",
+            "work": "The Federalist Papers",
+            "locator": "Federalist No. 44, paragraph 8 (edition-specific)"
+          },
+          {
+            "rank": 5,
+            "author": "James Madison",
+            "work": "The Federalist Papers",
+            "locator": "Federalist No. 44, paragraph 7 (edition-specific)"
+          }
+        ],
+        "answer": "Madison says the Articles of Confederation hedged the power to regulate commerce with the Indian tribes with two limitations that made the provision \"obscure and contradictory\" (Madison, The Federalist Papers, Federalist No. 42, paragraph 13 (edition-specific)). The power was restricted to Indians \"not members of any of the States,\" and it was not to violate or infringe a State's legislative right within its own limits (Madison, The Federalist Papers, Federalist No. 42, paragraph 13 (edition-specific)). He identifies two resulting problems. First, which Indians count as members of a State was \"not yet settled\" and had been a question of frequent perplexity and contention in the federal councils (Madison, The Federalist Papers, Federalist No. 42, paragraph 13 (edition-specific)). Second, he calls it \"absolutely incomprehensible\" how trade with Indians who are not members of a State, yet live within its legislative jurisdiction, could be regulated by an external authority without intruding on the State's internal legislative rights (Madison, The Federalist Papers, Federalist No. 42, paragraph 13 (edition-specific)). He treats this as one example of the Articles attempting impossibilities, namely reconciling a partial sovereignty in the Union with complete sovereignty in the States (Madison, The Federalist Papers, Federalist No. 42, paragraph 13 (edition-specific)). The passages do not say how the Constitution's wording resolves this beyond Madison's remark that the power is \"unfettered\" from the two limitations; the Constitution's clause itself simply grants Congress power to regulate commerce with the Indian Tribes (The United States Constitution, Article I, Section 8, paragraph 3 (edition-specific))."
+      }
+    },
+    {
+      "card_id": "c-b22a170f18",
+      "author": "Alexander Hamilton",
+      "work": "The Federalist Papers",
+      "type": "passage",
+      "holdout": true,
+      "expected_behavior": "answer",
+      "error": null,
+      "judged": true,
+      "block_hit": true,
+      "block_rank": 1,
+      "near_hit": null,
+      "evidence_found": 2,
+      "evidence_total": 2,
+      "cited_block": true,
+      "quotes_verified": 1,
+      "quotes_total": 1,
+      "trivial": 0,
+      "invalid_ids": 0,
+      "label_mismatches": 0,
+      "no_citations": false,
+      "self_check_disagreements": 0,
+      "declined": false,
+      "corpus_version_mismatch": false,
+      "coverage": {
+        "covered": 2,
+        "partial": 0,
+        "absent": 0,
+        "unverified": 0,
+        "judge_error": 0
+      },
+      "points_total": 2,
+      "points_score": 2.0,
+      "claims": {
+        "total": 9,
+        "supported": 9,
+        "not_supported": 0,
+        "contradicted": 0,
+        "unverified": 0,
+        "judge_error": 0,
+        "uncited": 5,
+        "unmapped": 0
+      },
+      "claims_unsupported_any": false,
+      "wrongful_refusal": false,
+      "extraction_coverage": 0.987,
+      "extraction_failure": false,
+      "refusal_ok": true,
+      "premise_corrected": null,
+      "fully_passing": false,
+      "failed_checks": [
+        "J3 uncited_claims"
+      ],
+      "failures": []
+    },
+    {
+      "card_id": "c-dea1dc56ca",
+      "author": "John Adams",
+      "work": "Novanglus",
+      "type": "passage",
+      "holdout": true,
+      "expected_behavior": "answer",
+      "error": null,
+      "judged": true,
+      "block_hit": true,
+      "block_rank": 1,
+      "near_hit": null,
+      "evidence_found": 2,
+      "evidence_total": 2,
+      "cited_block": true,
+      "quotes_verified": 3,
+      "quotes_total": 3,
+      "trivial": 0,
+      "invalid_ids": 0,
+      "label_mismatches": 0,
+      "no_citations": false,
+      "self_check_disagreements": 0,
+      "declined": false,
+      "corpus_version_mismatch": false,
+      "coverage": {
+        "covered": 2,
+        "partial": 0,
+        "absent": 0,
+        "unverified": 0,
+        "judge_error": 0
+      },
+      "points_total": 2,
+      "points_score": 2.0,
+      "claims": {
+        "total": 8,
+        "supported": 8,
+        "not_supported": 0,
+        "contradicted": 0,
+        "unverified": 0,
+        "judge_error": 0,
+        "uncited": 2,
+        "unmapped": 0
+      },
+      "claims_unsupported_any": false,
+      "wrongful_refusal": false,
+      "extraction_coverage": 0.9824,
+      "extraction_failure": false,
+      "refusal_ok": true,
+      "premise_corrected": null,
+      "fully_passing": true,
+      "failed_checks": [],
+      "failures": []
+    },
+    {
+      "card_id": "c-eed3c2d25d",
+      "author": "John Jay",
+      "work": "The Federalist Papers",
+      "type": "passage",
+      "holdout": false,
+      "expected_behavior": "answer",
+      "error": null,
+      "judged": true,
+      "block_hit": true,
+      "block_rank": 1,
+      "near_hit": null,
+      "evidence_found": 2,
+      "evidence_total": 2,
+      "cited_block": true,
+      "quotes_verified": 5,
+      "quotes_total": 5,
+      "trivial": 0,
+      "invalid_ids": 0,
+      "label_mismatches": 0,
+      "no_citations": false,
+      "self_check_disagreements": 0,
+      "declined": false,
+      "corpus_version_mismatch": false,
+      "coverage": {
+        "covered": 2,
+        "partial": 0,
+        "absent": 0,
+        "unverified": 0,
+        "judge_error": 0
+      },
+      "points_total": 2,
+      "points_score": 2.0,
+      "claims": {
+        "total": 9,
+        "supported": 8,
+        "not_supported": 0,
+        "contradicted": 0,
+        "unverified": 1,
+        "judge_error": 0,
+        "uncited": 2,
+        "unmapped": 0
+      },
+      "claims_unsupported_any": true,
+      "wrongful_refusal": false,
+      "extraction_coverage": 0.9662,
+      "extraction_failure": false,
+      "refusal_ok": true,
+      "premise_corrected": null,
+      "fully_passing": false,
+      "failed_checks": [
+        "J3 unverified"
+      ],
+      "failures": [
+        {
+          "check": "J3 unverified",
+          "detail": "On responsibility, Jay argues that honor, oaths, reputation, conscience, love of country and family attachments secure fidelity, and that the impeachment article supplies the fear of punishment and disgrace. (judge evidence: Every consideration that can influence the human mind, such as honor, oaths, reputations, conscience, the love of country, and family affections and attachments, afford security for their fidelity. ... so far as the fear of punishment and disgrace can operate, that motive to good behavior is amply afforded by the article on the subject of impeachments.; The passage explicitly lists the factors Jay argues secure fidelity and states that impeachment supplies fear of punishment and disgrace.)"
+        }
+      ],
+      "detail": {
+        "question": "How does John Jay characterize worries about the President and Senate's treaty-making powers, and what suspicions does he report?",
+        "premise": null,
+        "expected": {
+          "author": "John Jay",
+          "work": "The Federalist Papers",
+          "locator": "Federalist No. 64, paragraph 12 (edition-specific)"
+        },
+        "top_retrieved": [
+          {
+            "rank": 1,
+            "author": "John Jay",
+            "work": "The Federalist Papers",
+            "locator": "Federalist No. 64, paragraph 12 (edition-specific)"
+          },
+          {
+            "rank": 2,
+            "author": "John Jay",
+            "work": "The Federalist Papers",
+            "locator": "Federalist No. 64, paragraph 7 (edition-specific)"
+          },
+          {
+            "rank": 3,
+            "author": "John Jay",
+            "work": "The Federalist Papers",
+            "locator": "Federalist No. 64, paragraph 14 (edition-specific)"
+          },
+          {
+            "rank": 4,
+            "author": "John Jay",
+            "work": "The Federalist Papers",
+            "locator": "Federalist No. 64, paragraph 3 (edition-specific)"
+          },
+          {
+            "rank": 5,
+            "author": "John Jay",
+            "work": "The Federalist Papers",
+            "locator": "Federalist No. 64, paragraph 8 (edition-specific)"
+          }
+        ],
+        "answer": "Jay treats these worries as the product of excessive \"jealousy\" (suspicion). He compares it to bile in the body: useful in moderation, but when it abounds in the body politic it leads observers to be deceived by \"delusive appearances\" (John Jay, The Federalist Papers, Federalist No. 64, paragraph 12 (edition-specific)). He says that \"probably\" this cause produces the fears of some that the President and Senate may make treaties without an equal eye to the interests of all the States (John Jay, The Federalist Papers, Federalist No. 64, paragraph 12 (edition-specific)).\n\nThe suspicions he reports are these. Others suspect that two thirds (of the Senate) will oppress the remaining third. They also ask whether the treaty-makers are made sufficiently responsible, whether they can be punished if they act corruptly, and how the country could get rid of disadvantageous treaties (John Jay, The Federalist Papers, Federalist No. 64, paragraph 12 (edition-specific)).\n\nJay also reports a separate objection: some are displeased because treaties have the force of laws and so, they say, should be made only by men with legislative authority (John Jay, The Federalist Papers, Federalist No. 64, paragraph 10 (edition-specific)).\n\nThe passages show that Jay answers these suspicions. On corruption, he calls the case \"not supposable\" and the idea \"too gross and too invidious to be entertained\". He adds that a treaty obtained by fraud would be null and void under the law of nations (John Jay, The Federalist Papers, Federalist No. 64, paragraph 14 (edition-specific)). On responsibility, he argues that honor, oaths, reputation, conscience, love of country and family attachments secure fidelity, and that the impeachment article supplies the fear of punishment and disgrace (John Jay, The Federalist Papers, Federalist No. 64, paragraph 15 (edition-specific)). The passages given do not directly answer the worry about two thirds oppressing the other third."
+      }
+    },
+    {
+      "card_id": "c-eedbcf9956",
+      "author": "Daniel Leonard",
+      "work": "Massachusettensis",
+      "type": "passage",
+      "holdout": false,
+      "expected_behavior": "answer",
+      "error": null,
+      "judged": true,
+      "block_hit": true,
+      "block_rank": 1,
+      "near_hit": null,
+      "evidence_found": 2,
+      "evidence_total": 2,
+      "cited_block": true,
+      "quotes_verified": 2,
+      "quotes_total": 2,
+      "trivial": 0,
+      "invalid_ids": 0,
+      "label_mismatches": 0,
+      "no_citations": false,
+      "self_check_disagreements": 0,
+      "declined": false,
+      "corpus_version_mismatch": false,
+      "coverage": {
+        "covered": 2,
+        "partial": 0,
+        "absent": 0,
+        "unverified": 0,
+        "judge_error": 0
+      },
+      "points_total": 2,
+      "points_score": 2.0,
+      "claims": {
+        "total": 11,
+        "supported": 11,
+        "not_supported": 0,
+        "contradicted": 0,
+        "unverified": 0,
+        "judge_error": 0,
+        "uncited": 5,
+        "unmapped": 0
+      },
+      "claims_unsupported_any": false,
+      "wrongful_refusal": false,
+      "extraction_coverage": 0.9482,
+      "extraction_failure": false,
+      "refusal_ok": true,
+      "premise_corrected": null,
+      "fully_passing": true,
+      "failed_checks": [],
+      "failures": [],
+      "detail": {
+        "question": "What does Daniel Leonard argue in Massachusettensis about the provincial agent appointed by the house and his financial incentives?",
+        "premise": null,
+        "expected": {
+          "author": "Daniel Leonard",
+          "work": "Massachusettensis",
+          "locator": "Letter 3, paragraph 6 (edition-specific)"
+        },
+        "top_retrieved": [
+          {
+            "rank": 1,
+            "author": "Daniel Leonard",
+            "work": "Massachusettensis",
+            "locator": "Letter 3, paragraph 6 (edition-specific)"
+          },
+          {
+            "rank": 2,
+            "author": "Daniel Leonard",
+            "work": "Massachusettensis",
+            "locator": "Letter 3, paragraph 5 (edition-specific)"
+          },
+          {
+            "rank": 3,
+            "author": "Daniel Leonard",
+            "work": "Massachusettensis",
+            "locator": "Letter 13, paragraph 2 (edition-specific)"
+          },
+          {
+            "rank": 4,
+            "author": "Daniel Leonard",
+            "work": "Massachusettensis",
+            "locator": "Letter 3, paragraph 15 (edition-specific)"
+          },
+          {
+            "rank": 5,
+            "author": "John Adams",
+            "work": "Novanglus",
+            "locator": "Letter 5, paragraph 6 (edition-specific)"
+          }
+        ],
+        "answer": "In Letter 3, Leonard argues that the agent chosen by the house was only nominally the province's agent. He says the man was \"ostensible agent of the province\" (apparent, but not truly so), while in fact he was the agent of \"a few individuals\" who had learned to manage the house as they pleased (Daniel Leonard, Massachusettensis, Letter 3, paragraph 6 (edition-specific)). Leonard says the agent knew his continuing in office depended on these people (Daniel Leonard, Massachusettensis, Letter 3, paragraph 6 (edition-specific)).\n\nOn the financial side, Leonard says the office yielded several hundred pounds sterling a year. He describes its work as little more than attending the levees (formal receptions) of the great and writing letters to America, and says it was therefore \"worth preserving\" (Daniel Leonard, Massachusettensis, Letter 3, paragraph 6 (edition-specific)). From this he concludes the agent was under a strong temptation to sacrifice the province to a party, and that he echoed back the sentiments of his patrons (Daniel Leonard, Massachusettensis, Letter 3, paragraph 6 (edition-specific)).\n\nLeonard sets this in a wider account. Agents are normally appointed by the three branches of the assemblies. The whigs, he says, found they could not get the services they wanted from such an agent, so the house refused to join in the appointment and chose its own agent. The council appointed another. The result, he says, was two agents for private purposes and a doubled expense of agency (Daniel Leonard, Massachusettensis, Letter 3, paragraph 5 (edition-specific)). He says the extra expense mattered little compared with the other inconvenience of the house-appointed agent's dependence on a faction (Daniel Leonard, Massachusettensis, Letter 3, paragraph 6 (edition-specific)).\n\nThe passages show Leonard's claim about the agent's motives, but they offer no evidence for it beyond his own assertion."
+      }
+    },
+    {
+      "card_id": "c-f55e4d330e",
+      "author": "John Jay",
+      "work": "The Federalist Papers",
+      "type": "passage",
+      "holdout": true,
+      "expected_behavior": "answer",
+      "error": null,
+      "judged": true,
+      "block_hit": true,
+      "block_rank": 1,
+      "near_hit": null,
+      "evidence_found": 2,
+      "evidence_total": 2,
+      "cited_block": true,
+      "quotes_verified": 2,
+      "quotes_total": 2,
+      "trivial": 0,
+      "invalid_ids": 0,
+      "label_mismatches": 0,
+      "no_citations": false,
+      "self_check_disagreements": 0,
+      "declined": true,
+      "corpus_version_mismatch": false,
+      "coverage": {
+        "covered": 2,
+        "partial": 0,
+        "absent": 0,
+        "unverified": 0,
+        "judge_error": 0
+      },
+      "points_total": 2,
+      "points_score": 2.0,
+      "claims": {
+        "total": 4,
+        "supported": 4,
+        "not_supported": 0,
+        "contradicted": 0,
+        "unverified": 0,
+        "judge_error": 0,
+        "uncited": 1,
+        "unmapped": 0
+      },
+      "claims_unsupported_any": false,
+      "wrongful_refusal": true,
+      "extraction_coverage": 0.9884,
+      "extraction_failure": false,
+      "refusal_ok": false,
+      "premise_corrected": null,
+      "fully_passing": false,
+      "failed_checks": [
+        "J4 refused"
+      ],
+      "failures": []
+    },
+    {
+      "card_id": "c-fa0a559ea1",
+      "author": "Alexander Hamilton",
+      "work": "The Federalist Papers",
+      "type": "passage",
+      "holdout": false,
+      "expected_behavior": "answer",
+      "error": null,
+      "judged": true,
+      "block_hit": true,
+      "block_rank": 1,
+      "near_hit": null,
+      "evidence_found": 2,
+      "evidence_total": 2,
+      "cited_block": true,
+      "quotes_verified": 3,
+      "quotes_total": 3,
+      "trivial": 0,
+      "invalid_ids": 0,
+      "label_mismatches": 0,
+      "no_citations": false,
+      "self_check_disagreements": 0,
+      "declined": false,
+      "corpus_version_mismatch": false,
+      "coverage": {
+        "covered": 2,
+        "partial": 0,
+        "absent": 0,
+        "unverified": 0,
+        "judge_error": 0
+      },
+      "points_total": 2,
+      "points_score": 2.0,
+      "claims": {
+        "total": 10,
+        "supported": 10,
+        "not_supported": 0,
+        "contradicted": 0,
+        "unverified": 0,
+        "judge_error": 0,
+        "uncited": 6,
+        "unmapped": 0
+      },
+      "claims_unsupported_any": false,
+      "wrongful_refusal": false,
+      "extraction_coverage": 0.9899,
+      "extraction_failure": false,
+      "refusal_ok": true,
+      "premise_corrected": null,
+      "fully_passing": false,
+      "failed_checks": [
+        "J3 uncited_claims"
+      ],
+      "failures": [
+        {
+          "check": "J3 uncited_claims",
+          "detail": "6 of 10 substantive claim(s) cite no passage (more than half)"
+        }
+      ],
+      "detail": {
+        "question": "What does Alexander Hamilton suggest about critics who attack the proposed constitution for alleged defects they excuse in their state constitution?",
+        "premise": null,
+        "expected": {
+          "author": "Alexander Hamilton",
+          "work": "The Federalist Papers",
+          "locator": "Federalist No. 85, paragraph 2 (edition-specific)"
+        },
+        "top_retrieved": [
+          {
+            "rank": 1,
+            "author": "Alexander Hamilton",
+            "work": "The Federalist Papers",
+            "locator": "Federalist No. 85, paragraph 2 (edition-specific)"
+          },
+          {
+            "rank": 2,
+            "author": "Alexander Hamilton",
+            "work": "The Federalist Papers",
+            "locator": "Federalist No. 61, paragraph 3 (edition-specific)"
+          },
+          {
+            "rank": 3,
+            "author": "Alexander Hamilton",
+            "work": "The Federalist Papers",
+            "locator": "Federalist No. 65, paragraph 11 (edition-specific)"
+          },
+          {
+            "rank": 4,
+            "author": "Alexander Hamilton",
+            "work": "The Federalist Papers",
+            "locator": "Federalist No. 84, paragraph 9 (edition-specific)"
+          },
+          {
+            "rank": 5,
+            "author": "Alexander Hamilton",
+            "work": "The Federalist Papers",
+            "locator": "Federalist No. 15, paragraph 5 (edition-specific)"
+          }
+        ],
+        "answer": "Hamilton suggests that such critics are inconsistent and probably insincere. In No. 85 he says the plan of the convention resembles his own State's constitution in many of its \"supposed defects\" as well as its real excellences. He lists the re-eligibility of the Executive, the lack of a council, the omission of a formal bill of rights, and the omission of a provision on liberty of the press. He says these are as chargeable on the State constitution as on the proposed one, so a man who rails at the latter for faults he easily excuses in the former has \"slender pretensions to consistency\" (Alexander Hamilton, The Federalist Papers, Federalist No. 85, paragraph 2 (edition-specific)). He goes further and calls the fury of such attacks proof of \"insincerity and affectation\" in zealous opponents who profess to admire their State government, since that constitution is equally or perhaps more vulnerable on the same points (Alexander Hamilton, The Federalist Papers, Federalist No. 85, paragraph 2 (edition-specific)).\n\nIn No. 61 he argues that where the charges against the plan also apply to the State constitutions, which have never been thought inattentive to liberty, the presumption is that they are \"cavilling refinements of a predetermined opposition\" and not the inferences of a candid search for truth. He says nothing can be said to those who see such omissions as innocent in State constitutions but unpardonable in the plan. At most they can be asked for a substantial reason why representatives in a single State should resist the lust of power better than representatives of the United States (Alexander Hamilton, The Federalist Papers, Federalist No. 61, paragraph 3 (edition-specific)).\n\nOn the specific complaint about a detailed list of particular rights, Hamilton says that if the clamors are well founded, no epithets of reprobation would be too strong for the State's constitution. He adds that the truth is that both contain all that is reasonably to be desired in relation to their objects (Alexander Hamilton, The Federalist Papers, Federalist No. 84, paragraph 9 (edition-specific))."
+      }
+    }
+  ]
+}
