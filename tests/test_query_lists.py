@@ -44,7 +44,12 @@ def test_every_listed_title_is_a_corpus_title_by_that_author():
     assert works, 'no readable works parsed from the prompt'
     for author, title in works:
         assert title in corpus, f'not a corpus title: {title!r}'
-        assert corpus[title] == {author}, (title, corpus[title])
+        matched = {name for name in declared_authors() if name in author}
+        assert corpus[title] == matched, (title, corpus[title])
+        remainder = author
+        for name in sorted(matched, key=len, reverse=True):
+            remainder = remainder.replace(name, '')
+        assert not remainder.replace(',', '').replace(' and ', '').strip()
 
 
 def test_every_corpus_work_is_listed():

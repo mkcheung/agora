@@ -13,7 +13,7 @@ from bs4.element import PreformattedString
 from ebooklib import epub
 from langchain_core.documents import Document
 
-PARSER_VERSION = "8"
+PARSER_VERSION = "9"
 ROMAN = {"I": 1, "V": 5, "X": 10, "L": 50, "C": 100, "D": 500, "M": 1000}
 CHAPTER_RE = re.compile(r"^CHAPTER\.?\s+([IVXLCDM]+|\d+)\b\.?\s*(.*)$", re.IGNORECASE)
 DIVISION_RE = re.compile(r"^(BOOK|PART)\s+([IVXLCDM]+|\d+)\b\.?\s*(.*)$", re.IGNORECASE)
@@ -30,13 +30,48 @@ PROFILES = {"pg7370": "treatise", "pg10615": "essay", "pg3207": "hobbes",
             "pg15399": "equiano", "pg16516": "walker",
             "pg10611": "clarkson", "pg608": "milton", "pg71": "thoreau",
             "pg69485": "grimke", "pg8642": "fuller", "pg73404": "taylor_mill",
-            "pg50189": "clifford", "pg26659": "james"}
+            "pg50189": "clifford", "pg26659": "james",
+            "pg5": "constitution", "pg2": "bill_of_rights", "pg1404": "federalist",
+            "pg45205": "novanglus", "pg48364": "briggs",
+            **{f"pg{n}": "lapsley" for n in (2653, 2654, 2655, 2656, 2658, 2659)}}
 # Legacy profiles share one heading/text path; new profiles use profile_heading/new_text.
 LEGACY_PROFILES = {"treatise", "essay", "hobbes", "mill", "burke"}
 NEW_PROFILES = {"smith", "wollstonecraft", "critique", "groundwork", "hume",
                 "spinoza", "rousseau", "voltaire", "paine", "tms", "beccaria",
                 "douglass", "equiano", "walker", "clarkson", "milton", "thoreau",
-                "grimke", "fuller", "taylor_mill", "clifford", "james"}
+                "grimke", "fuller", "taylor_mill", "clifford", "james",
+                "constitution", "bill_of_rights", "federalist", "novanglus", "lapsley", "briggs"}
+G8_PROFILES = {"constitution", "bill_of_rights", "federalist", "novanglus", "lapsley", "briggs"}
+G8_TITLES = {
+    "constitution": "The United States Constitution", "bill_of_rights": "The United States Bill of Rights",
+    "federalist": "The Federalist Papers", "novanglus": "Novanglus", "massachusettensis": "Massachusettensis",
+    "garnet_address": "An Address to the Slaves of the United States of America",
+    "lyceum": "The Lyceum Address", "peoria": "The Peoria Speech", "house_divided": "The House Divided Speech",
+    "debates": "The Lincoln-Douglas Debates", "cooper_union": "The Cooper Union Address",
+    "first_inaugural": "The First Inaugural Address", "proclamation": "The Emancipation Proclamation",
+    "greeley": "Letter to Horace Greeley", "gettysburg": "The Gettysburg Address",
+    "hodges": "Letter to Albert G. Hodges", "second_inaugural": "The Second Inaugural Address",
+}
+FEDERALIST_AUTHORS = {"HAMILTON": "Alexander Hamilton", "MADISON": "James Madison", "JAY": "John Jay",
+                      "MADISON, WITH HAMILTON": "James Madison"}
+FEDERALIST_DISPUTED = (*range(49, 59), 62, 63)
+FEDERALIST_JOINT = (18, 19, 20)
+FEDERALIST_MARKER_RE = re.compile(r"\(E?\d{1,2}\)")
+ATTRIBUTION_KEYS = ("authorship", "author_candidates", "author_note")
+BRIGGS_GLOSS_RE = re.compile(r"\s*\[(?:Southernmost Illinois|Senator Douglas|President Pierce|"
+                             r"Chief Justice Taney|President Buchanan|[1-7])\]")
+G8_EXPECTED_PAIRS = {
+    "pg5": {("main", "Federal Convention of 1787")}, "pg2": {("main", "First Federal Congress")},
+    "pg1404": {("main", a) for a in FEDERALIST_AUTHORS.values()},
+    "pg45205": {("novanglus", "John Adams"), ("massachusettensis", "Daniel Leonard")},
+    "pg16516": {("main", "David Walker"), ("garnet_address", "Henry Highland Garnet")},
+    "pg48364": {("debates", "Stephen A. Douglas"), ("cooper_union", "Abraham Lincoln"),
+                ("first_inaugural", "Abraham Lincoln")},
+    **{f"pg{n}": {(work, "Abraham Lincoln") for work in works} for n, works in (
+        (2653, ("lyceum",)), (2654, ("peoria",)), (2655, ("house_divided", "debates")),
+        (2656, ("debates",)), (2658, ("proclamation", "greeley")),
+        (2659, ("gettysburg", "hodges", "second_inaugural")))},
+}
 GRIMKE_LETTER_RE = re.compile(r"^LETTER\s+([IVXL]+)\.\s*(.*?)\.?$")
 # The 1855 volume: Fuller's own preface and essay (with its Appendix A-H) form the first work. Of
 # Part II's Tribune papers, five on woman's condition form the second; the rest, Part III's letters,
@@ -90,13 +125,16 @@ TITLE_OVERRIDES = {"pg3420": "A Vindication of the Rights of Woman",
                    "pg10611": "An Essay on the Slavery and Commerce of the Human Species, Particularly the African",
                    "pg608": "Areopagitica",
                    "pg69485": "Letters on the Equality of the Sexes, and the Condition of Woman",
-                   "pg73404": "Enfranchisement of Women"}
+                   "pg73404": "Enfranchisement of Women",
+                   "pg5": G8_TITLES['constitution'], "pg2": G8_TITLES['bill_of_rights'],
+                   "pg1404": G8_TITLES['federalist']}
 # pg58700's dc:creator is the translator-commentator (Farrer); only Beccaria's text is selected.
 # pg16516 lists Walker and Garnet as creators; only Walker's Appeal is selected (Garnet's 1848
 # preface, his sketch of Walker and his 1843 Address are not).
 # pg73404's dc:creator is "Harriet Hardy Taylor Mill"; the reprint's title page says "Mrs. John Stuart Mill".
 AUTHOR_OVERRIDES = {"pg58700": "Cesare Beccaria", "pg16516": "David Walker",
-                    "pg73404": "Harriet Taylor Mill"}
+                    "pg73404": "Harriet Taylor Mill", "pg5": "Federal Convention of 1787",
+                    "pg2": "First Federal Congress"}
 # G7: whose words a block is, when they are not the author's own (block_voice). "quotation": another
 # writer's words set off as a quotation (scripture, poetry, hymns, speeches, newspapers, the
 # Declaration of Independence); "document": a paper by another hand printed in full (deed,
@@ -630,6 +668,10 @@ def new_text(element, profile):
         text = text.replace('\u00ad', '')
     if profile == 'paine':
         text = PAINE_EDITOR_NOTE_RE.sub('', text).strip()
+    if profile == 'federalist':
+        text = FEDERALIST_MARKER_RE.sub('', text).strip()
+    if profile == 'briggs':
+        text = BRIGGS_GLOSS_RE.sub('', text).strip()
     return text
 
 
@@ -658,6 +700,213 @@ def set_critique_section(state, number):
         state.pop('heading')
 
 
+def g8_work(state, context, key, author, *, heading=None):
+    """A selected G8 work starts with a clean hierarchy and an explicit author."""
+    for field in (*LOCATOR_FORMATS, 'dateline', 'section_title', *ATTRIBUTION_KEYS, 'label_is_editorial'):
+        state.pop(field, None)
+    state.update(work=G8_TITLES[key], work_id=state['source_id'] + ':' + key, author=author)
+    if heading:
+        state['heading'] = heading
+    context['active'] = True
+
+
+def g8_heading(profile, element, state, context, division):
+    """Interpret only the bounded, reviewed selections in the G8 editions."""
+    text = inline_text(element)
+    upper = text.upper().replace('’', "'")
+    if profile == 'constitution':
+        if upper.startswith('THE CONSTITUTION OF THE UNITED STATES'):
+            division()
+            state.update(heading='Preamble', label_is_editorial=True)
+        elif match := re.fullmatch(r'ARTICLE\s+([IVX]+)', upper):
+            division('Article ' + match[1])
+            state.pop('label_is_editorial', None)
+        elif context['active']:
+            raise ValueError(f'Unexpected Constitution heading: {text}')
+    elif profile == 'bill_of_rights':
+        if upper.startswith(('PASSED BY CONGRESS', 'RATIFIED')):
+            context.setdefault('document_dates', []).append(text)
+        elif element.name == 'h3' and re.fullmatch(r'[IVX]+', upper):
+            number = roman_to_int(upper)
+            if not 1 <= number <= 10:
+                raise ValueError(f'Unexpected Bill of Rights amendment: {text}')
+            division('Amendment ' + upper)
+            state.update(label_is_editorial=True, dateline='; '.join(context['document_dates']))
+        elif context['active']:
+            raise ValueError(f'Unexpected Bill of Rights heading: {text}')
+    elif profile == 'federalist':
+        if match := re.match(r'^FEDERALIST NO\. (\d+)\.\s*(.*?)\.?$', upper):
+            number = int(match[1])
+            if not 1 <= number <= 85 or number in context.setdefault('papers', set()):
+                raise ValueError(f'Duplicate or invalid Federalist paper: {number}')
+            context['papers'].add(number)
+            division(f'Federalist No. {number}')
+            for field in ('author', 'section_title', *ATTRIBUTION_KEYS):
+                state.pop(field, None)
+            title = re.sub(r'^FEDERALIST No\. \d+\.\s*', '', text).rstrip('.')
+            state['division_title'] = state['section_title'] = title
+            context.update(paper=number, federalist_notes=False)
+        elif context['active'] and element.name == 'h3':
+            state['dateline'] = text
+        elif context['active']:
+            raise ValueError(f'Unexpected Federalist heading: {text}')
+    elif profile == 'novanglus':
+        if upper == 'PREFACE.':
+            g8_work(state, context, 'novanglus', 'John Adams', heading='Preface (1819)')
+        elif match := re.match(r'^ADDRESSED\s+TO THE INHABITANTS OF THE\s+(COLONY|PROVINCE)\b', upper):
+            key, author = ('novanglus', 'John Adams') if match[1] == 'COLONY' else ('massachusettensis', 'Daniel Leonard')
+            count = context.setdefault('letters', Counter())
+            count[key] += 1
+            g8_work(state, context, key, author)
+            state.update(division=f'Letter {count[key]}', dateline=text, label_is_editorial=True)
+        elif upper.startswith('LETTERS FROM THE HON. JOHN ADAMS'):
+            context['active'] = False
+            context['skip_reason'] = 'later letters (1818; deferred)'
+        elif upper == 'MASSACHUSETTENSIS.':
+            context['active'] = False
+        elif context['active']:
+            raise ValueError(f'Unexpected Novanglus heading: {text}')
+    elif profile == 'briggs':
+        if upper == 'COOPER INSTITUTE SPEECH':
+            g8_work(state, context, 'cooper_union', 'Abraham Lincoln')
+        elif upper == "LINCOLN'S FIRST INAUGURAL ADDRESS":
+            g8_work(state, context, 'first_inaugural', 'Abraham Lincoln')
+        elif upper.startswith('LINCOLN-DOUGLAS DEBATE FIRST JOINT DEBATE'):
+            context['active'] = False
+        elif upper == "DOUGLAS'S OPENING SPEECH":
+            g8_work(state, context, 'debates', 'Stephen A. Douglas')
+            state.update(division='First Joint Debate, at Ottawa, August 21, 1858',
+                         part="Douglas's Opening Speech", dateline='August 21, 1858')
+        elif element.name in ('h1', 'h2') or upper == "LINCOLN'S REPLY":
+            context['active'] = False
+        elif context['active']:
+            raise ValueError(f'Unexpected Briggs heading: {text}')
+    elif profile == 'lapsley':
+        source = state['source_id']
+        wanted = {
+            'pg2653': [('ADDRESS BEFORE THE YOUNG MEN', 'lyceum')],
+            'pg2654': [('REPLY TO SENATOR DOUGLAS', 'peoria')],
+            'pg2658': [('TO HORACE GREELEY.', 'greeley'),
+                       ('EMANCIPATION PROCLAMATION, JANUARY 1, 1863.', 'proclamation')],
+            'pg2659': [('ADDRESS AT GETTYSBURG', 'gettysburg'), ('TO A. G. HODGES.', 'hodges'),
+                       ('SECOND INAUGURAL ADDRESS', 'second_inaugural')],
+        }
+        selected = next((key for prefix, key in wanted.get(source, ()) if upper.startswith(prefix)), None)
+        debate = re.search(r'\b(FIRST|SECOND|THIRD|FOURTH|FIFTH|SIXTH|LAST)(?: JOINT)? DEBATE.*?\bAT\s+([A-Z]+)', upper)
+        turn = re.fullmatch(r"(?:MR\.?\s*)?LINCOLN'S (REPLY|REJOINDER)\.?", upper)
+        if selected:
+            g8_work(state, context, selected, 'Abraham Lincoln')
+            if date := re.search(r'[A-Z]+ \d+, 18\d\d', text, re.IGNORECASE):
+                state['dateline'] = date[0]
+        elif source == 'pg2655' and upper == 'THE LINCOLN-DOUGLAS DEBATES I':
+            context.update(active=False, await_house=True)
+        elif source in ('pg2655', 'pg2656') and debate:
+            g8_work(state, context, 'debates', 'Abraham Lincoln')
+            order, place = debate.groups()
+            ordinal = 'Seventh' if order == 'LAST' else order.title()
+            state.update(division=f'{ordinal} Joint Debate, at {place.title()}',
+                         part="Lincoln's Reply" if order in ('FIRST', 'THIRD', 'FIFTH', 'LAST')
+                         else "Lincoln's Opening Speech")
+            if date := re.search(r'[A-Z]+ \d+, 1858', text, re.IGNORECASE):
+                state['dateline'] = date[0]
+                state['division'] += ', ' + date[0]
+        elif context['active'] and turn and state.get('work') == G8_TITLES['debates']:
+            state['part'] = "Lincoln's " + turn[1].title()
+        elif context['active'] and upper in {'INTERROGATORIES:', "CAMPBELL'S REPLY."}:
+            pass  # Lincoln reads these exhibits; G7's block-voice rules mark their quotations.
+        elif context['active'] and element.name == 'h3':
+            if re.search(r'\b18\d\d\b', text):
+                state['dateline'] = text
+                if state.get('work') == G8_TITLES['debates'] and re.fullmatch(r'[A-Z]+ \d+, 1858', upper):
+                    state['division'] += ', ' + text.title()
+            elif not upper.startswith(('SPEECH AT PEORIA, ILLINOIS,', 'THE PRESIDENT OF THE UNITED STATES OF AMERICA:')):
+                raise ValueError(f'Unexpected selected Lapsley subheading: {text}')
+        elif element.name in ('h1', 'h2'):
+            context['active'] = False
+        elif context['active']:
+            raise ValueError(f'Unexpected selected Lapsley heading: {text}')
+
+
+def g8_body(profile, element, state, context, raw):
+    """Recognise G8 run-in labels/signatures without altering older selections."""
+    upper = raw.upper().replace('’', "'")
+    if profile in {'lapsley', 'briggs'} and context['active']:
+        # These editions print some datelines as paragraphs, rather than headings.
+        date = re.fullmatch(r'(?:DELIVERED AT COOPER INSTITUTE, NEW YORK, )?([A-Z]+ \d+, 18\d\d)\.?', upper)
+        if date:
+            state['dateline'] = date[1]
+    if profile == 'constitution':
+        if element.name == 'pre':
+            return "transcriber's note"
+        if element.find_parent(id='sig') is not None:
+            return 'signatures'
+        if upper.startswith('DONE IN CONVENTION'):
+            for key in LOCATOR_FORMATS:
+                state.pop(key, None)
+            state.update(heading='Attestation', label_is_editorial=True)
+        elif match := re.match(r'^SECTION\s+(\d+)\.', upper):
+            state['part'] = 'Section ' + match[1]
+    elif profile == 'federalist':
+        if upper in FEDERALIST_AUTHORS:
+            if state.get('author'):
+                raise ValueError('Duplicate Federalist author line')
+            paper = context['paper']
+            author = FEDERALIST_AUTHORS[upper]
+            if ((upper == 'MADISON, WITH HAMILTON') != (paper in FEDERALIST_JOINT)
+                    or paper in FEDERALIST_DISPUTED and author != 'James Madison'):
+                raise ValueError(f'Federalist No. {paper}: author line disagrees with attribution map')
+            state['author'] = author
+            if paper in FEDERALIST_DISPUTED or paper in FEDERALIST_JOINT:
+                joint = paper in FEDERALIST_JOINT
+                state.update(authorship='joint' if joint else 'disputed',
+                             author_candidates='James Madison; Alexander Hamilton',
+                             author_note='Printed as by Madison, with Hamilton.' if joint else
+                             'Authorship disputed between Hamilton and Madison; modern studies '
+                             '(Adair 1944; Mosteller and Wallace 1963) favour Madison; this edition prints Madison.')
+            return 'author line'
+        if upper.startswith('TO THE PEOPLE OF THE STATE OF NEW YORK'):
+            return 'salutation'
+        if upper == 'PUBLIUS':
+            context['federalist_notes'] = True
+            return 'author signature'
+    elif profile == 'novanglus' and context['active']:
+        if upper in {'NOVANGLUS.', 'MASSACHUSETTENSIS.', 'JOHN ADAMS.'}:
+            signer = 'Daniel Leonard' if upper == 'MASSACHUSETTENSIS.' else 'John Adams'
+            if signer != state.get('author'):
+                raise ValueError(f'Signature {raw} disagrees with {state.get("author")}')
+            return 'author signature'
+        if upper in {'MY FRIENDS,', 'MY DEAR COUNTRYMEN,'}:
+            return 'salutation'
+    elif profile == 'lapsley':
+        if state['source_id'] == 'pg2655' and context.get('await_house'):
+            if upper.endswith('SPEECH AT SPRINGFIELD, JUNE 17, 1858'):
+                g8_work(state, context, 'house_divided', 'Abraham Lincoln')
+                state['dateline'] = 'June 17, 1858 (printed; delivered June 16, 1858)'
+                context['await_house'] = False
+                return 'speech title (printed date)'
+        if context['active']:
+            if state.get('work') == G8_TITLES['lyceum'] and raw == 'January 27, 1838.':
+                state['dateline'] = raw
+            if state.get('work') == G8_TITLES['peoria'] and raw.startswith('The audience signified their assent to the arrangement,'):
+                return 'reporter narration'
+            if re.fullmatch(r"MR\.? LINCOLN'S (REPLY|REJOINDER)\.?", upper):
+                state['part'] = "Lincoln's " + ('Rejoinder' if 'REJOINDER' in upper else 'Reply')
+                return 'speaker label'
+            if upper.startswith(('POLITICAL SPEECHES & DEBATES', 'DELIVERED AT ')) or upper in {
+                    '(MR. DOUGLAS WAS NOT PRESENT.)', 'HON. S. A. DOUGLAS:', 'HON. HORACE GREELEY:',
+                    'HON. HORACE GREELEY.', 'A. G. HODGES, ESQ., FRANKFORT, KENTUCKY:',
+                    'YOURS,', 'YOURS TRULY,',
+                    'DEAR SIR:', 'MY DEAR SIR:', 'YOUR OBEDIENT SERVANT,', 'YOURS, VERY TRULY,',
+                    'VERY RESPECTFULLY, YOUR OBEDIENT SERVANT,'}:
+                return 'title, dateline or salutation'
+            if upper in {'A. LINCOLN.', 'ABRAHAM LINCOLN.', 'WILLIAM H. SEWARD, SECRETARY OF STATE.',
+                         'BY THE PRESIDENT: WILLIAM H. SEWARD, SECRETARY OF STATE.'}:
+                return 'author signature/countersignature'
+    if profile in {'lapsley', 'briggs'} and context['active'] and raw.startswith('[') and raw.endswith(']'):
+        return 'interjection/editorial note'
+    return None
+
+
 def profile_heading(profile, element, state, context):
     """Interpret only the printed structures supported by each source edition."""
     text = inline_text(element)
@@ -667,11 +916,20 @@ def profile_heading(profile, element, state, context):
             state.pop(key, None)
     def division(label=None):
         clear('division', 'division_title', 'book', 'part', 'chapter', 'chapter_title',
-              'heading', 'section', 'subheading')
+              'heading', 'section', 'subheading', 'dateline')
         if label:
             state['division'] = label
         context['base'] = None
         context['active'] = True
+    if profile in G8_PROFILES:
+        return g8_heading(profile, element, state, context, division)
+    if profile == 'walker' and context.get('garnet'):
+        if upper == 'ADDRESS TO THE SLAVES OF THE U.S.':
+            division()
+            state['heading'] = 'Address'
+        elif context['active']:
+            raise ValueError(f'Unexpected Garnet heading: {text}')
+        return
     if profile == 'voltaire':
         text = text.replace('\u00ad', '')
         upper = text.upper()
@@ -1186,6 +1444,9 @@ def content_type(element, profile):
 def block_voice(profile: str, element: Tag, state: dict, text: str, context: dict) -> str | None:
     """The G7 voice of a selected block (VOICE_PREFIXES), or None for the author's own words.
     Every profile before G7 returns None."""
+    if profile in G8_PROFILES and (element.find_parent('blockquote') is not None
+                                 or text.startswith(('"', '“')) and double_quoted_share(text) >= 0.9):
+        return 'quotation'
     if profile == 'walker':
         if element.find_parent('blockquote') is not None:
             return 'quotation'
@@ -1447,6 +1708,8 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
         raise ValueError(f"Missing author/work metadata: {path}")
     author, collection = clean(creators[0][0]), TITLE_OVERRIDES.get(source_id, clean(titles[0][0]))
     author = AUTHOR_OVERRIDES.get(source_id, author)
+    if source_id in {'pg1404', 'pg45205', 'pg48364'}:
+        author = None  # only an explicit selected-paper/work boundary may supply it
     new = profile in NEW_PROFILES
     context = {"active": False, "base": None}
     pending_headings, run_ins = [], []
@@ -1467,6 +1730,7 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
     note_owner = None
     hume_note_open = False
     spinoza_markers, spinoza_last_note_owner = {}, None
+    federalist_markers, federalist_note_labels = {}, {}
 
     def exclude(reason, href, position, text):
         locations.append({"reason": reason, "source_href": href,
@@ -1486,6 +1750,10 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
 
     def make_doc(element, text, href, position, metadata, content_type="prose"):
         meta = dict(metadata)
+        if source_id in G8_EXPECTED_PAIRS:
+            pair = (meta['work_id'].split(':', 1)[1], meta.get('author'))
+            if pair not in G8_EXPECTED_PAIRS[source_id]:
+                raise ValueError(f'Unattributed/undeclared selected block at {href}:{position}: {pair}')
         identity = f"{meta['work_id']}:{href}:{position}"
         meta.update(block_id=meta["work_id"] + ":" + hashlib.sha256(identity.encode()).hexdigest()[:20],
                     source_href=href, source_block=position, content_type=content_type)
@@ -1540,10 +1808,21 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
                 exclude('dedication address', href, position, raw)
                 continue
             if kind == 'body' and profile == 'walker' and active and upper == 'AN ADDRESS':
-                active = context['active'] = False  # Garnet's Address follows the Appeal's notes
-                context['skip_reason'] = "Garnet's 1843 Address and its 1848 preface (other author)"
-                exclude(context['skip_reason'], href, position, raw)
+                g8_work(state, context, 'garnet_address', 'Henry Highland Garnet')
+                active = context['active'] = False
+                context.pop('skip_reason', None)
+                context['garnet'] = True
+                exclude('Garnet title block', href, position, raw)
                 continue
+            if kind == 'body' and profile == 'walker' and context.get('garnet'):
+                if upper == 'PREFACE.':
+                    state['heading'] = 'Preface (1848)'
+                    active = context['active'] = True
+                    exclude('structural heading', href, position, raw)
+                    continue
+                if upper in {'H.H.G.', 'TROY, N.Y., APRIL 15, 1848.', 'BRETHREN AND FELLOW CITIZENS:'}:
+                    exclude('salutation' if upper.startswith('BRETHREN') else 'signature/dateline', href, position, raw)
+                    continue
             if kind == 'body' and profile == 'walker' and not active and raw == "WALKER'S" and context.get('skip_reason'):
                 context['skip_reason'] = "the Appeal's title page"  # after Garnet's sketch
             if kind == "excluded":
@@ -1574,6 +1853,9 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
                 continue
             if kind == "text" and active and profile == 'james' and not raw.strip('* '):
                 exclude('asterisks (break in a quoted poem)', href, position, raw)
+                continue
+            if kind == 'text' and profile == 'briggs' and raw == '*':
+                exclude('omission marker (abridged by the editor)', href, position, raw)
                 continue
             if kind == "text":
                 if active:
@@ -1655,6 +1937,40 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
             if profile == 'milton' and element.name == 'pre' and 'EURIPID' in upper:
                 exclude('epigraph', href, position, raw)  # Milton's English for Euripides on the title page
                 continue
+            if profile == 'novanglus' and kind == 'note':
+                targets = [href + '#' + ident for ident in anchor_ids(element)]
+                if any(target in references for target in targets):
+                    if 'NOTE BY THE PUBLISHERS' in upper:
+                        exclude('publisher note', href, position, raw)
+                    else:
+                        notes.append((element, href, position, None))
+                else:
+                    exclude('unselected note', href, position, raw)
+                continue
+            if profile == 'federalist' and active:
+                if raw.startswith('PUBLIUS '):
+                    context['federalist_notes'] = True
+                    owner = federalist_markers.get((context['paper'], 1))
+                    federalist_note_labels[href, position] = 1
+                    notes.append((element, href, position, owner))
+                    continue
+                if context.get('federalist_notes'):
+                    number = re.match(r'^(E)?(\d+)\.?\s', raw)
+                    if not number:
+                        raise ValueError(f'Unrecognised Federalist note at {href}:{position}: {raw[:70]}')
+                    if number[1]:
+                        exclude("editor's note (textual variant)", href, position, raw)
+                    else:
+                        n = int(number[2])
+                        federalist_note_labels[href, position] = n
+                        notes.append((element, href, position, federalist_markers.get((context['paper'], n))))
+                    continue
+            if profile in G8_PROFILES:
+                reason = g8_body(profile, element, state, context, raw)
+                active = context['active']
+                if reason:
+                    exclude(reason, href, position, raw)
+                    continue
             if not active:
                 exclude(context.get('skip_reason') or "unselected front matter/editorial/appendix", href, position, raw)
                 continue
@@ -1824,7 +2140,7 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
             if run_ins:
                 text = ' '.join([selected_text(e, profile) for e, _, _ in run_ins] + [text])
             label_path = tuple(state.get(k) for k in LOCATOR_FORMATS)
-            if profile in ('clifford', 'james'):
+            if profile in ('clifford', 'james') or source_id in G8_EXPECTED_PAIRS:
                 label_path += (state['work_id'],)  # an essay is a work, so its paragraphs count from 1
             if new and label_path != last_label_path:
                 paragraph = 0
@@ -1832,12 +2148,22 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
             paragraph += 1
             meta = dict(state, paragraph=paragraph)
             meta["locator"] = locator(meta, paragraph)
+            if profile == 'federalist' and state.get('authorship'):
+                note = ('printed as by Madison, with Hamilton' if state['authorship'] == 'joint'
+                        else 'authorship disputed: Madison or Hamilton')
+                meta['locator'] = meta['locator'].replace(state['division'], f"{state['division']} ({note})", 1)
             if voice := block_voice(profile, element, state, text, context):
                 meta["voice"] = voice
                 meta["locator"] = VOICE_PREFIXES[voice] + meta["locator"]
             doc = make_doc(element, text, href, position, meta, content_type(element, profile))
             documents.append(doc)
             last_doc = doc
+            if profile == 'federalist':
+                for marker in re.findall(r'\((\d{1,2})\)', raw):
+                    key = context['paper'], int(marker)
+                    if key in federalist_markers:
+                        raise ValueError(f'Duplicate Federalist note marker: {key}')
+                    federalist_markers[key] = doc
             if profile == 'spinoza':
                 for marker in SPINOZA_MARKER_RE.findall(raw):
                     spinoza_markers.setdefault(int(marker), doc)
@@ -1866,7 +2192,7 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
             if owner is None:
                 owner = next((anchor_docs[t] for a in element.find_all("a", href=True)
                               if (t := resolve_href(href, a["href"])) in anchor_docs), None)
-            if owner is None and ("note" in element.get("class", []) or profile in {"wollstonecraft", "groundwork", "spinoza"}):
+            if owner is None and ("note" in element.get("class", []) or profile in {"wollstonecraft", "groundwork", "spinoza", "federalist"}):
                 owner = preceding
             if owner is None and profile == 'hume' and source_id == 'pg4320':
                 owner = preceding
@@ -1891,12 +2217,16 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
                     text = MILL_ENDNOTE_OPEN.sub('', text, count=1).removesuffix(']').rstrip()
             if profile == 'hume' and source_id == 'pg4320':
                 text = HUME_NOTE_OPEN.sub('', text, count=1).removesuffix(']').rstrip()
+            if profile == 'federalist':
+                text = re.sub(r'^(?:PUBLIUS\s+)?\d*\.?\s*', '', text, count=1)
             if not text:
                 raise ValueError(f"Empty selected note: {href}:{position}")
             meta = {k: v for k, v in owner.metadata.items() if k not in BLOCK_ONLY_METADATA}
             label = next((ident for ident in ids if "footnote" in ident.lower()), f"block {position}")
             if profile == 'douglass':
                 label = re.search(r'\d+', element.get_text())[0]  # the printed note number
+            if profile == 'federalist':
+                label = str(federalist_note_labels[href, position])
             owner_locator = owner.metadata['locator'].removeprefix(VOICE_PREFIXES.get(owner.metadata.get('voice'), ''))
             meta.update(locator=f"Note {label} to {owner_locator}",
                         reference_block_id=owner.metadata["block_id"])
@@ -1911,6 +2241,14 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
 
     if not documents:
         raise ValueError(f"No selected body text extracted from {path}")
+    if source_id in G8_EXPECTED_PAIRS:
+        pairs = {(d.metadata['work_id'].split(':', 1)[1], d.metadata['author']) for d in documents}
+        if pairs != G8_EXPECTED_PAIRS[source_id]:
+            raise ValueError(f'Missing or undeclared work/author pairs for {source_id}: {pairs}')
+    if profile == 'federalist' and context.get('papers') != set(range(1, 86)):
+        raise ValueError('Federalist coverage is not exactly Nos. 1-85')
+    if profile == 'novanglus' and context.get('letters') != {'novanglus': 12, 'massachusettensis': 17}:
+        raise ValueError(f'Unexpected letter coverage: {context.get("letters")}')
     if report is not None:
         report.update(source_id=source_id, profile=profile, blocks=len(documents),
                       works=sorted({d.metadata['work'] for d in documents}),

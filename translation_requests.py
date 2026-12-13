@@ -8,6 +8,7 @@ import re
 from collections import defaultdict
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
+from itertools import permutations
 from typing import Literal
 
 
@@ -56,6 +57,10 @@ def resolve_work_title(requested_title: object, catalog: Mapping | None = None) 
         authors = {d.metadata.get("author") for d in documents} - {None, ""}
         for name in names:
             aliases[_key(name)].add(title)
+            if len(authors) > 1:
+                for ordered in permutations(sorted(authors)):
+                    joined = ', '.join(ordered[:-1]) + ' and ' + ordered[-1]
+                    aliases[_key(f'{joined}: {name}')].add(title)
             for author in authors:
                 aliases[_key(f"{author}: {name}")].add(title)
                 aliases[_key(f"{author.split()[-1]}: {name}")].add(title)
@@ -279,6 +284,12 @@ def _remove_phrase(phrase: str, text: str) -> tuple[str, bool]:
 # each name beside its work in that prompt. A name is removed only as a whole phrase and only for its own
 # work; "Appeal" alone is not a name, since "Walker's Appeal" is.
 _SHORT_NAMES: dict[str, tuple[str, ...]] = {
+    'The United States Constitution': ('The Constitution', 'U.S. Constitution'),
+    'The United States Bill of Rights': ('The Bill of Rights', 'the first ten amendments'),
+    'The Federalist Papers': ('The Federalist', 'Federalist Papers'),
+    'The Lincoln-Douglas Debates': ('The Lincoln-Douglas Debate',),
+    'The Gettysburg Address': ('Gettysburg Address',),
+    'An Address to the Slaves of the United States of America': ("Garnet's Address", 'Address to the Slaves'),
     "Second Treatise of Government": ("Second Treatise",),
     "An Essay Concerning Humane Understanding, Volume 1 / MDCXC, Based on the 2nd Edition, Books 1 and 2": (
         "An Essay Concerning Human Understanding", "Locke's Essay"),
@@ -392,7 +403,125 @@ def resolve_section_request(request: str | None, paragraphs: Sequence, sections:
     one whole reader section's label (_whole_section_named). Nothing the numbered rules accept or
     defer changes, and no other refusal does.
     """
+    unit = _resolve_g8_unit(request, paragraphs, sections, original_question)
+    if unit is not None:
+        return unit
     selection = _resolve_numbered(request, paragraphs, sections, original_question=original_question)
     if selection.status == "clarification_needed" and selection.reason in _LABEL_REFUSALS:
         return _whole_section_named(request, paragraphs, sections, original_question) or selection
     return selection
+
+
+def _resolve_g8_unit(request, paragraphs, sections, original_question):
+    """Resolve G8's printed units locally, before the older chapter/§ rules.
+
+    Resolve both inputs independently so classification cannot change the reader's scope.
+    Unknown or ambiguous units never fall through to an LLM that could broaden them.
+    """
+    from parsers import G8_TITLES
+    title = paragraphs[0].metadata.get('work') if paragraphs else None
+    keys = {'federalist', 'constitution', 'bill_of_rights', 'debates'}
+    if title not in {G8_TITLES[k] for k in keys}:
+        return None
+    entries = [(s, next(d.metadata for d in paragraphs[s.start:s.end] if d.metadata.get('content_type') != 'note'))
+               for s in sections]
+
+    def parse(text):
+        text = _label_key(text or '').replace('’', "'")
+        matches, criterion, reason = [], None, ''
+        if title == G8_TITLES['federalist']:
+            pattern = r'\b(?:federalist\s+(?:no\.?\s*)?|no\.?\s*|number\s+)(\d+)\b|\b(?:the\s+)?(\d+)(?:st|nd|rd|th)\s+federalist\b'
+            matches = list(re.finditer(pattern, text))
+            if matches:
+                number = _number(matches[0][1] or matches[0][2])
+                if number is None:
+                    return _clarify('Please use a valid Federalist paper number.')
+                criterion = lambda m: m.get('division') == f'Federalist No. {number}'
+                reason = 'The Federalist has Nos. 1–85.'
+        elif title == G8_TITLES['constitution']:
+            matches = list(re.finditer(r'\b(?:article\s+|art\.\s*)([ivxlcdm]+|\d+)\b(?:\s*,?\s*(?:section\s+|§\s*)(\d+)\b)?|\b(preamble|attestation)\b', text))
+            if matches:
+                match = matches[0]
+                article, section, heading = match.groups()
+                if heading:
+                    criterion = lambda m: m.get('heading', '').casefold() == heading
+                else:
+                    number = _number(article)
+                    if number is None or not 1 <= number <= 7:
+                        return SectionResolution('not_found', reason='The Constitution here has Articles I–VII; that article is not present.')
+                    section_number = _number(section) if section else None
+                    if section and section_number is None:
+                        return _clarify('Please use a valid section number within that article.')
+                    criterion = lambda m: _number(m.get('division', '').removeprefix('Article ')) == number and (not section or m.get('part') == f'Section {section_number}')
+                limits = {1: 10, 2: 4, 3: 3, 4: 4, 5: 0, 6: 0, 7: 0}
+                roman = str(article or '').upper()
+                reason = (f'Article {roman} has Sections 1–{limits[_number(article)]}.'
+                          if article and section and limits.get(_number(article)) else
+                          'The Constitution here has a Preamble, Articles I–VII and an Attestation; that unit is not present.')
+        elif title == G8_TITLES['bill_of_rights']:
+            matches = list(re.finditer(r'\bamendment\s+([ivxlcdm]+|\d+)\b|\b(first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|\d+(?:st|nd|rd|th))\s+amendment\b', text))
+            if matches:
+                match = matches[0]
+                ordinal = match[2]
+                words = 'first second third fourth fifth sixth seventh eighth ninth tenth'.split()
+                number = _number(match[1]) if match[1] else (words.index(ordinal) + 1 if ordinal in words else _number(re.sub(r'\D', '', ordinal)))
+                criterion = lambda m: _number(m.get('division', '').removeprefix('Amendment ')) == number
+                reason = 'This library has only Amendments I–X (the Bill of Rights); the Constitution here excludes later amendments.'
+        else:
+            places = ('ottawa', 'freeport', 'jonesboro', 'charleston', 'galesburgh', 'quincy', 'alton')
+            locations = [p for p in places if re.search(rf'\b{p}\b', text)]
+            turn = re.search(r"\b(lincoln|douglas)'s\s+(reply|rejoinder|opening speech)\b", text)
+            if locations or turn:
+                if len(locations) > 1:
+                    return _clarify('Please choose one complete debate or speaker turn.')
+                place = locations[0] if locations else None
+                part = f"{turn[1].title()}'s {turn[2].title()}" if turn else None
+                criterion = lambda m: (not place or place in m.get('division', '').casefold()) and (not part or m.get('part') == part)
+                matches = [turn] if turn else list(re.finditer(rf'\b(?:the\s+)?{place}\s+debate\b', text))
+                if not matches:
+                    return _clarify('Please name a complete debate or speaker turn.')
+                reason = 'That speaker turn is outside this library: Lincoln’s side of the debates and Douglas’s abridged Ottawa opening only.'
+        if criterion is None:
+            if (title == G8_TITLES['bill_of_rights'] and re.search(r'\bamendment\b', text)):
+                return SectionResolution('not_found', reason='This library has only Amendments I–X (the Bill of Rights); the Constitution here excludes later amendments.')
+            if (title == G8_TITLES['constitution'] and re.search(r'\b(?:article\b|art\.)', text)
+                    or title == G8_TITLES['federalist'] and re.search(r'\b(?:no\.?|number)\b|\bfederalist(?:\s+(?!papers\b)\S+|\s*[–+\-]\d)', text)):
+                return _clarify('Please use a valid printed unit number.')
+            return None
+        if len(matches) != 1 or _OMISSION.search(text):
+            return _clarify('Please choose one complete G8 unit at a time.')
+        selected = [(s, m) for s, m in entries if criterion(m)]
+        if not selected:
+            return SectionResolution('not_found', reason=reason)
+        if title == G8_TITLES['debates'] and not locations:
+            divisions = list(dict.fromkeys(m['division'] for _, m in selected))
+            if len(divisions) > 1:
+                return _clarify('That turn occurs in: ' + '; '.join(divisions) + '. Please name the place.')
+        # A finer qualifier or another number must not silently broaden to a whole unit.
+        rest = text
+        for match in reversed(matches):
+            rest = rest[:match.start()] + ' ' + rest[match.end():]
+        if title == G8_TITLES['debates'] and locations:
+            rest = re.sub(rf'\bat\s+{locations[0]}\b', ' ', rest)
+        authors = {m['author'] for _, m in entries}
+        for pattern in _work_names(title, authors):
+            rest = pattern.sub(' ', rest)
+        for author in sorted(authors, key=len, reverse=True):
+            rest = re.sub(rf"\b{re.escape(author.casefold())}(?:'s)?\b", ' ', rest)
+        if set(re.findall(r'\w+', rest)) - (_LABEL_FILLER | {'whole', 'entire', 'complete', 'all'}):
+            for section, _ in selected:
+                named = _whole_section_named(section.label, paragraphs, sections, text)
+                if named is not None:
+                    return named
+            return _clarify('Please name one complete G8 unit without a narrower qualifier or range.')
+        return SectionResolution('matched', tuple(s.id for s, _ in selected))
+
+    original = parse(original_question)
+    classified = parse(request)
+    if original is not None:
+        if original.status != 'matched':
+            return original
+        if classified is not None and (classified.status != 'matched' or classified.section_ids != original.section_ids):
+            return _clarify('The classified section conflicts with the unit in your question.')
+        return original
+    return classified

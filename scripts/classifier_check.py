@@ -43,7 +43,7 @@ CHECKS = [  # (message, kind, expected, a name other_thinkers must contain)
     ("What does Mill say about the subjection of women?", "q", {JSM}, None),
     ("What does Harriet Taylor argue about women's suffrage?", "q", {HTM}, None),
     ("What did Mill argue in The Enfranchisement of Women?", "q", {JSM, HTM}, None),
-    ("What did Douglas say in his debates with Lincoln?", "none", None, "Stephen"),  # not "Douglas": Douglass contains it
+    ("What did Douglas say in his debates with Lincoln?", "q", {"Stephen A. Douglas", "Abraham Lincoln"}, None),  # not "Douglas": Douglass contains it
     ("What did James McCune Smith think of Douglass?", "q", {DOUGLASS}, "McCune Smith"),
     ("What does Smith say about sympathy?", "q", {"Adam Smith"}, None),  # the new "Smith alone" rule
     ("What did the Grimké sisters argue about women?", "q", {"Sarah Grimké"}, "Angelina"),
@@ -73,7 +73,22 @@ CHECKS = [  # (message, kind, expected, a name other_thinkers must contain)
     ("Translate chapter 13 of Leviathan", "read", ["Leviathan"], None),    # an existing work, for comparison
     ("Read Fuller", "read", [], None),                                   # two listed works: can't tell which
     ("Translate Douglass's Narrative", "read", [], None),                 # not in the corpus (deferred)
-    ("Translate Garnet's Address to the Slaves", "read", [], None),      # not in the corpus (G8)
+    ("Translate Garnet's Address to the Slaves", "read", ["An Address to the Slaves of the United States of America"], None),      # not in the corpus (G8)
+]
+
+G8_CHECKS = [
+    ("What does the Second Amendment say?", "q", {"First Federal Congress"}, None),
+    ("Article I, Section 8", "q", {"Federal Convention of 1787"}, None),
+    ("What did Lincoln say about the United States?", "q", {"Abraham Lincoln"}, None),
+    ("What does the First Amendment prohibit Congress from doing?", "q", {"First Federal Congress"}, None),
+    ("What did Douglas say in his debates with Lincoln?", "q", {"Stephen A. Douglas", "Abraham Lincoln"}, None),
+    ("What did Frederick Douglas say about the Fourth of July?", "q", {DOUGLASS}, None),
+    ("What did Publius argue about factions?", "q", {"Alexander Hamilton", "James Madison", "John Jay"}, None),
+    ("What did Massachusettensis argue about Parliament?", "q", {"Daniel Leonard"}, None),
+    ("What did Sewall argue about Parliament?", "none", None, None),
+    ("What did Sir William Hamilton argue about knowledge?", "none", None, "Hamilton"),
+    ("Read the Gettysburg Address", "read", ["The Gettysburg Address"], None),
+    ("Read Lincoln", "read", [], None),
 ]
 
 FIELDS = ("is_philosophical", "is_translation_job", "authors", "other_thinkers",
@@ -95,11 +110,13 @@ def judge(decision: dict, kind: str, expected, other: str | None) -> bool:
     return bool(ok)
 
 
-def run(classify: Callable[[dict], dict], checks=CHECKS) -> list[dict]:
+def run(classify: Callable[[dict], dict], checks=CHECKS, *, require_no_external=False) -> list[dict]:
     results = []
     for message, kind, expected, other in checks:
         decision = classify({"question": message})
         ok = judge(decision, kind, expected, other)
+        if require_no_external and kind in ('q', 'read') and other is None:
+            ok = ok and not decision.get('other_thinkers')
         results.append({"message": message, "kind": kind, "ok": ok,
                         "returned": {k: decision.get(k) for k in FIELDS}})
         print("ok   " if ok else "CHECK", message)
@@ -111,21 +128,22 @@ def run(classify: Callable[[dict], dict], checks=CHECKS) -> list[dict]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser.add_argument("--g8", action="store_true", help="only the twelve authorized G8 classifier calls")
     parser.add_argument("--only", help="run just the row with this exact message")
     parser.add_argument("--out", type=Path, help="also write the results to this JSON file")
     args = parser.parse_args(argv)
-    checks = [row for row in CHECKS if args.only is None or row[0] == args.only]
+    checks = [row for row in (G8_CHECKS if args.g8 else CHECKS) if args.only is None or row[0] == args.only]
     if not checks:
         parser.error(f"no row has the message {args.only!r}")
     if args.out and args.out.exists():
         parser.error(f"{args.out} exists")
     from philosophy_query import classify  # imported late: builds API clients
 
-    results = run(classify, checks)
+    results = run(classify, checks, require_no_external=args.g8)
     if args.out:
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text(json.dumps(results, indent=2, ensure_ascii=False), encoding="utf-8")
-    return 0
+    return 0 if not args.g8 or all(row['ok'] for row in results) else 1
 
 
 if __name__ == "__main__":

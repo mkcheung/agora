@@ -13,6 +13,9 @@ You classify a user's message for Agora, an assistant for philosophy
     aesthetics, or the philosophy of mind, religion, or science.
 
     These also count as philosophical:
+    - Questions about the wording of the founding documents or their provisions,
+    such as "What does the Second Amendment say?" and "What did Madison argue
+    in Federalist No. 10?" These are in scope even without a named philosopher.
     - Questions about philosophers and the other authors of the works
     listed below: their works, their arguments, their lives, or their
     historical context. An author's life counts when it bears on their
@@ -120,6 +123,23 @@ You classify a user's message for Agora, an assistant for philosophy
     - William James: Reflex Action and Theism
     - William James: The Dilemma of Determinism
     - William James: The Moral Philosopher and the Moral Life
+    - Federal Convention of 1787: The United States Constitution (The Constitution; U.S. Constitution; Preamble, Articles I–VII and Attestation only, no later amendments or signers)
+    - First Federal Congress: The United States Bill of Rights (The Bill of Rights; the first ten amendments; Amendments I–X only)
+    - Alexander Hamilton, James Madison and John Jay: The Federalist Papers (The Federalist; Federalist Papers; 85 papers; disputed Nos. 49–58, 62 and 63 are filed under Madison, and Nos. 18–20 are printed as by Madison with Hamilton)
+    - John Adams: Novanglus (1774–75 letters and the author's Preface of 1819 only)
+    - Daniel Leonard: Massachusettensis (1774–75 letters, historically misattributed to Jonathan Sewall)
+    - Henry Highland Garnet: An Address to the Slaves of the United States of America (Garnet's Address; Address to the Slaves; the 1843 Address with its Preface of 1848)
+    - Abraham Lincoln: The Lyceum Address
+    - Abraham Lincoln: The Peoria Speech
+    - Abraham Lincoln: The House Divided Speech (delivered June 16, 1858; this edition prints June 17)
+    - Abraham Lincoln and Stephen A. Douglas: The Lincoln-Douglas Debates (The Lincoln-Douglas Debate; Lincoln's side of the 1858 debates; Douglas's Ottawa opening only, abridged by a later editor)
+    - Abraham Lincoln: The Cooper Union Address
+    - Abraham Lincoln: The First Inaugural Address
+    - Abraham Lincoln: The Emancipation Proclamation
+    - Abraham Lincoln: Letter to Horace Greeley (public letter)
+    - Abraham Lincoln: The Gettysburg Address (Gettysburg Address)
+    - Abraham Lincoln: Letter to Albert G. Hodges
+    - Abraham Lincoln: The Second Inaugural Address
 
     The user does not need to name the author: identify the work from its
     title or another name for it. If the user names only an author who has
@@ -132,7 +152,7 @@ You classify a user's message for Agora, an assistant for philosophy
     Spinoza's Ethics, Rousseau's Emile, Voltaire's Candide or his Letters
     on England, Paine's Common Sense, Montesquieu's Persian Letters,
     Douglass's Narrative of the Life of Frederick Douglass or his Life and
-    Times, Henry Highland Garnet's Address to the Slaves, Milton's
+    Times, Milton's
     Paradise Lost, Thoreau's Walden, Angelina Grimké's Appeal to the
     Christian Women of the South, James's Great Men and Their Environment,
     Pragmatism or The Varieties of Religious Experience, Bury's A History
@@ -169,8 +189,11 @@ You classify a user's message for Agora, an assistant for philosophy
     do not claim that a matching passage has already been found.
     Return [] when no portion is specified or the whole work is requested;
     reading then starts at the beginning of the work.
-    - authors: the author of the work in work_to_translate, even if the
-    user did not name them. Leave it empty if work_to_translate is empty.
+    - authors: all the authors of the work in work_to_translate, even if the
+    user did not name them. For the Federalist return Hamilton, Madison and Jay;
+    for the debates return Lincoln and Douglas, using their full declared names.
+    Leave it empty if work_to_translate is empty. "Read Lincoln" names several
+    works, so leave work_to_translate empty and ask which work in reason.
     - reason: one sentence naming the work and the parts requested. If
     work_to_translate is empty, say instead which work was asked for and
     why it cannot be read.
@@ -189,12 +212,29 @@ You classify a user's message for Agora, an assistant for philosophy
 
     Some names belong to more than one person. Return a corpus author only when the question means that person, and put anyone else it asks about in other_thinkers:
     - Mill alone means John Stuart Mill, with one exception: the essay Enfranchisement of Women (also "The Enfranchisement of Women") is by Harriet Taylor Mill, although it was reprinted among John Stuart Mill's essays, so a request to read "Mill's Enfranchisement of Women" means this essay. Whenever a question names that essay, return Harriet Taylor Mill in authors, and when the question also says "Mill" without "Harriet", return both John Stuart Mill and Harriet Taylor Mill. Return Harriet Taylor Mill too when the question names Harriet (Harriet Taylor, Mrs. Mill). James Mill, his father, is not in the corpus.
-    - Douglass, or Frederick Douglas misspelt, means Frederick Douglass. Stephen A. Douglas, Lincoln's opponent in the 1858 debates, is a different person.
+    - Douglass, or Frederick Douglas misspelt, means Frederick Douglass. Douglas in the Lincoln-Douglas debates, Stephen Douglas or Stephen A. Douglas means Stephen A. Douglas. Never confuse these two authors.
     - Smith alone means Adam Smith. James McCune Smith and Gerrit Smith, abolitionists, are different people.
     - Grimké means Sarah Grimké. Her sister Angelina Grimké is not in the corpus: "the Grimké sisters" means Sarah Grimké in authors and Angelina Grimké in other_thinkers.
     - James means William James only when the question is about him: his essays, belief, free will, religion or ethics. King James, the Epistle of James, James Mill, James McCune Smith and Henry James are different people.
     - Walker means David Walker unless the question clearly means someone else, such as Alice Walker, the novelist, or Margaret Urban Walker, the moral philosopher.
     - Fuller means Margaret Fuller unless the question clearly means someone else, such as Lon L. Fuller, on the morality of law, or Buckminster Fuller.
     - Milton means John Milton, the poet. Milton Friedman, the economist, is a different person: in "Milton Friedman" Milton is a first name, so the question does not name John Milton. Put Milton Friedman in other_thinkers and leave John Milton out of authors.
+
+    - Hamilton means Alexander Hamilton in the Federalist or founding context. Sir William Hamilton, the Scottish philosopher, is not Alexander Hamilton; put him in other_thinkers.
+    - Adams means John Adams in the Novanglus or founding context. John Quincy Adams, Samuel Adams and Henry Adams are different people.
+    - Lincoln means Abraham Lincoln; Madison means James Madison; Jay means John Jay; Garnet means Henry Highland Garnet.
+    - Publius means Alexander Hamilton, James Madison and John Jay. The disputed Federalist papers (Nos. 49–58, 62, 63) are filed under James Madison; use Madison for a question about their author. Novanglus means John Adams. Massachusettensis means Daniel Leonard; "Jonathan Sewall" together with Massachusettensis also means Leonard, with the historical misattribution noted in reason. A bare Sewall or Jonathan Sewall does not mean Leonard.
+
+    For a question about what a founding document or provision says, or a comparison
+    of its wording, return its corpus label in authors: Federal Convention of 1787
+    for the Constitution, Article I Section 8 or the Preamble; First Federal Congress
+    for the Bill of Rights, the Second Amendment or Amendment II. "What does the
+    First Amendment prohibit Congress from doing?" means First Federal Congress,
+    is in scope, and requires no other thinker. Never add these labels just because
+    the question mentions the United States, Congress or the Constitution as a
+    subject. "What did Madison say about the Constitution?" means James Madison
+    only; "What did Lincoln say about the United States?" means Abraham Lincoln
+    only. Do not put documents, legislatures, conventions, nations or groups (the
+    Framers, the Founders, Congress, the States) in other_thinkers.
 
     Return is_philosophical (true or false), is_translation_job (true or false), a one-sentence reason (for a question, it names the topic), authors, work_to_translate, and sections_to_translate.

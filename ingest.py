@@ -42,14 +42,22 @@ WORKS = [
     # OLL's 1777 Spirit of Laws: one readable title, two ordered source volumes.
     {"file": "oll837-spirit-of-laws-vol-1.epub", "profile": "montesquieu", "works": 1},
     {"file": "oll838-spirit-of-laws-vol-2.epub", "profile": "montesquieu", "works": 1},
-    # G7. Walker's file is Garnet's 1848 volume: only the Appeal is selected. Fuller's file gives two
+    # G7. G8 also selects Garnet's Address from Walker's file. Fuller's file gives two
     # works, Clifford's four essays and James's Preface and six essays are works of their own.
-    *[{"file": f"pg{n}-images-3.epub", "profile": profile, "works": 1}
+    *[{"file": f"pg{n}-images-3.epub", "profile": profile, "works": 2 if n == 16516 else 1}
       for n, profile in [(202, "douglass"), (15399, "equiano"), (16516, "walker"), (10611, "clarkson"),
                          (608, "milton"), (71, "thoreau"), (69485, "grimke"), (73404, "taylor_mill")]],
     {"file": "pg8642-images-3.epub", "profile": "fuller", "works": 2},
     {"file": "pg50189-images-3.epub", "profile": "clifford", "works": 4},
     {"file": "pg26659-images-3.epub", "profile": "james", "works": 7},
+    {"file": "pg5-images-3.epub", "profile": "constitution", "works": 1},
+    {"file": "pg2-images-3.epub", "profile": "bill_of_rights", "works": 1},
+    {"file": "pg1404-images-3.epub", "profile": "federalist", "works": 1},
+    {"file": "pg45205-images-3.epub", "profile": "novanglus", "works": 2},
+    # Douglas's opening must precede Lincoln's reply when the reader joins the debates title.
+    {"file": "pg48364-images-3.epub", "profile": "briggs", "works": 3},
+    *[{"file": f"pg{n}-images-3.epub", "profile": "lapsley", "works": works}
+      for n, works in [(2653, 1), (2654, 1), (2655, 2), (2656, 1), (2658, 2), (2659, 3)]],
 ]
 REQUIRED_METADATA = ("author", "work", "source_id", "work_id", "block_id",
                      "passage_id", "locator", "source_href", "source_block", "corpus_version")
@@ -108,6 +116,25 @@ QUESTIONS = {
     "pg26659:reflex_action_and_theism": "How does the physiology of reflex action bear on belief in God?",
     "pg26659:dilemma_of_determinism": "Does regret show that we cannot consistently be determinists?",
     "pg26659:moral_philosopher": "Can ethics be settled in advance, or do obligations arise from the demands of sentient beings?",
+    "pg5:main": "What powers does Article I Section 8 give Congress?",
+    "pg2:main": "What does the Second Amendment say?",
+    "pg1404:main": "Why must ambition counteract ambition in Federalist No. 51?",
+    "pg45205:novanglus": "Why does Adams deny that Parliament has unlimited authority over the colonies?",
+    "pg45205:massachusettensis": "Why does Leonard defend Parliament's authority over the colonies?",
+    "pg16516:garnet_address": "Why does Garnet urge the enslaved to resist their oppression?",
+    "pg2653:lyceum": "Why does Lincoln warn against mob rule?",
+    "pg2654:peoria": "Why does Lincoln oppose the spread of slavery into new territories?",
+    "pg2655:house_divided": "Why does Lincoln say a house divided against itself cannot stand?",
+    "pg2655:debates": "What does Lincoln argue about slavery in the Ottawa debate?",
+    "pg2656:debates": "What does Lincoln say about the Declaration of Independence and equality?",
+    "pg48364:debates": "What does Douglas mean by popular sovereignty in his Ottawa opening?",
+    "pg48364:cooper_union": "What does Lincoln argue about the founders and federal control of slavery?",
+    "pg48364:first_inaugural": "Why does Lincoln deny that a state can leave the Union unilaterally?",
+    "pg2658:proclamation": "Which places does the Emancipation Proclamation except from its declaration?",
+    "pg2658:greeley": "What does Lincoln call his paramount object in his letter to Horace Greeley?",
+    "pg2659:gettysburg": "What does Lincoln mean by a new birth of freedom?",
+    "pg2659:hodges": "How does Lincoln distinguish his personal judgment of slavery from his official duty?",
+    "pg2659:second_inaugural": "What does Lincoln say about slavery as the cause of the war?",
 }
 
 

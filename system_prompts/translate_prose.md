@@ -12,6 +12,10 @@
     Keep source paragraphs and separate source notes distinct. Do not introduce
     quotation marks that assign unmarked narration to a reported speaker.
 
+    Keep supplied source, attribution and note label lines verbatim. Keep each
+    speaker's words attributed to that speaker, and keep quoted opponents as
+    quotations rather than presenting their words as the speaker's own position.
+
     Replace archaic vocabulary, spelling, idioms, and grammar with modern
     equivalents. Interpret words according to their historical meaning,
     rather than assuming their modern meaning applies.

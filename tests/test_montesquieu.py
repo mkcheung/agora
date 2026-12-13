@@ -48,7 +48,8 @@ def test_every_g6_record_and_embedding_is_unchanged(prepared):
     assert {key: actual.get(key) for key in old} == old
     g7 = ("pg202:", "pg15399:", "pg16516:", "pg10611:", "pg608:", "pg71:",
           "pg69485:", "pg8642:", "pg73404:", "pg50189:", "pg26659:")
-    assert all(key.startswith(("oll837:", "oll838:", *g7)) for key in actual.keys() - old.keys())
+    from tests.test_corpus_upgrade import G8_SOURCES
+    assert all(key.startswith(("oll837:", "oll838:", *g7, *G8_SOURCES)) for key in actual.keys() - old.keys())
     inputs = json.loads((ROOT / "tests/golden/g6_embedding_hashes.json").read_text())
     assert {d.metadata['passage_id']: embedding_hash(d) for d in chunks if d.metadata['passage_id'] in old} == inputs
 
@@ -77,8 +78,11 @@ def test_translation_prompt_preserves_note_and_source_rules_with_quantifier_guar
                    b'    "mulatto", "sable", "savage" or "Hottentot", even where a modern term\n'
                    b'    exists. Keep slurs exactly as printed, without softening, abbreviating\n'
                    b'    or starring them. Keep the wording of songs and dialect.\n\n')
-    assert addition in current and g7_addition in current
-    assert current.replace(addition, b'', 1).replace(g7_addition, b'', 1) == baseline
+    g8_addition = (b"\n    Keep supplied source, attribution and note label lines verbatim. Keep each\n"
+                   b"    speaker's words attributed to that speaker, and keep quoted opponents as\n"
+                   b"    quotations rather than presenting their words as the speaker's own position.\n")
+    assert addition in current and g7_addition in current and g8_addition in current
+    assert current.replace(addition, b'', 1).replace(g7_addition, b'', 1).replace(g8_addition, b'', 1) == baseline
 
 
 def test_complete_ordered_structure_and_note_ownership(volumes):

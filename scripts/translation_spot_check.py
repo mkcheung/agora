@@ -185,10 +185,13 @@ def run(rows: list[tuple], app: Any, out: Path) -> list[dict[str, Any]]:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--plan", action="store_true", help="show the sections, sizes and estimated cost; no calls")
+    parser.add_argument('--g8', action='store_true', help='only the two short G8 legal-force/exception samples; no classifier call')
     parser.add_argument("--out", type=Path)
     parser.add_argument("--only", type=int, choices=[row[0] for row in ROWS],
                         help="plan or run only this row, e.g. to rerun one row into a new --out file")
     args = parser.parse_args(argv)
+    if args.g8:
+        return g8_spot_check(args.plan, args.out)
     rows = [row for row in ROWS if args.only in (None, row[0])]
     if not args.plan:
         if args.out is None:
@@ -218,6 +221,59 @@ def main(argv: list[str] | None = None) -> int:
     args.out.parent.mkdir(parents=True, exist_ok=True)
     run(rows, app, args.out)
     print(f"written to {args.out}")
+    return 0
+
+
+def g8_samples():
+    """Exact source blocks for the two owner-reviewed G8 samples; no provider calls."""
+    from reader import load_work
+    from parsers import G8_TITLES
+    bill = [d for d in load_work(G8_TITLES['bill_of_rights']) if d.metadata.get('division') == 'Amendment II']
+    exceptions = [d for d in load_work(G8_TITLES['proclamation']) if d.page_content.startswith('Arkansas, Texas, Louisiana (except the parishes')]
+    if len(bill) != 1 or len(exceptions) != 1:
+        raise ValueError('G8 sample boundaries changed')
+    return bill + exceptions
+
+
+def g8_spot_check(plan_only, out):
+    """Use the app's translation prompt/model/strength guard on two fixed paragraphs.
+
+    The Proclamation paragraph is narrower than a reader section, so this is a
+    controlled model-input check, not a claim of an end-to-end app request.
+    """
+    from reader import estimate_translation, translation_source
+    samples = g8_samples()
+    for doc in samples:
+        print(doc.metadata['work'], doc.metadata['locator'], vars(estimate_translation([doc])))
+    if plan_only:
+        return 0
+    if out is None or out.exists():
+        raise ValueError('Provide a new --out path for this run-once check')
+    from langchain_core.output_parsers import StrOutputParser
+    from langchain_core.prompts import ChatPromptTemplate
+    from langchain_openai import ChatOpenAI
+    from philosophy_query import PROSE_TRANSLATION_SYSTEM_PROMPT
+    from translation_strength import translate_with_strength_check
+    prompt = ChatPromptTemplate.from_messages([
+        ('system', PROSE_TRANSLATION_SYSTEM_PROMPT),
+        ('human', 'Here is the section to translate to modern prose: \n\n {section_to_translate} \n Perform the translation.\n\n{fidelity_feedback}')])
+    ops = prompt | ChatOpenAI(model='gpt-5.4-mini', max_retries=0) | StrOutputParser()
+    out.parent.mkdir(parents=True, exist_ok=True)
+    records = []
+    out.write_text('[]\n')  # reserve the path before the first paid call
+    for doc in samples:
+        source = translation_source([doc])
+        record = {'work': doc.metadata['work'], 'locator': doc.metadata['locator'], 'source': source,
+                  'owner_signoff': 'pending'}
+        records.append(record)
+        try:
+            record['translation'] = translate_with_strength_check(ops, source, source_has_notes=False)
+        except Exception as exc:
+            record['error'] = f'{type(exc).__name__}: {exc}'
+            out.write_text(json.dumps(records, indent=2, ensure_ascii=False) + '\n')
+            raise
+        out.write_text(json.dumps(records, indent=2, ensure_ascii=False) + '\n')
+    print(f'Saved two source/translation pairs to {out}; owner sign-off required.')
     return 0
 
 

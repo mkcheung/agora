@@ -41,7 +41,7 @@ def g7_works():
 
 def test_every_g7_title_resolves_as_translate_reads_it(g7_works):
     catalog = reader.prep_cache_for_translation()
-    assert len(g7_works) == 21
+    assert len(g7_works) == 22  # Walker's file now also contains Garnet's own title.
     for title, docs in g7_works.items():
         author = docs[0].metadata["author"]
         for asked in (title, f"{author}: {title}", f"{author.split()[-1]}: {title}"):

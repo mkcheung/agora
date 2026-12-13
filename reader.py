@@ -7,7 +7,10 @@ from types import MappingProxyType
 from langchain_core.documents import Document
 
 from ingest import ROOT, WORKS
-from parsers import parse_epub
+from parsers import G8_TITLES, parse_epub
+
+# Only these new titles need speaker/section labels. Existing reader inputs stay identical.
+LABELLED_TRANSLATION_TITLES = frozenset(G8_TITLES[key] for key in ('federalist', 'debates'))
 
 
 @cache
@@ -304,7 +307,40 @@ def batch_paragraphs(paragraphs: list[Document], max_chars: int = BATCH_CHARS) -
 
     A paragraph longer than max_chars gets a batch to itself.
     """
-    return list(_pack(paragraphs, max_chars))
+    if not paragraphs or paragraphs[0].metadata.get('work') not in LABELLED_TRANSLATION_TITLES:
+        return list(_pack(paragraphs, max_chars))
+    batches, run, previous = [], [], None
+    for unit in _units(paragraphs):
+        metadata = unit[0].metadata
+        key = tuple(metadata.get(field) for field in ('author', 'division', 'part'))
+        if run and key != previous:
+            batches.extend(_pack(run, max_chars))
+            run = []
+        run.extend(unit)
+        previous = key
+    batches.extend(_pack(run, max_chars))
+    return batches
+
+
+def translation_source(batch: list[Document]) -> str:
+    """Source text for one model call; notes retain their owner's author and locator."""
+    if not batch or batch[0].metadata.get('work') not in LABELLED_TRANSLATION_TITLES:
+        return '\n\n'.join(document.page_content for document in batch)
+    metadata = batch[0].metadata
+    section = ', '.join(str(metadata[key]) for key in ('division', 'part') if key in metadata)
+    label = f"[Source: {metadata['author']}; {section}]"
+    if metadata.get('authorship'):
+        label += f"\n[Attribution: {metadata['author_note']}]"
+    pieces = [label]
+    for doc in batch:
+        if is_note(doc):
+            pieces.append(f"[Note by {doc.metadata['author']}: {doc.metadata['locator']}]\n{doc.page_content}")
+        else:
+            if doc.metadata.get('voice'):
+                pieces.append(f"[Source quotation in {doc.metadata['author']}'s text: {doc.metadata['locator']}]\n{doc.page_content}")
+            else:
+                pieces.append(doc.page_content)
+    return '\n\n'.join(pieces)
 
 
 # --- Cost warning for large translations ---
@@ -331,8 +367,10 @@ class TranslationEstimate:
 def estimate_translation(paragraphs: list[Document], batch_chars: int = BATCH_CHARS) -> TranslationEstimate:
     """Estimate one base pass; flagged batches may need one additional correction."""
     chars = _chars(paragraphs)
-    calls = len(batch_paragraphs(paragraphs, batch_chars))
-    input_tokens = chars / CHARS_PER_TOKEN + calls * PROMPT_TOKENS_PER_CALL
+    batches = batch_paragraphs(paragraphs, batch_chars)
+    calls = len(batches)
+    source_chars = sum(len(translation_source(batch)) - 2 * max(0, len(batch) - 1) for batch in batches)
+    input_tokens = source_chars / CHARS_PER_TOKEN + calls * PROMPT_TOKENS_PER_CALL
     output_tokens = chars / CHARS_PER_TOKEN * OUTPUT_TOKENS_PER_INPUT
     usd = (input_tokens * TRANSLATION_PRICE_PER_MILLION["input"]
            + output_tokens * TRANSLATION_PRICE_PER_MILLION["output"]) / 1_000_000

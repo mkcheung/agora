@@ -8,7 +8,7 @@ THE QUESTION
 - It can be answered from the PARAGRAPH alone.
 - It asks about one thing only and gives no hint of the answer.
 - It does not copy any run of {leakage_ngram} or more consecutive words from the paragraph.
-- It never presents the author as replying to a writer who came later (Milton 1644; Hobbes 1651; Spinoza 1670; Locke 1689-90; Hume 1748-51; Montesquieu 1748; Rousseau 1750-62; Smith 1759-76; Voltaire 1763; Beccaria 1764; Kant 1781-87; Burke 1785-90; Clarkson 1786; Equiano 1789; Paine 1791-95; Wollstonecraft 1792; Walker 1829-30; Sarah Grimké 1838; Fuller 1845; Thoreau 1849; Harriet Taylor Mill 1851; Douglass 1855; John Stuart Mill 1859-69; Clifford 1875-77; William James 1879-97).
+- It never presents the author as replying to a writer who came later (Milton 1644; Hobbes 1651; Spinoza 1670; Locke 1689-90; Hume 1748-51; Montesquieu 1748; Rousseau 1750-62; Smith 1759-76; Voltaire 1763; Beccaria 1764; Kant 1781-87; Burke 1785-90; Clarkson 1786; Equiano 1789; Paine 1791-95; Wollstonecraft 1792; Walker 1829-30; Sarah Grimké 1838; Fuller 1845; Thoreau 1849; Harriet Taylor Mill 1851; Douglass 1855; John Stuart Mill 1859-69; Clifford 1875-77; William James 1879-97; John Adams 1774-75/1819; Daniel Leonard 1774-75; Alexander Hamilton 1787-88; James Madison 1787-88; John Jay 1787-88; Henry Highland Garnet 1843/1848; Abraham Lincoln 1838-65; Stephen A. Douglas 1858).
 - It ends with a question mark and is at most {max_question_chars} characters long.
 
 THE KEY POINTS

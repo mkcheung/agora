@@ -71,11 +71,13 @@ def replay(cards, old_ns, new_ns, new_sources):
     return rows
 
 
-def author_probes(namespace, new_sources):
+def author_probes(namespace, new_sources, work_ids=None):
     """One author-filtered top-K per new logical work, using its ingest.QUESTIONS check question."""
     from ingest import QUESTIONS, WORKS
     from parsers import parse_epub
     requested = set(new_sources)
+    requested_works = set(work_ids or ())
+    seen_works = set()
     specs, seen = [], set()
     for work in WORKS:
         docs = parse_epub(ROOT / work["file"], work["profile"])
@@ -86,14 +88,18 @@ def author_probes(namespace, new_sources):
         if source not in requested:
             continue
         seen.add(source)
-        for work_id in dict.fromkeys(d.metadata["work_id"] for d in docs):
-            author = next(d.metadata["author"] for d in docs if d.metadata["work_id"] == work_id)
+        for work_id, author in dict.fromkeys((d.metadata['work_id'], d.metadata['author']) for d in docs):
+            if requested_works and work_id not in requested_works:
+                continue
+            seen_works.add(work_id)
             question = QUESTIONS.get(work_id, QUESTIONS.get(source))  # as ingest.verify_namespace looks it up
             if not question:
                 raise ValueError(f"Missing author-probe question for {work_id}")
             specs.append((work_id, author, question))
     if not specs or seen != requested:
         raise ValueError(f"New source probes missing: {sorted(requested - seen)}")
+    if requested_works and seen_works != requested_works:
+        raise ValueError(f"New work probes missing: {sorted(requested_works - seen_works)}")
     store = get_vectorstore(namespace)
     probes = []
     for work_id, author, question in specs:
@@ -147,6 +153,7 @@ def main():
     parser.add_argument("new_namespace")
     parser.add_argument("--sheet", type=Path, default=ROOT / "integrity_data" / "sheets" / "sheet-v002.json")
     parser.add_argument("--new-sources", default="pg989,pg990,pg991,pg992,pg46333,pg49726,pg3742,pg3743,pg67363,pg58700")
+    parser.add_argument('--new-work-ids', help='comma-separated exact work ids, e.g. pg16516:garnet_address')
     parser.add_argument("--out", type=Path)
     parser.add_argument("--expected-new-works", type=int, help="require this many nonempty new-work probes")
     args = parser.parse_args()
@@ -155,7 +162,7 @@ def main():
     new_sources = set(args.new_sources.split(","))
     rows = replay(cards, args.old_namespace, args.new_namespace, new_sources)
     print(summary(rows))
-    probes = author_probes(args.new_namespace, new_sources)
+    probes = author_probes(args.new_namespace, new_sources, args.new_work_ids.split(',') if args.new_work_ids else None)
     if args.expected_new_works is not None and len(probes) != args.expected_new_works:
         raise ValueError("Unexpected new-work author probe count")
     print(probe_summary(probes))

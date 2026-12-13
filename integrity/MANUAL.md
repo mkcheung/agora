@@ -100,7 +100,7 @@ Start small the first time:
 .venv/bin/python -m integrity build --seed 1 --count 3 --false-premise 0
 ```
 
-Then the full build, which drafts 25 normal cards plus 6 trick cards by default:
+Then the full build, which drafts 33 normal cards plus 6 trick cards by default:
 
 ```sh
 .venv/bin/python -m integrity build --seed 2
@@ -495,7 +495,7 @@ Each build skips paragraphs already used, so you won't get duplicates.
 | `[models] judge` | `openai:gpt-4.1` | The grader. Keep it a different family from Agora's model |
 | `[models] tracing` | `inherit` | Set to `off` to stop sending prompts to LangSmith |
 | `[build] attribution_advisory` | `true` | Turn the speaker check off (not recommended) |
-| `[build] default_count` / `default_false_premise` | 25 / 6 | Cards per build |
+| `[build] default_count` / `default_false_premise` | 33 / 6 | Cards per build |
 | `[publish] holdout_percent` | 15 | Share of sealed cards |
 | `[quiz] min_cards` | 10 | The fewest cards a quiz will run on |
 

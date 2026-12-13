@@ -28,8 +28,8 @@ def test_g2_preserves_every_new_book_record():
 
 def test_g2_intended_counts_and_dedications():
     chunks, _, report = ingest.prepare_records()
-    assert len(chunks) == 23970
-    assert sum(s['blocks'] for s in report['sources']) == 22021
+    assert len(chunks) == 26911
+    assert sum(s['blocks'] for s in report['sources']) == 24709
     for file, heading, count in [('pg10615-images-3.epub','THE EPISTLE DEDICATORY',3),
                                  ('pg3207-images-3.epub','THE EPISTLE DEDICATORY',5),
                                  ('pg34901-images-3.epub','DEDICATION',1)]:

@@ -1,4 +1,4 @@
-"""G7 prototype B: Equiano's Interesting Narrative (1789) and Walker's Appeal (Garnet's texts left out)."""
+"""G7 Equiano and Walker contracts; Walker's own work stays separate from G8's Garnet selection."""
 from collections import Counter
 from pathlib import Path
 
@@ -15,7 +15,8 @@ WALKER_TITLE = 'Appeal to the Coloured Citizens of the World'
 
 
 def parse(source, profile, report=None):
-    return parse_epub(ROOT / f'{source}-images-3.epub', profile, report)
+    docs = parse_epub(ROOT / f'{source}-images-3.epub', profile, report)
+    return [d for d in docs if d.metadata['work_id'] == 'pg16516:main'] if profile == 'walker' else docs
 
 
 def body(docs):
@@ -111,7 +112,7 @@ def test_walker_without_garnet():
                    'Let your motto be resistance',  # Garnet's Address
                    'The following Address was first read', 'SECOND EDITION', 'PART II.'):
         assert absent not in text, absent
-    assert report['exclusions']["Garnet's 1843 Address and its 1848 preface (other author)"] == 29
+    assert "Garnet's 1843 Address and its 1848 preface (other author)" not in report['exclusions']
     assert report['exclusions']["Garnet's 1848 preface and sketch of Walker (other author)"] == 15
     assert body(ds)[-1].page_content.endswith("Wesley's Collection.")
 

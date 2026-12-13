@@ -67,7 +67,7 @@ def test_full_build_writes_batch_dir_with_cards_discards_and_provenance(settings
     assert re.fullmatch(r"b-\d{8}-\d{6}-s7", s.batch_id)
     batch = storage.read_json(bdir / "batch.json")
     assert batch["seed"] == 7 and batch["status"] == "complete" and len(batch["slots"]) == 8
-    assert batch["corpus_version"] == "epub-v1-test" and batch["config"]["build"]["default_count"] == 25
+    assert batch["corpus_version"] == "epub-v1-test" and batch["config"]["build"]["default_count"] == 33
     assert set(batch["prompt_hashes"]) == {"drafter_v2", "attribution_v1"}
     rows = storage.read_jsonl(bdir / "cards.jsonl")
     assert len(rows) == 8 and storage.read_jsonl(bdir / "discarded.jsonl") == []
@@ -212,8 +212,8 @@ def test_api_build_defaults_and_signature(fake_provider, data_dir):
     assert list(inspect.signature(api.build).parameters)[:6] == [
         "count", "false_premise", "sources", "authors", "seed", "dry_run"]
     s = api.build(seed=3, dry_run=True)
-    # defaults: 25 passage slots plus 6 false-premise slots (Phase A7)
-    assert len(s.plan) == 31 and s.dry_run
+    # defaults: 33 passage slots plus 6 false-premise slots (Phase A7)
+    assert len(s.plan) == 39 and s.dry_run
     assert sum(1 for slot in s.plan if slot["kind"] == "false_premise") == 6
 
 

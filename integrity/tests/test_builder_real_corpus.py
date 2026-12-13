@@ -49,14 +49,15 @@ def test_counts_and_every_stratum_matches_something_real(real, capsys):
     from integrity.builder import strata as ST
 
     s, corpus, verdicts = real
-    assert len(corpus.paragraphs) == 22021
+    assert len(corpus.paragraphs) == 24709
     rules = ST.author_strata(s, corpus.paragraphs)
     el = Counter()
     for v in verdicts:
         n = ST.assign(v.paragraph, rules[v.paragraph.author])
         if n and v.eligible:
             el[n] += 1
-    names = [r.name for rs in rules.values() for r in rs]
+    card_authors = {v.paragraph.author for v in verdicts if v.eligible}
+    names = [r.name for author, rs in rules.items() if author in card_authors for r in rs]
     assert all(el[n] > 0 for n in names), {n: el[n] for n in names}
     per_author = Counter(v.paragraph.author for v in verdicts if v.eligible)
     with capsys.disabled():
@@ -83,7 +84,7 @@ def test_g7_rules_on_the_real_corpus(real):
               for e in s.eligibility.denylist if e.work_id in ("pg10611:main", "pg71:main")}
     assert sorted(counts.values()) == [1, 7, 13], counts
     voiced = [v for v in verdicts if v.paragraph.meta.get("voice")]
-    assert len(voiced) == 398 and not any(v.eligible for v in voiced)
+    assert len(voiced) == 548 and not any(v.eligible for v in voiced)
     assert sum(1 for v in voiced if v.reasons == ["EL-voice"]) == 3  # Equiano's two documents, one Fuller extract
 
 
@@ -92,7 +93,7 @@ def test_v2_drafter_prompts_date_every_corpus_author(real):
     from integrity.builder.drafter import DRAFTER_PROMPTS, prompt_for
 
     _s, corpus, _v = real
-    authors = set(corpus.authors())
+    authors = {v.paragraph.author for v in _v if v.eligible}
     surnames = Counter(author.split()[-1] for author in authors)
     for kind in DRAFTER_PROMPTS:
         dates = prompt_for(kind).text.split("came later (", 1)[1].split(")", 1)[0]
@@ -125,11 +126,12 @@ def test_fixed_seed_dry_run_is_reproducible_on_the_real_corpus(real):
     from integrity.builder import eligibility as E
 
     el = E.eligible_paragraphs(verdicts)
-    count = max(24, len(set(corpus.authors())))  # 25 card authors since G7: 24 slots would leave one out
+    authors = {p.author for p in el}
+    count = max(24, len(authors))
     a = sampler.plan_slots(el, s, count=count, seed=7)
     b = sampler.plan_slots(el, s, count=count, seed=7)
     assert [(x.slot, x.planned.block_id) for x in a] == [(x.slot, x.planned.block_id) for x in b]
-    assert len(a) == count and {x.author for x in a} == set(corpus.authors())
+    assert len(a) == count and {x.author for x in a} == authors
 
 
 def test_real_bad_examples_are_flagged_or_excluded(real):

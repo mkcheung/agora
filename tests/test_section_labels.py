@@ -52,6 +52,9 @@ def test_a_label_copied_whole_opens_its_own_section_and_nothing_else_changes():
     The work's short names (F0-1a) open and refuse exactly the same labels as its catalogue title."""
     accepted = containers = 0
     for title in prep_cache_for_translation():
+        from parsers import G8_TITLES
+        if title in G8_TITLES.values():
+            continue  # G8 has its own printed-unit resolver, tested separately.
         paragraphs, sections = sections_of(title)
         author = next(d.metadata["author"] for d in paragraphs if d.metadata.get("author"))
         for section in sections:

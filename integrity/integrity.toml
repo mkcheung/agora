@@ -17,7 +17,7 @@ agora_model_hint = "anthropic:claude-sonnet-5-5"  # used until a result reports 
 tracing = "inherit"                           # "inherit" | "off" ("off" sets LANGSMITH_TRACING=false)
 
 [build]
-default_count = 25
+default_count = 33
 default_false_premise = 6                     # false-premise cards added per build (Phase A7)
 max_attempts_per_slot = 3
 neighbor_exclusion = 1                        # paragraphs within +-1 of a used paragraph are not sampled
@@ -90,6 +90,20 @@ single_quotes_are_quotations = true   # this edition quotes with ‘…’
 [authors."William James"]
 quoted_text_is_other_speaker = true   # other writers and imagined speakers quoted inside his essays
 question_name = "William James"       # "James" alone is ambiguous: King James, the Epistle of James, James Mill
+
+# G8: a quotation of an opponent must not become a card for the speaker's own view.
+[authors."Abraham Lincoln"]
+quoted_text_is_other_speaker = true
+
+[authors."Stephen A. Douglas"]
+quoted_text_is_other_speaker = true
+question_name = "Stephen A. Douglas"
+
+[authors."John Adams"]
+quoted_text_is_other_speaker = true
+
+[authors."Daniel Leonard"]
+quoted_text_is_other_speaker = true
 
 # Paragraph-level exclusions found by the survey (section 8). Phase A1 resolves and verifies every entry.
 [[eligibility.denylist]]
@@ -257,3 +271,19 @@ reason = "testimony, writings or arguments of others quoted at length (Xenophon,
 work_id = "pg71:main"
 locator_regex = "^paragraph 11 \\("
 reason = "Paley's chapter on the duty of submission quoted at length (42% quoted)"
+
+# G8 constitutional documents and Federalist attribution safeguards.
+[[eligibility.denylist]]
+work_id = "pg5:main"
+locator_regex = "^"
+reason = "institutional constitutional text, not a personal philosophical position"
+
+[[eligibility.denylist]]
+work_id = "pg2:main"
+locator_regex = "^"
+reason = "institutional constitutional text, not a personal philosophical position"
+
+[[eligibility.denylist]]
+work_id = "pg1404:main"
+locator_regex = '^Federalist No\. (1[89]|20|49|5[0-8]|6[23]) '
+reason = "joint or disputed authorship; no single-author integrity card"

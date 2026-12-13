@@ -38,6 +38,7 @@ from reader import (
     needs_cost_confirmation,
     place_notes,
     select_sections,
+    translation_source,
 )
 from retrieval import retrieve
 from translation_requests import resolve_section_request, resolve_work_title
@@ -69,7 +70,10 @@ Author = Literal["Thomas Hobbes", "John Locke", "Edmund Burke",
                  "Thomas Paine", "Cesare Beccaria", "Charles Louis de Secondat, Baron de Montesquieu",
                  "Frederick Douglass", "Olaudah Equiano", "David Walker", "Thomas Clarkson",
                  "John Milton", "Henry David Thoreau", "Sarah Grimké", "Margaret Fuller",
-                 "Harriet Taylor Mill", "William Kingdon Clifford", "William James"]
+                 "Harriet Taylor Mill", "William Kingdon Clifford", "William James",
+                 "Alexander Hamilton", "James Madison", "John Jay", "Abraham Lincoln",
+                 "Stephen A. Douglas", "John Adams", "Daniel Leonard", "Henry Highland Garnet",
+                 "Federal Convention of 1787", "First Federal Congress"]
 web_search_tool = langchain_tavily.TavilySearch(max_results=3)
 
 
@@ -93,7 +97,7 @@ def classify(state):
         work_to_translate: list[str] = Field(description="The work that a modern translation is being requested of. The title ONLY.")
         sections_to_translate: list[str] = Field(description="The specific sections of a work requested to be translated into modern prose")
         authors: list[Author] = Field(default_factory=list, 
-            description="Authors from the corpus that the questions names; empty if none"
+            description="Authors from the corpus that the questions names or clearly refers to; empty if none"
         )
         other_thinkers: list[str] = Field(default_factory=list, 
             description="Thinkers the question asks about who are not in the corpus"
@@ -177,6 +181,8 @@ def translate(state):
     print("---TRANSLATION IN PROGRESS---")
 
     titles = state['work_to_translate']
+    if not titles:
+        return {"display_answer": "Please choose one available work from the library to read."}
     if len(titles) != 1:
         raise ValueError("Only one work can be translated at a time.")
     resolved_work = resolve_work_title(titles[0])
@@ -253,7 +259,7 @@ def translate(state):
         return {"display_answer": cost_warning(title, portion, selected_paragraphs)}
 
     for batch in batch_paragraphs(selected_paragraphs):
-        source_text = "\n\n".join(document.page_content for document in batch)
+        source_text = translation_source(batch)
         source_has_notes = any(doc.metadata.get("content_type") == "note" for doc in batch)
         try:
             translated_batch = translate_with_strength_check(translation_ops, source_text, source_has_notes=source_has_notes)

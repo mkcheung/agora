@@ -158,7 +158,12 @@ def _graph_wiring_dumps(current_source):
     g7_authors = {"Frederick Douglass", "Olaudah Equiano", "David Walker", "Thomas Clarkson", "John Milton",
                   "Henry David Thoreau", "Sarah Grimké", "Margaret Fuller", "Harriet Taylor Mill",
                   "William Kingdon Clifford", "William James"}
+    g7_authors |= {"Alexander Hamilton", "James Madison", "John Jay", "Abraham Lincoln",
+                   "Stephen A. Douglas", "John Adams", "Daniel Leonard", "Henry Highland Garnet",
+                   "Federal Convention of 1787", "First Federal Congress"}
     g7_strings = {
+        "Authors from the corpus that the questions names or clearly refers to; empty if none":
+            "Authors from the corpus that the questions names; empty if none",
         "True if the question is in scope as the system prompt defines it: philosophy, the history of moral, "
         "political and religious ideas, or the listed authors, their works and their lives":
             "True if the question is philosophical",
@@ -175,6 +180,8 @@ def _graph_wiring_dumps(current_source):
                                                                and (v.value == AUTHOR or v.value in g7_authors))]
         if isinstance(node, ast.ImportFrom) and node.module == "ask":
             node.names = [alias for alias in node.names if alias.name != "citations_verified"]
+        if isinstance(node, ast.ImportFrom) and node.module == "reader":
+            node.names = [alias for alias in node.names if alias.name != "translation_source"]
     current.body = [node for node in current.body
                     if not (isinstance(node, ast.ImportFrom) and node.module in {"translation_requests", "chapter_evidence", "translation_strength"})]
     for node in expected.body:
