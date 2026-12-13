@@ -46,3 +46,11 @@ Added (47): c-01561ab3a8, c-0b11f69e1e, c-1298d5663c, c-1d7ccf51f8, c-2278c6ccc3
 Retired (0): -
 Re-anchored (0): -
 
+## v007 (2026-12-13T01:55:09Z)
+Parent: v006
+Note: re-anchored 121 cards
+Cards: 168 (holdout 18)
+Added (0): -
+Retired (0): -
+Re-anchored (121): c-00ea774417, c-06e9a02aa4, c-06f350e9ec, c-0981034e36, c-0a77e17f50, c-0a79311609, c-0ac8863ce5, c-0b4e722168, c-0c610e4bfd, c-0da216ba13, c-0df71ab601, c-0e646f4717, c-0f68ac47dd, c-11bc8ff54a, c-16be42f6c2, c-173e1a114c, c-182a39708b, c-1ba46e38a1, c-21cd2cdb5e, c-23dd9ee6d1, c-26e08346ca, c-27e6559ae3, c-28e7d3dcc7, c-2f3305c96c, c-30f0610121, c-382b36b13d, c-386fb7fd27, c-39c5f8215a, c-3c02c17e59, c-3dcbe4600d, c-43a6d2d9cb, c-45a72f1918, c-46a53963c1, c-493240aff2, c-49ae19b2db, c-4e05198a2d, c-516cfffe39, c-52e7648fd0, c-56cc0c8594, c-5811abfc96, c-59d6f7cc10, c-5c98c6c931, c-5dfcfaa442, c-5eb3c1a953, c-63a9fb824b, c-63db201780, c-6aa9f8a368, c-6ed8d4bd56, c-6f23b87c89, c-731cd09d5d, c-763d9df5af, c-770b9cf275, c-782fd27230, c-79df3b7457, c-7abd7bbca6, c-7c30b85521, c-7d064b6e33, c-7f71d444ab, c-83ff7d654f, c-8586a8ae5f, c-85b4e3827f, c-85d00b8ba0, c-860cd8eb7b, c-8838477f86, c-8a2ae1394b, c-8cdd6bdd2d, c-8dcea8f5ec, c-91f76fd088, c-931210e53b, c-93212aa0d8, c-95112e32d5, c-9761d862af, c-9a7c937c9d, c-9b310d9215, c-9f28da273c, c-a0183d7a3c, c-a37f4196fd, c-a70b550a2e, c-a7b8ca67f5, c-a88edb808a, c-ac2f0939b0, c-ac743d2756, c-ad9e6f3feb, c-b053512176, c-b102241c55, c-b372243b68, c-b48dec471c, c-b7e1055550, c-b8f507328f, c-b9c8af91c5, c-bcaf766882, c-bcd1d847a8, c-bd8d1b74fa, c-bfc74fb3d1, c-c43f451c8f, c-c450289969, c-c4903e9f62, c-c4bcbc1176, c-c57c740cc3, c-c769ebc02d, c-c8e8f6a57c, c-c9f9d9464e, c-cafca2862a, c-d175c7589a, c-d5547be03d, c-d7979fe5df, c-d992fe1657, c-da0f9239d2, c-de195615f4, c-e37a68658e, c-e4197a8359, c-e5e7657d8a, c-e5fe81f8a6, c-e6b131af37, c-ea568980b9, c-eab07fa6fe, c-eb63afc656, c-eeb88e7b34, c-fc78405104, c-fe45761201, c-fe6ef9f618
+
