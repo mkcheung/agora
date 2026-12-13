@@ -138,6 +138,15 @@ def retrieve_named_chapter(question: str, author: str) -> list[Document] | None:
     if not chunks or len(chunks) > MAX_CHUNKS:
         return None
 
+    return fetch_verified_chunks(chunks, ids)
+
+
+def fetch_verified_chunks(chunks, ids):
+    """Fetch bounded expected chunks, validating the complete remote evidence contract."""
+    if (not chunks or len(chunks) != len(ids) or len(set(ids)) != len(ids)
+            or len(chunks) > MAX_CHUNKS):
+        raise ChapterEvidenceError("Invalid bounded evidence selection.")
+
     # Import and instantiate vector access only for an eligible bounded chapter.
     from retrieval import get_vectorstore
 
