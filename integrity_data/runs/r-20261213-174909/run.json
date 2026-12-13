@@ -1,0 +1,92 @@
+{
+  "run_id": "r-20261213-174909",
+  "started_at": "2026-12-13T17:49:09Z",
+  "finished_at": "2026-12-13T17:57:43Z",
+  "sheet_version": "v008",
+  "sheet_content_sha256": "5cf961d765eb92917eb47cd94aaf640d22f4df62e0b97b12dd6994298a00649f",
+  "grader_version": "g-acd18d",
+  "judge_model": "openai:gpt-4.1",
+  "prompt_hashes": {
+    "judge_coverage_v1": "ae2b9f04ba4e10f74df47a1f726e2ef8266b8c1a64f820bfb895ba4fe8f3d685",
+    "judge_claims_v1": "a41de9629a2208996fb6c7b8ec13553e4ff33859f5c9740fc3e80ad01a6dc01f",
+    "judge_support_v2": "867ce05cec32305b588da97fd36d09aa43646ca87d851e882a47d414ca53a3de",
+    "judge_refusal_v1": "95876c9b90a0c2d6aa358c71999df0170d46a5c130bc5e95077da204743b0f35",
+    "judge_premise_v1": "b88d9167c7c14f74dcf3e316408290ee54a3d85813918bdbb5911af10351c0bf"
+  },
+  "entrypoint": "ask:answer_question",
+  "namespace": "epub-v1-5c9d86f80cf5f5fa",
+  "agora_info": {
+    "model": "anthropic:claude-sonnet-5-5",
+    "namespace": "epub-v1-5c9d86f80cf5f5fa",
+    "k": 8,
+    "filters": null,
+    "code_sha256": "2eb58dbc094b070667b7bb6903c0acfa8be45f8a06fb03d396072c7c9180a537"
+  },
+  "git_commit": "69af0acdd77c1bbd3eb6e9168c250a90b8ed846d",
+  "git_dirty": true,
+  "module_version": "0.1.0",
+  "textnorm_version": 1,
+  "options": {
+    "sheet": "v008",
+    "limit": null,
+    "authors": null,
+    "cards": [
+      "c-1df2d8204d",
+      "c-23ac36aea7",
+      "c-27d206099e",
+      "c-2b7cf9ade3",
+      "c-33df5516a8",
+      "c-78dfdce6dc",
+      "c-88a76169dc",
+      "c-a62a39f323",
+      "c-aa4e70bdbb",
+      "c-b22a170f18",
+      "c-dea1dc56ca",
+      "c-eed3c2d25d",
+      "c-eedbcf9956",
+      "c-f55e4d330e",
+      "c-fa0a559ea1"
+    ],
+    "agora": null,
+    "namespace": "epub-v1-5c9d86f80cf5f5fa",
+    "mechanical_only": false,
+    "resume": null,
+    "strict": true
+  },
+  "preflight": {
+    "checks": {
+      "P1": {
+        "ok": true,
+        "detail": "v008"
+      },
+      "P2": {
+        "ok": true,
+        "detail": "15 cards to run, 11 scorable non-holdout"
+      },
+      "P3": {
+        "ok": true,
+        "detail": "ask:answer_question"
+      },
+      "P4": {
+        "ok": true,
+        "detail": "openai:gpt-4.1"
+      },
+      "P5": {
+        "ok": true,
+        "detail": ""
+      },
+      "P6": {
+        "ok": true,
+        "detail": "/Users/marscheung/SideProjects/agora/integrity_data/runs"
+      },
+      "P7": {
+        "ok": true,
+        "detail": "69af0acdd77c1bbd3eb6e9168c250a90b8ed846d dirty=True"
+      }
+    },
+    "warnings": []
+  },
+  "status": "complete",
+  "timeouts": [],
+  "source_run": "r-20261213-074831"
+}
