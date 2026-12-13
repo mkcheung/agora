@@ -1,0 +1,590 @@
+{
+  "Second Treatise of Government": {
+    "documents": "bc3e45a0aea2dbb3cef18328f87f96fa09406279667df4bed2a089efc0c73940",
+    "sections": "bf6ee76bb7c1a43b4daef647a41f29fcfdcb4b145d269a96c2b6caab33258291",
+    "batches": "9b87fd28e29c0376f4350dd540d4467e8a50f850ff748abbf1af3f4d5d174562",
+    "source_text": "a11a3c38865521b95b95058cc42838daf31e5744498c50195c380032e9061b97",
+    "estimate": {
+      "chars": 309868,
+      "words": 56094,
+      "calls": 60,
+      "usd": 0.6035025
+    }
+  },
+  "Utilitarianism": {
+    "documents": "0201f3a7d898368b060e1fcb676629e3a40622e336f923bed2be3762582ccd57",
+    "sections": "012af5bb47921484d90c173d9f855e74093c024ace7a445fe788b14c55cc3081",
+    "batches": "420eb3e135972238af8e3b9718f7270e816dde55a934b2d2952435ff58d00994",
+    "source_text": "f8be2146fde8eb892b45605977de7cd2e2b8d3e03c341febe9a25eb361eb0def",
+    "estimate": {
+      "chars": 159803,
+      "words": 27491,
+      "calls": 33,
+      "usd": 0.312005625
+    }
+  },
+  "An Essay Concerning Humane Understanding, Volume 1 / MDCXC, Based on the 2nd Edition, Books 1 and 2": {
+    "documents": "00b7b7cad7c382019d2df1734e6d03a133165996cb8783e945c39bb7e46218e5",
+    "sections": "68161bc4d60ebdeb1582651e824ab556aa2b8b5e79eccd9c599f1ca0a77aab4f",
+    "batches": "3e86777fe14f223d547b61ecc1f11f131f86a1d01fe4cba43e7144b456f68718",
+    "source_text": "b8b576e4cc2e6939f7e78dcc683fc0a4ca273a7c3e2841a3dd07c6ed4efee3eb",
+    "estimate": {
+      "chars": 796855,
+      "words": 143840,
+      "calls": 154,
+      "usd": 1.551853125
+    }
+  },
+  "Leviathan": {
+    "documents": "a4c5e06e194004fd74ab95b1b75c8be0b7e722999a131fe0f7a081bc01eec80d",
+    "sections": "913d9dce316e9bfb39d32c5683c7a6e2c8da895a78952ea9e6a78d3f675ed1f2",
+    "batches": "a271f0098f3132b56b1daa5f10d46e398926463a1ae16d964861723dbad80a0b",
+    "source_text": "c4c9c4d4ada85081527d9471bfec0e37c2dbd7af1d82ff7add8d378ad49bed9e",
+    "estimate": {
+      "chars": 1171053,
+      "words": 207478,
+      "calls": 224,
+      "usd": 2.279724375
+    }
+  },
+  "The Subjection of Women": {
+    "documents": "b7de39fa367e4f10ad540987778fcf018bd092955c0b32fdf5cfc698f168aa74",
+    "sections": "a377b1d5e425c500312f57d344484adcdf6da7d4ec478a6b56d0fdecff8decae",
+    "batches": "f68f534d03c5298d2c1fd7ac3a6b4793c83b84e45af7f7ad99db40debbe159c5",
+    "source_text": "13aef856e1f4824d6244d4958002737051659baf595176a35aad49bda54dae4c",
+    "estimate": {
+      "chars": 253607,
+      "words": 43963,
+      "calls": 55,
+      "usd": 0.496138125
+    }
+  },
+  "On Liberty": {
+    "documents": "9b998051793d79a6f6d8229e4b756dc3b626e94d382cf1f9491c69b17cea10be",
+    "sections": "c5ce44f830042e4a1eba817c222d492f2fd33eeb2d8f5c742cf27488f5a46c51",
+    "batches": "046c01e6644f4c3a28ed370e91087ba8f09ae838179e2aae059f82b07f093600",
+    "source_text": "a55848f012153db18bc4075035a4fece3dc95c561c361571558a9aa48a712a79",
+    "estimate": {
+      "chars": 281088,
+      "words": 47886,
+      "calls": 61,
+      "usd": 0.549915
+    }
+  },
+  "Speech on the Nabob of Arcot's Debts": {
+    "documents": "4ae2ee80e0f0d342d6ecdb4f0a8da1b5c10fe18182144c558b605f275d28a35b",
+    "sections": "95a7eafcada40f549c46642084782bb86e57583ea5ad8f9f182b9efa55e78830",
+    "batches": "a27c4320431e8423342dd429eb215ee92597ecf669cf070ae0a0d463609d5ffe",
+    "source_text": "cf6501463e24828a6c7d81a006910a0253dee864ac55908c6353507bdc59232d",
+    "estimate": {
+      "chars": 176592,
+      "words": 30635,
+      "calls": 35,
+      "usd": 0.344235
+    }
+  },
+  "Substance of Speech on the Army Estimates": {
+    "documents": "d086832cd7f9ccdde26429b18f06186fe3db21bfabecf2cbe3d715474c949133",
+    "sections": "efe12723eebcff115c0aa3fb6190ba3b9d2f32362adfd7382b1cadbefeecb4b6",
+    "batches": "cb93df9df42aa0a2fe0128a3c61915d11e7a0ebe550be19e1b93c81a6e10f4ea",
+    "source_text": "c03ea6273287e3770db4573d800067bc0c3cae4a0ec7059bc533b66fd16fc55f",
+    "estimate": {
+      "chars": 25899,
+      "words": 4442,
+      "calls": 5,
+      "usd": 0.050435625
+    }
+  },
+  "Reflections on the Revolution in France": {
+    "documents": "de7bf46095203322d0ccb839002936a43f5671d2bccbafde5c02e37cabc79b49",
+    "sections": "3b905e174c67ac95d7e5efcf88b52baf2870cd3cb9b49674d53cc6d1ee4a883b",
+    "batches": "da1b2ddcc62d40658e2de23c04fb78292c4386bfefeabc58431e601bc6583a42",
+    "source_text": "5e366081c19c5e74e6bdb964d98cc22580921c7c6586f9ba8597494f23dfc797",
+    "estimate": {
+      "chars": 571022,
+      "words": 97872,
+      "calls": 111,
+      "usd": 1.11229125
+    }
+  },
+  "An Inquiry into the Nature and Causes of the Wealth of Nations": {
+    "documents": "87acd41674f68d08af5d8e1df98cdaf4edf44c351b34794f2cd806750e308ece",
+    "sections": "197076b7eb3f378d0a178202f45383520f0d1bf01f88d0ddfcbc1aff95d6a732",
+    "batches": "c3616bf11d01128a19253d610bcb3709c53a9919c2c0fc254820d6ec02d5b92a",
+    "source_text": "57e6ead1771c5fb9dc623523770a5d3e08453319f94542043e9b38690c53fb9b",
+    "estimate": {
+      "chars": 2211780,
+      "words": 379889,
+      "calls": 434,
+      "usd": 4.3098375
+    }
+  },
+  "A Vindication of the Rights of Woman": {
+    "documents": "153302b453f26d7f84818c0e141b37aa44fe2f3254d7d72432f129cb9cf1142e",
+    "sections": "fa29e99e38e00b04055a01b1622961d95afa74dd33a9e00b67602d5507801cd0",
+    "batches": "fd13ad556e2f8ed7152a53e15d281f585a1ed59bb1f6121d2e4e760e934938c0",
+    "source_text": "ecc27882b5b2acab962bfd66bf02467ea438be8c831fc5f7d3ec3147d5829889",
+    "estimate": {
+      "chars": 492480,
+      "words": 84319,
+      "calls": 89,
+      "usd": 0.956775
+    }
+  },
+  "The Critique of Pure Reason": {
+    "documents": "188d9ece90e5b63c49ff7f4f8bbd9d6fbb0753ad6b42a7663f0a2bd63528848d",
+    "sections": "14b30a1edd9a7ad01d8f1032e95b3ebad9da178af13bae5d4294476ede1a0cd3",
+    "batches": "fe84da9a7f4d40380ae8ee71cd298a9d177d2ea9ce221d0d4260c6823262c881",
+    "source_text": "bdf11af706d40468820f17d7376b4518ba4f15f9a2839189ce903ff416b7487d",
+    "estimate": {
+      "chars": 1249721,
+      "words": 206659,
+      "calls": 245,
+      "usd": 2.435101875
+    }
+  },
+  "Fundamental Principles of the Metaphysic of Morals": {
+    "documents": "bfcdd5e652e0c87aa974aed637b0e537d5632edfbebb5ed02c9e11b97662665e",
+    "sections": "043adbdf1c565d3f70d55c18840243f3608910a6841cf65d5243a2ff244f5b0b",
+    "batches": "b6974bff134c38878cc8f506d0e652ad63605104b5dac00e95f87173ec1bd80d",
+    "source_text": "a0efc17116bb07e639940907012cce5808c2afe911111d0bf960a9f7c9fb861e",
+    "estimate": {
+      "chars": 174843,
+      "words": 30608,
+      "calls": 33,
+      "usd": 0.340205625
+    }
+  },
+  "An Enquiry Concerning Human Understanding": {
+    "documents": "6438263de879e5458dd71c326f55bb122d0d43d72635e2c0f6c2bcb6eabb688f",
+    "sections": "925787d2f8b5cd7ff8e3b33c43a6ab0b3c3a06ea7d0a9f3ae2ff0e3a3c58c8a5",
+    "batches": "5681f0b96c614c3ae0a4b072e548bdb38c32ef7a70130cfad00dbe6423233d07",
+    "source_text": "dd76bffd140f1d7d082d52e56381523d5e13df7b0f45129dd8b2a401a29b1bb0",
+    "estimate": {
+      "chars": 314713,
+      "words": 53474,
+      "calls": 61,
+      "usd": 0.612961875
+    }
+  },
+  "An Essay Concerning Humane Understanding, Volume 2 / MDCXC, Based on the 2nd Edition, Books 3 and 4": {
+    "documents": "8ff3f8abdb14dce7fe6f83c2082fe7d09028fe91bff3d8cd67d2cc4b1950fc00",
+    "sections": "3a3f51a9020085ae628e00b8df9589f4446852ea6264f62f09945c6d1a6028ac",
+    "batches": "6c07126de1156784ec69bcca57d16d07b493ce9c86bafbba30d1b78d8809c25c",
+    "source_text": "c85de0bcf271bcd035608229ccfcedbe33909f5441baf24f06005063590e6074",
+    "estimate": {
+      "chars": 667013,
+      "words": 118616,
+      "calls": 130,
+      "usd": 1.299399375
+    }
+  },
+  "An Enquiry Concerning the Principles of Morals": {
+    "documents": "c9e7b0c047a2adfc31eaaa7f6ddaa782bb8815f214304090c4f8f880d81c5c2b",
+    "sections": "8f4e274c9769a55f20cd30d4f58bb44a8e9196053c14955aaec85093929bfe8e",
+    "batches": "10f6ad31ab2f15c2f57ebc53eeb4649a20825c23e73915bbaad71231c245f08c",
+    "source_text": "67d0e24d2694dcfd999350f773081d926f0606a7bddab6d202212b0392aaa602",
+    "estimate": {
+      "chars": 287409,
+      "words": 47633,
+      "calls": 55,
+      "usd": 0.559516875
+    }
+  },
+  "Considerations on Representative Government": {
+    "documents": "de1b61b18a1899c02f3b3731a393c6eb484ca7320315b24512a1183eeb167bec",
+    "sections": "4fbc050dcc8444bca9fd730e4db18307eddeae1f611fa36911e0120450b14bcc",
+    "batches": "f05d52888d23f036374ecc55fe225afb279524999785beb49076a7b5874a4814",
+    "source_text": "9fac4e9f838565a5b49e780116b64f4e519b936dfc222c902666ba0682947498",
+    "estimate": {
+      "chars": 560713,
+      "words": 94793,
+      "calls": 121,
+      "usd": 1.096711875
+    }
+  },
+  "A Theologico-Political Treatise": {
+    "documents": "dbc282db78082cb38c6f938bd64dafe2a0458cb148dafcd51b8d29ecf05a1daa",
+    "sections": "b62017f58ccf248805b6b4ae11b939f1079d769c4bbdc795357f62c817307af1",
+    "batches": "fa7abd6c6b80e2de1b6e58ee4b36df20fabca8170e8e5047e9e617cdd9e6bcda",
+    "source_text": "e360b80ff2cfa9126e498da1e666a0ac93a6c17bb4b51b351fa81ab1970c166b",
+    "estimate": {
+      "chars": 586027,
+      "words": 103816,
+      "calls": 110,
+      "usd": 1.140050625
+    }
+  },
+  "The Social Contract": {
+    "documents": "2eea3a96c42478ce14816f363605ad243484e1f5f7e07181ac5a9353972e4321",
+    "sections": "b99ac3c9407c7dce2bf13fe646c6dafd8d2712ce86ae8624787e2326b8d88706",
+    "batches": "1950acea38642a2dd378b2a26a2612c691da9745ae81e2368a4944f0f4a3f491",
+    "source_text": "a138373420fd2a09ae427c021789b571fc4b533b7fe7614a3cd4a165cb3f2102",
+    "estimate": {
+      "chars": 253257,
+      "words": 44651,
+      "calls": 46,
+      "usd": 0.492106875
+    }
+  },
+  "A Discourse on the Arts and Sciences": {
+    "documents": "f1e2e2c9a048db047c9796fb7d84965b8a51f3c7e2936e3c8fbf9caa4b6d9b0a",
+    "sections": "6c0b253a1e739febb317d6ef98e287a1b6b39562f4dc6dcf3f07290923ac8721",
+    "batches": "bb45343455952001146c066cc4f8f219c739a6d908d688d8f41800edda17e851",
+    "source_text": "5f91cdd5443bb9fddfa1b1a5bc710900af5f396dceffad3cb929f7d245bc3eac",
+    "estimate": {
+      "chars": 59989,
+      "words": 10529,
+      "calls": 12,
+      "usd": 0.116979375
+    }
+  },
+  "A Discourse on the Origin of Inequality": {
+    "documents": "a2f0925f12305f5563b8a75a5489597bd3384dc30089c42f212179840337b26b",
+    "sections": "fb74b04db710dcfd030e8607214599135986464e9cde8beecf82298eabfb4705",
+    "batches": "fcfc8eed97421c04f13addbf746940d4b3f74f91aeba086b512101157e9df7c0",
+    "source_text": "4e84a7e3c0567ca910a725963fde94c3fbe61d89fe6f9d8323b8c018f7b24ca9",
+    "estimate": {
+      "chars": 203337,
+      "words": 35483,
+      "calls": 41,
+      "usd": 0.396631875
+    }
+  },
+  "A Discourse on Political Economy": {
+    "documents": "8854333f9e1fa333acca42c8aaf1a1f2500cb00f31db6d7e894264c39cd4ecaa",
+    "sections": "a91db953c00b9371198fd5d333b4ee11c9b1b47382ee324674c50f07f1d338ac",
+    "batches": "6f489812e38a96a0c94bf3a5ab81dca8d5b8d1212e578165e9b47d5de6c7d2ac",
+    "source_text": "09ddd8b60297091c86ad762de70323206c0d0e2f7043c1e132a2319df5e5c3ba",
+    "estimate": {
+      "chars": 89470,
+      "words": 15811,
+      "calls": 17,
+      "usd": 0.17413125
+    }
+  },
+  "A Treatise on Toleration": {
+    "documents": "696cfa263265c1b900d7db96710b8f5fa6522ec5037224acd6c650587ec213c1",
+    "sections": "360ae1aa2901e8c81f97ff00d858f17bdbd08c07c7df895d0519df24fc9708c8",
+    "batches": "4e7ed54aad7572d6227acd14090d55c1ef7cc675df5a8e22354aa338987b2b58",
+    "source_text": "488af649566bfae4b7637e2c3e1eac81cb84655cf1be273b9b0e6ef93fb25a89",
+    "estimate": {
+      "chars": 276225,
+      "words": 48778,
+      "calls": 52,
+      "usd": 0.537421875
+    }
+  },
+  "Rights of Man": {
+    "documents": "e3c857acbef0abfd8f740324ea9a67a5207bc59ae9720fb07dfbe9a1644dd8a6",
+    "sections": "ddcd80e18808949e2fe6d68e482e83cdda9c6e581bdf2a2cba0a18042d598de4",
+    "batches": "a9a6acbe295333e25f401af4379bbe8a9641fbc75a2264061efd6a75b4351d35",
+    "source_text": "82421448ed0b271b0342f10bb2ccad8dff3ac1eb826d45585d5eb26c610d18d0",
+    "estimate": {
+      "chars": 523414,
+      "words": 90678,
+      "calls": 95,
+      "usd": 1.01702625
+    }
+  },
+  "The Age of Reason": {
+    "documents": "c2318fa6b9850ac798b353d7cf3fbf8de6d33f34c7956a3f9a6bbc24efdf1fe7",
+    "sections": "12f9e2cfc4a20f70ba5bc4dddbcd92b0a9ade444f48a2f5bbfe8104bd334436f",
+    "batches": "44fb7feebb2283a65b43e5cd372d6ae5a297364d678b4621d3b478e0a4043499",
+    "source_text": "0c94f91f6dac05f4b3fce1318a86461264deca64977398903ec0d6e147ef9edf",
+    "estimate": {
+      "chars": 351116,
+      "words": 63387,
+      "calls": 64,
+      "usd": 0.6823425
+    }
+  },
+  "The Theory of Moral Sentiments, 1777 Text": {
+    "documents": "e5ac65c984212527a804372be9e9af3e4c5a57c20424a63cba8bcfe3f728bcb6",
+    "sections": "4a625d70d45a3de780c3b78d926bcfe96c14b0f00aeb6db1fda7d9d99473cd7a",
+    "batches": "c464d2835ba7453c8d27b7e086fee01cbb6c79a6d5bcd73179efe4609835cc1b",
+    "source_text": "0a08bdc53ad39402feb6d922ae0cdfafb52f85790b52be4474722806c079772a",
+    "estimate": {
+      "chars": 609815,
+      "words": 105323,
+      "calls": 121,
+      "usd": 1.188778125
+    }
+  },
+  "On Crimes and Punishments": {
+    "documents": "f48a04add0d9b4e34fecedda0353fe35576614c6ff79a91da099e35da7ce5e80",
+    "sections": "e205e4aa079689f31eedd36b07e94b5d36dd9920c60ca1d049f4970eef2e0bef",
+    "batches": "09eb91e097f9c3718c6d7e730f8cbecb95171d8ee0d084999a48b1d65e02327f",
+    "source_text": "e034b7cd8bd3b1d0a20e6c554507ac51d8e160464dff34d8917742b8b03551e2",
+    "estimate": {
+      "chars": 188030,
+      "words": 32308,
+      "calls": 36,
+      "usd": 0.36605625
+    }
+  },
+  "The Spirit of Laws": {
+    "documents": "90e4b509e170f73d49065cb8f8e743bfbf74e44ad2c31c63f8e0bae720f6b9d7",
+    "sections": "22aa99a64565955a427cdd660ecc331518cef4a22dbd3a270b31ce5f0ad30125",
+    "batches": "dc746785ef2c9aff4164e6208094a9bebc628a8743b0d55129287efed47a3673",
+    "source_text": "0d7ee35b79dd7578c2f38cec46500426bdf2bf73bd06c599dc9b7b1abdee2454",
+    "estimate": {
+      "chars": 1455236,
+      "words": 254142,
+      "calls": 256,
+      "usd": 2.8245675
+    }
+  },
+  "My Bondage and My Freedom": {
+    "documents": "933ebf5be9ce09594ef7c06db3f368eba19af74817b15d9452d0cf329b877881",
+    "sections": "95dfa26a160c056ca80adc4474114d2f1797db32c5455149149c6b3d9b2ebfa3",
+    "batches": "8b4acf82b9bb010e3e2f19a76ad86098534993b0b3a1a6d83348e62e2c06d152",
+    "source_text": "fb33cbd36a3df2eb8a59d18ea0981fbf9c3d23a6d8f0d0e6548764a301b821e1",
+    "estimate": {
+      "chars": 693947,
+      "words": 124273,
+      "calls": 141,
+      "usd": 1.354025625
+    }
+  },
+  "The Interesting Narrative of the Life of Olaudah Equiano, or Gustavus Vassa, the African": {
+    "documents": "11b2faf41dd097c12ed6109dea346e1c2eea898f22feae8044e8cfe1c9030abd",
+    "sections": "4e139fdf1dc133769991552c23370f3c6f8974ec35e0f0b2a0fa75b999b2cfff",
+    "batches": "e7dad2b872814615654e6f1d734aabdea7910214d56f3b60fb1f8bfc1565d713",
+    "source_text": "1b38c91c38a5e34fb64ae45d17178e3a83b6c258fce00e2dea9b66052d3bda52",
+    "estimate": {
+      "chars": 433674,
+      "words": 80810,
+      "calls": 77,
+      "usd": 0.84201375
+    }
+  },
+  "Appeal to the Coloured Citizens of the World": {
+    "documents": "24067b71ac75a493dffc087ca2fe65195007ce2677e1b2004c21d0dc2c8228c9",
+    "sections": "e35d13b0308b8450b2ad408073fc4d7254515e6f4363c464de7317fee59ba3e5",
+    "batches": "5735b51ea428d169305a0ed48bdfcc4bba3876a3206b2afaa281d7d7212b8aea",
+    "source_text": "680e968e1a37740008b71dec6caffcef90e9df1e9d161fe67647b854bbd9ea92",
+    "estimate": {
+      "chars": 151329,
+      "words": 27434,
+      "calls": 29,
+      "usd": 0.294616875
+    }
+  },
+  "An Essay on the Slavery and Commerce of the Human Species, Particularly the African": {
+    "documents": "1ebc7ce43a0abfce33542d5032f8356b35493eeb3786abdc5f9546daf07f866d",
+    "sections": "269fa770ad1070cac8f3fae1b1553741d35e4b2e853c9d9af540d8f6ef31722a",
+    "batches": "02da33f7c7f710568ada0441855e4dadf55860bf5a9f68c3d12462f3f88260e3",
+    "source_text": "3cede589b2a74a48e323522242aa2280f56b099217afc8030f6ac1eeb4948a7f",
+    "estimate": {
+      "chars": 298138,
+      "words": 51305,
+      "calls": 56,
+      "usd": 0.58000875
+    }
+  },
+  "Areopagitica": {
+    "documents": "6b6767c1e2852dde95ab95c74908c88328fa89f256201baed046850d73e15032",
+    "sections": "1af92d66a5d59fd5524dddb460c45e00987c05455685296ffe8128a383404136",
+    "batches": "4b99e8a1d4888dcb8c2e0154eda77986b3013d15220e2d74638a80e7ed827a56",
+    "source_text": "ffebd16fd0d878e634ea989f8022487b7d1c9b19bd9b2884fa09c442ce47d6ea",
+    "estimate": {
+      "chars": 101092,
+      "words": 17946,
+      "calls": 19,
+      "usd": 0.1966725
+    }
+  },
+  "On the Duty of Civil Disobedience": {
+    "documents": "cdc12c34c17512d9e405f626bda2708aa9ea9d4a2e4ee0edceb55650b7f65cc0",
+    "sections": "6a90c931ade89218d47b1e1585eda2e1afd3a0a5b1b20d8064fb94da218a504f",
+    "batches": "7d8ab138a92bcc554299d46305367500c05341b5e8980bacd3880642d29a1e19",
+    "source_text": "4010f9237192b7ba1e1fa7fed41a3a7248447d337196cc2247d784a82069f18c",
+    "estimate": {
+      "chars": 50988,
+      "words": 9337,
+      "calls": 11,
+      "usd": 0.0997275
+    }
+  },
+  "Letters on the Equality of the Sexes, and the Condition of Woman": {
+    "documents": "86b346f4d9c31d29b47ac454840a7db84aa77f18f91a7e229180ccc4aea790d0",
+    "sections": "60cde0fbad3328f33b90a66241b52abb09b098deaba00896900859a6e92f6889",
+    "batches": "117dd016052e85a0590b8b699b2ef7bcd0c4b3f3ecd738a6e2ef46a8443c952e",
+    "source_text": "18247b407f0779430d0053ce1d8b1d72ffdb57b0ac5e2a0271689e930a970c27",
+    "estimate": {
+      "chars": 193606,
+      "words": 33900,
+      "calls": 37,
+      "usd": 0.37688625
+    }
+  },
+  "Enfranchisement of Women": {
+    "documents": "d40dac5f0ec076a83adfde04ca052b7be8d49e4918a1fbf75156bd2f7e008fe1",
+    "sections": "c9fde8b3af64d3dad6261d8a8fd609d18aee43b4ee666d20c28b0c181e35b282",
+    "batches": "95e56e96cb7056d9702ca3dfcdae8d245a91f94d20c091e5aae7e4ed4d5300a0",
+    "source_text": "c12215813d169824ba15f09480afabcfeadde4c1156422b8757ce06bdaa0220a",
+    "estimate": {
+      "chars": 60050,
+      "words": 10278,
+      "calls": 12,
+      "usd": 0.11709375
+    }
+  },
+  "Woman in the Nineteenth Century": {
+    "documents": "8dd094536378825997665aa9032aac95e990055202c1469905061defc1926381",
+    "sections": "b6b72ea635b856b55e6f2998d23894e46772f9f997c5d827a124c09cca8f917f",
+    "batches": "027f8e63d20693be0005689b5132b30914d3f620a833c811f0438216dbd3a6ee",
+    "source_text": "ad34ae3d52d8870a644cdd05a6ad6fa0795839cc5db45343861df2276a1ea09d",
+    "estimate": {
+      "chars": 305595,
+      "words": 54756,
+      "calls": 56,
+      "usd": 0.593990625
+    }
+  },
+  "Kindred Papers Relating to the Sphere, Condition and Duties of Woman": {
+    "documents": "c339ca636745de03f3a9f26add38c34002d3530f0bf4882f79866f415cf12dfb",
+    "sections": "834a11bda996c1f67a05822c68fb91a6be8371eb9de8c69613521c8d70623da2",
+    "batches": "34a0b499eea2a87ab42949a3d7cf6c0ce4f7b4a671e54023e2a38b68d9accb87",
+    "source_text": "8234eadf42cb768ebecb27e34e8454cdbab35246cfba39435dfe4124bd2ccf3e",
+    "estimate": {
+      "chars": 39358,
+      "words": 6964,
+      "calls": 7,
+      "usd": 0.07642125
+    }
+  },
+  "On the Scientific Basis of Morals": {
+    "documents": "c72f67318bb675a4e82ad2b5feec551b37f82b74c329b54fd4368a67a2bf400c",
+    "sections": "e89ec8dd3c38cecc49f1c7c20166f5e35f21e8b266611c8ce1f664d812f12df5",
+    "batches": "f9bb0c8f7a8bff0a61862dd4474b7d468b17bd7b860bcb9bf61434c6f56d6981",
+    "source_text": "38c2de2854148370b8f3528cd23d6a287a0f3bd902dc2056fdfa8a0c096448d6",
+    "estimate": {
+      "chars": 26996,
+      "words": 4735,
+      "calls": 5,
+      "usd": 0.0524925
+    }
+  },
+  "Right and Wrong: The Scientific Ground of Their Distinction": {
+    "documents": "5c668acc912842bc13bcef85b805e5237783acf0a4b1c2457409b6d077758522",
+    "sections": "b419e371e0df269f98d124cc53359b5e401448cdaf1034dcd4232b7b3c2d539d",
+    "batches": "f6cbe8b28942b08b699c528b0a24ca935901b046ffaade71e6e14e23d85b5a15",
+    "source_text": "a6a4d0ce3bbb324c17e8151dc6023a2a24b5c121e9e04192abef86adcdc5bb75",
+    "estimate": {
+      "chars": 88954,
+      "words": 16159,
+      "calls": 18,
+      "usd": 0.17353875
+    }
+  },
+  "The Ethics of Belief": {
+    "documents": "79889950e1a6d8f1bc7583d42d746e485da4dc859f55f0492a1f660c18ede96e",
+    "sections": "a3200634ee6272a8e6bd594c7d026c58069641957538ed25abb312fe9850ff8b",
+    "batches": "57746659f35d68188450c0c29fa27cdc987fac025d775181d42fa69babf2f271",
+    "source_text": "ef84233ee5637cc2d4d72c9bae95bb42ae937fd9e0d4f5aad618a038caefec02",
+    "estimate": {
+      "chars": 55721,
+      "words": 10106,
+      "calls": 10,
+      "usd": 0.108226875
+    }
+  },
+  "The Ethics of Religion": {
+    "documents": "5c29b4370638092ca428413219eedfd27c37d7d7c03d06e7c8ebb68161791cfd",
+    "sections": "952332ea2efb5da9b2f09ac11fe9358b9c44ad1ad8fb352d2c8068b7506e064c",
+    "batches": "01aeb71e667b5359b0924430b97b0b9796de3c7d0a6c528fbfdbef0e38be371b",
+    "source_text": "42af9e5a39ea6d84f21018db02231000e48d9c168272caa31eaef50789fb3daf",
+    "estimate": {
+      "chars": 52314,
+      "words": 9333,
+      "calls": 10,
+      "usd": 0.10183875
+    }
+  },
+  "The Will to Believe, and Other Essays in Popular Philosophy": {
+    "documents": "cdf5b13ac4f7ea72603e216afa5afe32447f159bab927726196552200cd9a9f2",
+    "sections": "613975f4bb966f577b58b9d65d974637e2fe9c767ba7f1e729eb994c00b97c5f",
+    "batches": "2a4cedfaa290803a6219977588ab38eed2f885fd50f773fd53583ea75a82e7a0",
+    "source_text": "66cd0ad0ea0e8141b51bc7cc0cc7898653cf2afba0b64f8d0d7c5f30907be4fc",
+    "estimate": {
+      "chars": 12001,
+      "words": 2034,
+      "calls": 3,
+      "usd": 0.023626875
+    }
+  },
+  "The Will to Believe": {
+    "documents": "be74a59cd2ebbf7bec719ea4fc21f7196e6a343910246ded4adc1d0d5ac205b2",
+    "sections": "23a443e42ed65a3e4f9e88eab5be9d98883d1b3ae626d4a9e0676e485c06c659",
+    "batches": "14360a436ef04eef75af6d719fd6e288bfc54bf97bcf3208dc2ae99bd874d63e",
+    "source_text": "57d368e48b29acea0484448bca593a36bfaff4fe2e158342367ef6c0c83974ac",
+    "estimate": {
+      "chars": 50923,
+      "words": 9030,
+      "calls": 10,
+      "usd": 0.099230625
+    }
+  },
+  "Is Life Worth Living?": {
+    "documents": "9d80c174c7da6e21515293bcb29c802ff882df383bcd2e414d54ef03b20f5eb7",
+    "sections": "93a4a5d229d22deb30db5100e646ed41dd752017c967f860cf0d3a50869371a4",
+    "batches": "151684f805d1b8e8e9fe1958590fbe6f29c689ac5a1dd3bd77845d92906f44b9",
+    "source_text": "86e6cb13b244646cf4343480cb952e978a2f69910a2da3a038f3df80ba49ea25",
+    "estimate": {
+      "chars": 51992,
+      "words": 9172,
+      "calls": 10,
+      "usd": 0.101235
+    }
+  },
+  "The Sentiment of Rationality": {
+    "documents": "6ec42c2a4199d66f415b9fa2162b7bad698dc670387daf3e7b451bd77eee718e",
+    "sections": "265245ce850fc9edacae4d9a426eab096919fb2469577c436b6dfef8167c56d0",
+    "batches": "dab23b30b13493d485367a575be7367a895259078eed2107d3dfa6e8b7774d58",
+    "source_text": "9634fdf90e4c8f2369413ad70228ecf6057d74560f3cee321d5b88d050b293dd",
+    "estimate": {
+      "chars": 82560,
+      "words": 14311,
+      "calls": 16,
+      "usd": 0.1608
+    }
+  },
+  "Reflex Action and Theism": {
+    "documents": "db3bf47fec623f9d6120a1e6c9728623adfdbfbae0da9417e431cb2f0b865ea3",
+    "sections": "b049f23935b8ca794c2ddd7bd7dfcb5029432daad2d46b75c1a89493b46da443",
+    "batches": "dd3c3e6de6636b7414c8f6ed13a0ecb463ebd5ac997d8b2d6a1f6777926b10af",
+    "source_text": "f1b37d3a05dfb31f61db3dc7bb116f01337538ec80f41fbf90b638837ca0520d",
+    "estimate": {
+      "chars": 57606,
+      "words": 10074,
+      "calls": 12,
+      "usd": 0.11251125
+    }
+  },
+  "The Dilemma of Determinism": {
+    "documents": "98ccab332eb72f1161f9d0a19947f22f698c3f10587abfbd8b9e54405c82fabd",
+    "sections": "338e7ef53da984603c4da2fb17ead8e0fd4271c968b847084850e207cc1aca70",
+    "batches": "509127769c8de9d4054e2b75762541c1ed3e8af7a3632ce4897dfc0ff19b0a9b",
+    "source_text": "6c8c8b871f45a401659662ed6ea3f8f591dd01e9a928df6659a41abf263f0f3c",
+    "estimate": {
+      "chars": 67682,
+      "words": 11959,
+      "calls": 14,
+      "usd": 0.13215375
+    }
+  },
+  "The Moral Philosopher and the Moral Life": {
+    "documents": "bb4680ea7bbcd85ea1dd7b9080633d7bb1dae9417a662e6f0976199cfc2a9e6e",
+    "sections": "5396be18ffb58df7f96aa5caf9a7428e749240e39464b485b6da0aa15c4b37e1",
+    "batches": "0cb992a3e3f1b50e8da471cf18d1365a2eb9fc95356f62575f788c6bc5d613fb",
+    "source_text": "c03583b90ce11b4b1e214b0745495f73ed4ace82d4372f7dd5c49dd485fb47f0",
+    "estimate": {
+      "chars": 52672,
+      "words": 9151,
+      "calls": 11,
+      "usd": 0.102885
+    }
+  }
+}
