@@ -37,6 +37,31 @@ def test_authors_without_strata_get_one_automatic_stratum_per_work():
     assert all(r.weight == 1.0 for r in by["John Stuart Mill"])
 
 
+def federalist_paragraphs():
+    authors = ('Alexander Hamilton', 'James Madison', 'John Jay')
+    return [H.mkpara(H.prose(i), author=author, work='The Federalist Papers',
+                     work_id='pg1404:main', position=30 * a + i)
+            for a, author in enumerate(authors) for i in range(30)]
+
+
+def test_shared_work_slots_are_unique_without_changing_strata_or_candidate_order():
+    paragraphs, settings = federalist_paragraphs(), load_settings()
+    first = S.plan_slots(paragraphs, settings, count=6, false_premise=3, seed=8)
+    second = S.plan_slots(paragraphs, settings, count=6, false_premise=3, seed=8)
+    assert len(first) == len({s.slot for s in first}) == 9
+    assert {s.stratum for s in first} == {'pg1404:main'}
+    assert sum('#fp' in s.slot for s in first) == 3
+    assert [(s.slot, [p.block_id for p in s.candidates]) for s in first] == [
+        (s.slot, [p.block_id for p in s.candidates]) for s in second]
+    assert all(all(p.author == s.author for p in s.candidates) for s in first)
+
+
+def test_single_author_keeps_legacy_slot_labels():
+    slots = S.plan_slots(federalist_paragraphs(), load_settings(), count=2, false_premise=1,
+                         seed=8, authors=['Alexander Hamilton'])
+    assert [s.slot for s in slots] == ['pg1404:main#1', 'pg1404:main#2', 'pg1404:main#fp1']
+
+
 def test_same_seed_same_plan_and_quotas_and_equal_author_shares():
     s, el = eligible()
     a = S.plan_slots(el, s, count=24, seed=7)

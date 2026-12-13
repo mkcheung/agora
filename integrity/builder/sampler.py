@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import os
 import random
-from collections import OrderedDict
+from collections import Counter, OrderedDict
 from dataclasses import dataclass, field
 from typing import Literal
 
@@ -117,6 +117,9 @@ def plan_slots(
             pools[author] = buckets
 
     slots: list[Slot] = []
+    # A shared work (the Federalist) can give several authors the same stratum.
+    # Only its diagnostic labels need disambiguation; sampling stays identical.
+    owners = Counter(name for buckets in pools.values() for name, items in buckets.items() if items)
     taken: set[str] = set()  # every candidate of the passage slots; false-premise slots never reuse them
     full_pools = pools
     for kind, n in (("passage", count), ("false_premise", false_premise)):
@@ -144,6 +147,7 @@ def plan_slots(
                 for b, content in enumerate(make_bins(buckets[sname], nslots)):
                     order = rng.sample(content, min(len(content), settings.build.max_attempts_per_slot))
                     tag = "fp" if kind == "false_premise" else ""
-                    slots.append(Slot(f"{sname}#{tag}{b + 1}", kind, author, sname, b, order))
+                    label = f"{sname}@{author}" if owners[sname] > 1 else sname
+                    slots.append(Slot(f"{label}#{tag}{b + 1}", kind, author, sname, b, order))
                     taken.update(c.block_id for c in order)
     return slots
