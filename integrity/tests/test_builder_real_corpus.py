@@ -49,7 +49,7 @@ def test_counts_and_every_stratum_matches_something_real(real, capsys):
     from integrity.builder import strata as ST
 
     s, corpus, verdicts = real
-    assert len(corpus.paragraphs) == 24709
+    assert len(corpus.paragraphs) == 26236
     rules = ST.author_strata(s, corpus.paragraphs)
     el = Counter()
     for v in verdicts:
@@ -84,7 +84,7 @@ def test_g7_rules_on_the_real_corpus(real):
               for e in s.eligibility.denylist if e.work_id in ("pg10611:main", "pg71:main")}
     assert sorted(counts.values()) == [1, 7, 13], counts
     voiced = [v for v in verdicts if v.paragraph.meta.get("voice")]
-    assert len(voiced) == 548 and not any(v.eligible for v in voiced)
+    assert len(voiced) == 620 and not any(v.eligible for v in voiced)
     assert sum(1 for v in voiced if v.reasons == ["EL-voice"]) == 3  # Equiano's two documents, one Fuller extract
 
 

@@ -48,8 +48,8 @@ def test_every_g6_record_and_embedding_is_unchanged(prepared):
     assert {key: actual.get(key) for key in old} == old
     g7 = ("pg202:", "pg15399:", "pg16516:", "pg10611:", "pg608:", "pg71:",
           "pg69485:", "pg8642:", "pg73404:", "pg50189:", "pg26659:")
-    from tests.test_corpus_upgrade import G8_SOURCES
-    assert all(key.startswith(("oll837:", "oll838:", *g7, *G8_SOURCES)) for key in actual.keys() - old.keys())
+    from tests.test_corpus_upgrade import G8_SOURCES, G9_SOURCES
+    assert all(key.startswith(("oll837:", "oll838:", *g7, *G8_SOURCES, *G9_SOURCES)) for key in actual.keys() - old.keys())
     inputs = json.loads((ROOT / "tests/golden/g6_embedding_hashes.json").read_text())
     assert {d.metadata['passage_id']: embedding_hash(d) for d in chunks if d.metadata['passage_id'] in old} == inputs
 

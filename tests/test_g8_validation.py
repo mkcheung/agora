@@ -24,7 +24,7 @@ def test_g8_sampling_denies_institutions_and_all_joint_or_disputed_papers():
               and re.search(r'^Federalist No\. (1[89]|20|49|5[0-8]|6[23]) ', v.paragraph.locator)]
     assert len(denied) == 214 and not any(v.eligible for v in denied)
     assert not any(v.eligible for v in verdicts if v.paragraph.work_id in ('pg5:main','pg2:main'))
-    assert len({v.paragraph.author for v in verdicts if v.eligible}) == settings.build.default_count == 33
+    assert len({v.paragraph.author for v in verdicts if v.eligible}) == settings.build.default_count == 56
 
 
 def test_exactly_twelve_g8_classifier_rows_without_unnecessary_web_routes():

@@ -15,7 +15,8 @@ from scripts.corpus_snapshot import record_hashes
 
 ROOT = Path(__file__).resolve().parents[1]
 pytestmark = pytest.mark.usefixtures('require_epubs')
-NEW_PREFIXES = tuple(f'{sid}:' for sid in G8_EXPECTED_PAIRS if sid != 'pg16516') + ('pg16516:garnet_address:',)
+G9_PREFIXES = ('pg31891:', 'pg47110:')
+NEW_PREFIXES = tuple(f'{sid}:' for sid in G8_EXPECTED_PAIRS if sid != 'pg16516') + ('pg16516:garnet_address:',) + G9_PREFIXES
 
 
 @pytest.fixture(scope='module')
@@ -32,7 +33,8 @@ def test_g8_keeps_every_g7_record_and_embedding(prepared):
     assert all(k.startswith(NEW_PREFIXES) for k in actual.keys() - old.keys())
     embeddings = json.loads((ROOT / 'tests/golden/g7_embedding_hashes.json').read_text())
     assert {d.metadata['passage_id']: embedding_hash(d) for d in chunks if d.metadata['passage_id'] in old} == embeddings
-    assert len(ids) == len(set(ids)) == 26911
+    assert len(ids) == len(set(ids))
+    assert sum(not ident.startswith(G9_PREFIXES) for ident in ids) == 26911
 
 
 def test_g7_exclusions_change_only_the_named_garnet_window(prepared):

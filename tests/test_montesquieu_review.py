@@ -154,6 +154,9 @@ def _graph_wiring_dumps(current_source):
     baseline = subprocess.check_output(["git", "show", "80b4490:philosophy_query.py"], cwd=ROOT, text=True)
     expected = ast.parse(baseline)
     current = ast.parse(current_source)
+    from g9_graph_scope import remove_approved_routing_connection
+    if not remove_approved_routing_connection(current):
+        return 'Unapproved classifier routing connection',ast.dump(expected)
     # G7's accepted changes (CORPUS_G7_PLAN.md): its eleven authors, and two scope strings.
     g7_authors = {"Frederick Douglass", "Olaudah Equiano", "David Walker", "Thomas Clarkson", "John Milton",
                   "Henry David Thoreau", "Sarah Grimké", "Margaret Fuller", "Harriet Taylor Mill",
@@ -161,6 +164,12 @@ def _graph_wiring_dumps(current_source):
     g7_authors |= {"Alexander Hamilton", "James Madison", "John Jay", "Abraham Lincoln",
                    "Stephen A. Douglas", "John Adams", "Daniel Leonard", "Henry Highland Garnet",
                    "Federal Convention of 1787", "First Federal Congress"}
+    g7_authors |= {"James Sullivan", "James Winthrop", "Elbridge Gerry", "Oliver Ellsworth", "Maryland Landholder",
+                   "William Williams", "Roger Sherman", "New York Cato", "New York Caesar", "Abraham Yates Jr.",
+                   "Samuel Chase", "Luther Martin", "Spencer Roane", "Hugh Williamson", "Mercy Otis Warren",
+                   "Noah Webster", "Melancton Smith", "Pelatiah Webster", "Tench Coxe", "James Wilson",
+                   "John Dickinson", "Alexander Contee Hanson", "Edmund Randolph", "Federal Farmer",
+                   "George Mason", "James Iredell", "David Ramsay"}
     g7_strings = {
         "Authors from the corpus that the questions names or clearly refers to; empty if none":
             "Authors from the corpus that the questions names; empty if none",

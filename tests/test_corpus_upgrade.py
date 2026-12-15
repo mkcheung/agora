@@ -14,6 +14,7 @@ G7_SOURCES = ('pg202:', 'pg15399:', 'pg16516:', 'pg10611:', 'pg608:', 'pg71:',
               'pg69485:', 'pg8642:', 'pg73404:', 'pg50189:', 'pg26659:')
 G8_SOURCES = ('pg5:', 'pg2:', 'pg1404:', 'pg45205:', 'pg48364:', 'pg2653:', 'pg2654:',
               'pg2655:', 'pg2656:', 'pg2658:', 'pg2659:', 'pg16516:garnet_address:')
+G9_SOURCES = ('pg31891:', 'pg47110:')
 
 
 def record_hashes(chunks):
@@ -27,7 +28,7 @@ def record_hashes(chunks):
 
 
 def test_golden_corpus(require_epubs):
-    expected = json.loads((Path(__file__).parent / 'golden/g8_hashes.json').read_text())
+    expected = json.loads((Path(__file__).parent / 'golden/g9_hashes.json').read_text())
     chunks, _, _ = ingest.prepare_records()
     actual = record_hashes(chunks)
     assert actual == expected
@@ -37,7 +38,7 @@ def test_g5_keeps_every_g4_record(require_epubs):
     g4 = json.loads((Path(__file__).parent / 'golden/g4_hashes.json').read_text())
     actual = record_hashes(ingest.prepare_records()[0])
     assert {k: actual.get(k) for k in g4} == g4
-    assert all(k.startswith(('pg10616:', 'pg4320:', 'pg5669:', *G6_SOURCES, *OLL_SOURCES, *G7_SOURCES, *G8_SOURCES))
+    assert all(k.startswith(('pg10616:', 'pg4320:', 'pg5669:', *G6_SOURCES, *OLL_SOURCES, *G7_SOURCES, *G8_SOURCES, *G9_SOURCES))
                for k in set(actual) - set(g4))
 
 
@@ -45,7 +46,7 @@ def test_g6_keeps_every_g5_record(require_epubs):
     g5 = json.loads((Path(__file__).parent / 'golden/g5_hashes.json').read_text())
     actual = record_hashes(ingest.prepare_records()[0])
     assert {k: actual.get(k) for k in g5} == g5
-    assert all(k.startswith((*G6_SOURCES, *OLL_SOURCES, *G7_SOURCES, *G8_SOURCES)) for k in set(actual) - set(g5))
+    assert all(k.startswith((*G6_SOURCES, *OLL_SOURCES, *G7_SOURCES, *G8_SOURCES, *G9_SOURCES)) for k in set(actual) - set(g5))
 
 
 def test_g7_keeps_every_montesquieu_record(require_epubs):
@@ -53,7 +54,7 @@ def test_g7_keeps_every_montesquieu_record(require_epubs):
     before = json.loads((Path(__file__).parent / 'golden/montesquieu_hashes.json').read_text())
     actual = record_hashes(ingest.prepare_records()[0])
     assert {k: actual.get(k) for k in before} == before
-    assert all(k.startswith((*G7_SOURCES, *G8_SOURCES)) for k in set(actual) - set(before))
+    assert all(k.startswith((*G7_SOURCES, *G8_SOURCES, *G9_SOURCES)) for k in set(actual) - set(before))
 
 
 @pytest.mark.parametrize('field', ['chapter', 'section'])

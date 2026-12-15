@@ -25,6 +25,10 @@ GENERAL_CUE_RE = re.compile(
 
 # (regex, case_sensitive). Names are matched on word boundaries.
 NAME_CUES: dict[str, list[tuple[str, bool]]] = {
+    "Elbridge Gerry": [(r"\bLandholder\b", True), (r"\bMr\.\s+Martin\b", True)],
+    "Luther Martin": [(r"\bLandholder\b", True)],
+    "James Iredell": [(r"\bMason\b", True)],
+    "Pelatiah Webster": [(r"\bBrutus\b", True)],
     "Abraham Lincoln": [(r"\b(?:Judge Douglas|Douglas|Taney|Pierce|Buchanan)\b", True)],
     "Stephen A. Douglas": [(r"\b(?:Mr\. Lincoln|Lincoln)\b", True)],
     "John Locke": [(r"\bBarclay\b", True), (r"\bHooker\b", True), (r"\bFilmer\b", True), (r"\bSir Robert\b", True)],

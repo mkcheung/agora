@@ -185,13 +185,17 @@ def run(rows: list[tuple], app: Any, out: Path) -> list[dict[str, Any]]:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--plan", action="store_true", help="show the sections, sizes and estimated cost; no calls")
-    parser.add_argument('--g8', action='store_true', help='only the two short G8 legal-force/exception samples; no classifier call')
+    generation = parser.add_mutually_exclusive_group()
+    generation.add_argument('--g8', action='store_true', help='only the two short G8 legal-force/exception samples; no classifier call')
+    generation.add_argument('--g9', action='store_true', help='only the two G9 speaker/attribution samples; no classifier call')
     parser.add_argument("--out", type=Path)
     parser.add_argument("--only", type=int, choices=[row[0] for row in ROWS],
                         help="plan or run only this row, e.g. to rerun one row into a new --out file")
     args = parser.parse_args(argv)
     if args.g8:
         return g8_spot_check(args.plan, args.out)
+    if args.g9:
+        return g9_spot_check(args.plan, args.out)
     rows = [row for row in ROWS if args.only in (None, row[0])]
     if not args.plan:
         if args.out is None:
@@ -274,6 +278,95 @@ def g8_spot_check(plan_only, out):
             raise
         out.write_text(json.dumps(records, indent=2, ensure_ascii=False) + '\n')
     print(f'Saved two source/translation pairs to {out}; owner sign-off required.')
+    return 0
+
+
+def g9_samples():
+    """Two printed units, including their own notes, for source/translation review."""
+    from reader import load_work, place_notes
+
+    samples = []
+    for title, work_id, division in (
+        ('Answers to the Objections of Mr. Mason', 'pg47110:marcus', 'Objection III'),
+        ('The Letters of Cato to the Citizens of New York', 'pg31891:cato', 'Cato I'),
+    ):
+        docs = [d for d in place_notes(load_work(title)) if d.metadata.get('division') == division]
+        if not docs or {d.metadata['work_id'] for d in docs} != {work_id}:
+            raise ValueError(f'G9 sample boundaries changed: {work_id}, {division}')
+        if work_id == 'pg47110:marcus' and not any(d.metadata.get('voice') for d in docs):
+            raise ValueError('Iredell sample must retain the quoted objection as another voice')
+        if work_id == 'pg31891:cato' and any(d.metadata.get('authorship') != 'disputed' for d in docs):
+            raise ValueError('Cato sample must retain its disputed attribution')
+        samples.append({'work': title, 'work_id': work_id, 'division': division, 'documents': docs})
+    return samples
+
+
+def _source_label_lines(source):
+    return [line for line in source.splitlines()
+            if line.startswith(('[Source:', '[Attribution:', '[Source quotation in ', '[Note by '))]
+
+
+def g9_spot_check(plan_only, out):
+    """Run the existing translation chain on two complete labelled source units.
+
+    This checks controlled model inputs; it makes no classifier or app call.
+    Source/translation semantic review and owner sign-off remain required.
+    """
+    from reader import MAX_TRANSLATION_CHARS, batch_paragraphs, estimate_translation, translation_source
+
+    samples = g9_samples()
+    planned = []
+    for sample in samples:
+        batches = list(batch_paragraphs(sample['documents']))
+        sources = [translation_source(batch) for batch in batches]
+        estimate = estimate_translation(sample['documents'])
+        if estimate.chars > MAX_TRANSLATION_CHARS:
+            raise ValueError(f"G9 sample exceeds the normal reading limit: {sample['work']}")
+        source = '\n\n'.join(sources)
+        if not _source_label_lines(source):
+            raise ValueError('G9 samples must use labelled translation inputs')
+        if sample['work_id'] == 'pg47110:marcus' and '[Source quotation in ' not in source:
+            raise ValueError('Iredell sample lost the quotation label')
+        if sample['work_id'] == 'pg31891:cato' and '[Attribution:' not in source:
+            raise ValueError('Cato sample lost its attribution label')
+        planned.append((sample, batches, sources))
+        print(sample['work'], sample['division'], vars(estimate))
+    if plan_only:
+        return 0
+    if out is None or out.exists():
+        raise ValueError('Provide a new --out path for this run-once check')
+    from langchain_core.output_parsers import StrOutputParser
+    from langchain_core.prompts import ChatPromptTemplate
+    from langchain_openai import ChatOpenAI
+    from philosophy_query import PROSE_TRANSLATION_SYSTEM_PROMPT
+    from translation_strength import translate_with_strength_check
+
+    prompt = ChatPromptTemplate.from_messages([
+        ('system', PROSE_TRANSLATION_SYSTEM_PROMPT),
+        ('human', 'Here is the section to translate to modern prose: \n\n {section_to_translate} \n Perform the translation.\n\n{fidelity_feedback}')])
+    ops = prompt | ChatOpenAI(model='gpt-5.4-mini', max_retries=0) | StrOutputParser()
+    out.parent.mkdir(parents=True, exist_ok=True)
+    records = []
+    out.write_text('[]\n')
+    for sample, batches, sources in planned:
+        record = {key: sample[key] for key in ('work', 'work_id', 'division')}
+        record.update(source='\n\n'.join(sources), batches=[], owner_signoff='pending')
+        records.append(record)
+        try:
+            for batch, source in zip(batches, sources, strict=True):
+                translated = translate_with_strength_check(
+                    ops, source, source_has_notes=any(d.metadata.get('content_type') == 'note' for d in batch))
+                record['batches'].append({'source': source, 'translation': translated})
+                record['translation'] = '\n\n'.join(item['translation'] for item in record['batches'])
+                record['labels_preserved'] = all(line in translated for line in _source_label_lines(source))
+                out.write_text(json.dumps(records, indent=2, ensure_ascii=False) + '\n')
+                if not record['labels_preserved']:
+                    raise ValueError('The translation changed or omitted a supplied source/attribution label')
+        except BaseException as exc:
+            record['error'] = f'{type(exc).__name__}: {exc}'
+            out.write_text(json.dumps(records, indent=2, ensure_ascii=False) + '\n')
+            raise
+    print(f'Saved two G9 source/translation pairs to {out}; owner sign-off required.')
     return 0
 
 

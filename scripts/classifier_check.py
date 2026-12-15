@@ -91,6 +91,21 @@ G8_CHECKS = [
     ("Read Lincoln", "read", [], None),
 ]
 
+G9_CHECKS = [
+    ("What did Agrippa say about trade?", "q", {"James Winthrop"}, None),
+    ("What does Cato's Letters say about liberty?", "none", None, "Cato's Letters"),
+    ("What did Julius Caesar think of the republic?", "none", None, "Julius Caesar"),
+    ("What did Algernon Sidney write about resistance?", "none", None, "Algernon Sidney"),
+    ("Martin Luther on conscience", "none", None, "Martin Luther"),
+    ("What did Brutus argue about the courts?", "none", None, "Brutus"),
+    ("How did Webster answer Brutus?", "q", {"Noah Webster", "Pelatiah Webster"}, None),
+    ("Did Hamilton write the Caesar letters?", "q", {"New York Caesar", "Alexander Hamilton"}, None),
+    ("What did the Anti-Federalists fear about the Senate?", "q", set(), None),
+    ("Read Landholder X", "read", ["The Letters of a Landholder"], None),
+    ("Read Brutus", "read", [], None),
+    ("What did Smith say about the Senate?", "q", {"Adam Smith"}, None),
+]
+
 FIELDS = ("is_philosophical", "is_translation_job", "authors", "other_thinkers",
           "work_to_translate", "sections_to_translate", "reason")
 
@@ -128,22 +143,25 @@ def run(classify: Callable[[dict], dict], checks=CHECKS, *, require_no_external=
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    parser.add_argument("--g8", action="store_true", help="only the twelve authorized G8 classifier calls")
+    generation = parser.add_mutually_exclusive_group()
+    generation.add_argument("--g8", action="store_true", help="only the twelve authorized G8 classifier calls")
+    generation.add_argument("--g9", action="store_true", help="only the twelve authorized G9 classifier calls")
     parser.add_argument("--only", help="run just the row with this exact message")
     parser.add_argument("--out", type=Path, help="also write the results to this JSON file")
     args = parser.parse_args(argv)
-    checks = [row for row in (G8_CHECKS if args.g8 else CHECKS) if args.only is None or row[0] == args.only]
+    selected = G9_CHECKS if args.g9 else G8_CHECKS if args.g8 else CHECKS
+    checks = [row for row in selected if args.only is None or row[0] == args.only]
     if not checks:
         parser.error(f"no row has the message {args.only!r}")
     if args.out and args.out.exists():
         parser.error(f"{args.out} exists")
     from philosophy_query import classify  # imported late: builds API clients
 
-    results = run(classify, checks, require_no_external=args.g8)
+    results = run(classify, checks, require_no_external=args.g8 or args.g9)
     if args.out:
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text(json.dumps(results, indent=2, ensure_ascii=False), encoding="utf-8")
-    return 0 if not args.g8 or all(row['ok'] for row in results) else 1
+    return 0 if not (args.g8 or args.g9) or all(row['ok'] for row in results) else 1
 
 
 if __name__ == "__main__":

@@ -11,6 +11,8 @@ from dataclasses import dataclass
 from itertools import permutations
 from typing import Literal
 
+from parsers import G9_TITLES
+
 
 @dataclass(frozen=True)
 class WorkResolution:
@@ -323,6 +325,41 @@ _SHORT_NAMES: dict[str, tuple[str, ...]] = {
     "Right and Wrong: The Scientific Ground of Their Distinction": ("Right and Wrong",),
 }
 
+# Readable aliases only: dates, attribution notes and scope restrictions stay in the
+# classifier's catalogue prose, where they cannot hide a requested portion.
+_G9_NAMES = {
+    'cassius': ('Cassius',),
+    'agrippa': ('Agrippa',),
+    'gerry_replies': ("Gerry's Replies to the Landholder",),
+    'landholder': ('the Landholder', 'A Landholder'),
+    'maryland_landholder': ('the Maryland Landholder', "the Landholder's letter to Luther Martin"),
+    'williams_letter': ("William Williams's Letter",),
+    'countryman': ('A Countryman',),
+    'citizen_of_new_haven': ('A Citizen of New Haven',),
+    'cato': ('the New York Cato', 'Cato'),
+    'caesar': ('the New York Caesar', 'Caesar', 'Cæsar'),
+    'sydney': ('Sydney',),
+    'caution': ("Chase's Letter of Caution",),
+    'luther_martin': ("Luther Martin's letters",),
+    'plain_dealer': ('A Plain Dealer',),
+    'williamson_remarks': ("Williamson's Remarks",),
+    'columbian_patriot': ('the Columbian Patriot',),
+    'citizen_of_america': ('A Citizen of America', "Webster's Examination"),
+    'jay_address': ("Jay's Address", 'A Citizen of New-York'),
+    'plebeian': ('the Plebeian', 'A Plebeian', "the Plebeian's Address"),
+    'weakness_of_brutus': ('A Citizen of Philadelphia', "Pelatiah Webster's reply to Brutus"),
+    'american_citizen': ('An American Citizen', "Coxe's Examination"),
+    'wilson_speech': ("Wilson's State House Yard Speech",),
+    'fabius': ('Fabius',),
+    'aristides': ('Aristides',),
+    'randolph_letter': ("Randolph's Letter",),
+    'federal_farmer': ('the Federal Farmer',),
+    'mason_objections': ("Mason's Objections",),
+    'marcus': ('Marcus', "Iredell's Answers"),
+    'civis': ('Civis',),
+}
+_SHORT_NAMES.update({G9_TITLES[key]: names for key, names in _G9_NAMES.items()})
+
 
 def _work_names(title: str, authors) -> list:
     """Patterns for the work's catalogue title and short names, longest first, each with and without a
@@ -404,6 +441,9 @@ def resolve_section_request(request: str | None, paragraphs: Sequence, sections:
     defer changes, and no other refusal does.
     """
     unit = _resolve_g8_unit(request, paragraphs, sections, original_question)
+    if unit is not None:
+        return unit
+    unit = _resolve_g9_unit(request, paragraphs, sections, original_question)
     if unit is not None:
         return unit
     selection = _resolve_numbered(request, paragraphs, sections, original_question=original_question)
@@ -525,3 +565,187 @@ def _resolve_g8_unit(request, paragraphs, sections, original_question):
             return _clarify('The classified section conflicts with the unit in your question.')
         return original
     return classified
+
+
+_G9_ORDINALS = (
+    'first second third fourth fifth sixth seventh eighth ninth tenth eleventh twelfth '
+    'thirteenth fourteenth fifteenth sixteenth seventeenth eighteenth nineteenth twentieth'
+).split()
+_G9_UNIT_WORD = r'(?:letters?|no\.?|numbers?|objections?|repl(?:y|ies)|essays?|papers?|answers?)'
+_G9_NUMERAL = r'(?:[ivxlcdm]+|\d+)'
+_G9_DIVISION = re.compile(r'^(.*?)\s+([IVXLCDM]+|\d+)(?:\s*\[.*\])?$')
+_G9_AGRIPPA_XVI = (
+    "This edition follows Ford's numbering, which has no XVI. The letter of 25 January "
+    "is headed a second XV, and the essay modern editions number XVI is Ford's XVIII."
+)
+
+
+def _resolve_g9_unit(request, paragraphs, sections, original_question):
+    """Resolve Ford's printed units without changing older works or guessing missing text.
+
+    Units come from division metadata, not from the number of reader sections. A
+    printed letter can therefore select several sections, whereas an exact copied
+    section label selects only that section. The original question is authoritative.
+    """
+    title = paragraphs[0].metadata.get('work') if paragraphs else None
+    key = next((key for key, value in G9_TITLES.items() if value == title), None)
+    if key is None:
+        return None
+    entries = [(section, next(doc.metadata for doc in paragraphs[section.start:section.end]
+                              if doc.metadata.get('content_type') != 'note'))
+               for section in sections]
+    authors = {doc.metadata.get('author', '') for doc in paragraphs} - {''}
+    names = {_label_key(name).replace('æ', 'ae')
+             for name in (title, *_G9_NAMES[key], *authors)}
+    names |= {re.sub(r'^(?:the|a|an)\s+', '', name) for name in names}
+    if key == 'luther_martin':
+        names.add('martin')
+    if key == 'marcus':
+        names.add('iredell')
+    series = '|'.join(re.escape(name) for name in sorted(names, key=len, reverse=True))
+    ordinals = '|'.join(_G9_ORDINALS) + r'|\d+(?:st|nd|rd|th)'
+    forms = [
+        rf"\b(?:(?:{series})(?:'s)?\s*,?\s*)?{_G9_UNIT_WORD}\s*,?\s*(?P<a>{_G9_NUMERAL})\b",
+        rf"\b(?:{series})(?:'s)?\s*,?\s*(?P<b>{_G9_NUMERAL})\b",
+        rf"\b(?P<c>{_G9_NUMERAL})\.?\s+objection\b",
+        rf"\b(?:the\s+)?(?:(?:{series})'s\s+)?(?P<d>{ordinals})\s+(?:(?:{series})\s+)?{_G9_UNIT_WORD}\b",
+        r'\b(?P<e>postscript|preface|to the candid reader)\b',
+    ]
+    units = []
+    for section, metadata in entries:
+        division = metadata.get('division', '')
+        match = _G9_DIVISION.fullmatch(division)
+        units.append((section, division, _number(match[2]) if match else None,
+                      bool(metadata.get('label_is_editorial') or '[second,' in division.casefold())))
+
+    def clarify(reason):
+        return SectionResolution('clarification_needed', reason=reason)
+
+    def absent():
+        if key == 'federal_farmer':
+            return SectionResolution('not_found', reason='This edition prints only Letters I–V of the Federal Farmer (1787).')
+        numbered = list(dict.fromkeys(division for _, division, number, _ in units if number is not None))
+        if numbered:
+            return SectionResolution('not_found', reason='This edition prints only these units: ' + '; '.join(numbered) + '.')
+        return SectionResolution('not_found', reason='That printed unit is not present in this work. Please choose one of its listed reader sections.')
+
+    def remove_names(text):
+        for pattern in _work_names(title, authors):
+            text = pattern.sub(' ', text)
+        removable = names | {_label_key(' '.join(author.split()[start:]))
+                             for author in authors for start in range(len(author.split()))}
+        for name in sorted(removable, key=len, reverse=True):
+            text = re.sub(rf"(?<!\w){re.escape(name)}(?:'s)?(?!\w)", ' ', text)
+        return text
+
+    def parse(value):
+        if not (value or '').strip():
+            return None
+        text = _label_key(value).replace('’', "'").replace('æ', 'ae')
+        text = re.sub(r'\bi\s+accept\s+the\s+cost\b', ' ', text)
+        if re.search(rf"\b(?:{series}|{_G9_UNIT_WORD})(?:'s)?\s+(?:zero|zeroth)\b|\b(?:zero|zeroth)\s+{_G9_UNIT_WORD}\b", text):
+            return clarify('Please use a valid positive printed unit number; there is no unit zero.')
+        if (key == 'fabius' and re.search(r'\b(?:introduction|preface|the editor to the public)\b', text)
+                and not any(re.search(form, text) for form in forms[:4])):
+            return SectionResolution('not_found', reason="This reading excludes the 1797 editor's preface; it contains Fabius Letters I–IX.")
+        if key == 'cato':
+            foreign = [match for match in re.finditer(r"\bcato's\s+letters\b", text)
+                       if not re.search(r'\bnew\s+york\s+$', text[:match.start()])]
+            if foreign:
+                if (re.search(r'\bnew\s+york\s+cato\b', text)
+                        or re.search(rf'\bcato\s+{_G9_NUMERAL}\b', text)
+                        or _label_key(title) in text):
+                    return clarify("Please choose one work. Cato's Letters is different from the New York Cato letters in this library.")
+                return SectionResolution('not_found', reason="Cato's Letters is not in this library. The New York Cato letters are a different work.")
+        if key == 'weakness_of_brutus':
+            words = set(re.findall(r'\w+', text)) - _LABEL_FILLER - {'letters', 'essays', 'writings', 'works', 's'}
+            if words == {'brutus'}:
+                return SectionResolution('not_found', reason="Brutus's own writings are not in this library. The Weakness of Brutus Exposed is Pelatiah Webster's reply, a different work.")
+        if re.fullmatch(_G9_NUMERAL, text.strip()):
+            return clarify('Please name one complete printed unit, not a bare number.')
+        # Exact labels are checked before letter numbers: Martin III, Number I is
+        # one reader section, even if Martin III later spans more than one section.
+        for section, _ in entries:
+            exact = _whole_section_named(section.label, paragraphs, sections, text)
+            if exact is not None:
+                return exact
+
+        spans, found = [], set()
+        second_agrippa = False
+        if key == 'agrippa':
+            special = (
+                r'\b(?:the\s+)?second\s+agrippa\s+xv\b|'
+                r'\bagrippa\s+xv\s*,?\s*second\b|'
+                r'\bagrippa\s+(?:of\s+)?25(?:th)?\s+(?:of\s+)?january(?:\s*,?\s*1788)?\b'
+            )
+            for match in re.finditer(special, text):
+                spans.append((match.start(), match.end()))
+                found.add(15)
+                second_agrippa = True
+        for form in forms:
+            for match in re.finditer(form, text):
+                if any(match.start() < end and start < match.end() for start, end in spans):
+                    continue
+                field, raw = next((field, raw) for field, raw in match.groupdict().items() if raw)
+                if field == 'd':
+                    number = _G9_ORDINALS.index(raw) + 1 if raw in _G9_ORDINALS else _number(re.sub(r'\D', '', raw))
+                else:
+                    number = raw if field == 'e' else _number(raw)
+                if number is None:
+                    return clarify('Please use a valid positive printed unit number.')
+                found.add(number)
+                spans.append((match.start(), match.end()))
+                if _ADDITIONAL_NUMBER.match(text[match.end():]):
+                    return clarify('Please choose one complete printed unit at a time.')
+        rest = text
+        for start, end in sorted(spans, reverse=True):
+            rest = rest[:start] + ' ' + rest[end:]
+        rest = remove_names(rest)
+        words = set(re.findall(r'\w+', re.sub(r"'s\b", ' ', rest)))
+        if key == 'marcus':
+            words -= {'answer', 'answers', 'reply', 'to', 'mason', 'george', 'mr'}
+        if not found:
+            # Preserve F0's paragraph-range selection for undivided pamphlets.
+            if _FINE_SCOPE.search(text):
+                return None
+            if re.search(rf'\b(?:translate|read|rewrite|modernize)\s+{_G9_NUMERAL}\b', text):
+                return clarify('Please name one complete printed unit, not a bare number.')
+            if not words - (_LABEL_FILLER | {'whole', 'entire', 'complete', 'all', 'letters', 'series'}):
+                return SectionResolution('whole')
+            if any(word.isdigit() or _number(word) is not None for word in words - _LABEL_FILLER):
+                return clarify('Please name one complete printed unit and its valid number.')
+            return None
+        if len(found) != 1 or _OMISSION.search(text):
+            return clarify('Please choose one complete printed unit without an omission or range.')
+        number = next(iter(found))
+        if key == 'agrippa' and number == 16:
+            return clarify(_G9_AGRIPPA_XVI)
+        if isinstance(number, str):
+            chosen = [section for section, division, _, _ in units if _label_key(division) == number]
+        else:
+            chosen = [section for section, _, present, editorial in units
+                      if present == number and (key != 'agrippa' or number != 15 or editorial == second_agrippa)]
+        if not chosen:
+            return absent()
+        if words - (_LABEL_FILLER | {'whole', 'entire', 'complete', 'all'}):
+            return clarify('Please name one complete printed unit without a narrower qualifier or range.')
+        return SectionResolution('matched', tuple(section.id for section in chosen))
+
+    original = parse(original_question)
+    classified = parse(request)
+    if original is not None and original.status == 'matched' and re.fullmatch(_G9_NUMERAL, _label_key(request or '')):
+        # A bare classifier number is not a unit by itself. It may confirm the
+        # explicit unit in the question, but may neither replace nor broaden it.
+        requested_number = _number(request)
+        original_numbers = {number for section, _, number, _ in units if section.id in original.section_ids}
+        if requested_number is not None and original_numbers == {requested_number}:
+            classified = None
+    if original is not None:
+        if original.status != 'matched':
+            return original
+        if classified is not None and (classified.status != 'matched' or classified.section_ids != original.section_ids):
+            return clarify('The classified section conflicts with the printed unit in your question.')
+        return original
+    if (original_question or '').strip() and classified is not None and classified.status == 'matched':
+        return clarify('Please name the complete printed unit in your question; the classified unit would change its scope.')
+    return None if classified is not None and classified.status == 'whole' else classified

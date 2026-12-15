@@ -2,7 +2,7 @@ import argparse
 import operator
 import re
 from pathlib import Path
-from typing import Annotated, Literal
+from typing import Annotated, Literal, get_args
 
 from dotenv import load_dotenv
 from langchain.chat_models import init_chat_model
@@ -30,6 +30,7 @@ from ask import (
     ResearchedResponse,
 )
 from chapter_evidence import retrieve_named_chapter
+from query_routing import normalize_g9_routes
 from reader import (
     batch_paragraphs,
     cost_warning,
@@ -73,7 +74,14 @@ Author = Literal["Thomas Hobbes", "John Locke", "Edmund Burke",
                  "Harriet Taylor Mill", "William Kingdon Clifford", "William James",
                  "Alexander Hamilton", "James Madison", "John Jay", "Abraham Lincoln",
                  "Stephen A. Douglas", "John Adams", "Daniel Leonard", "Henry Highland Garnet",
-                 "Federal Convention of 1787", "First Federal Congress"]
+                 "Federal Convention of 1787", "First Federal Congress",
+                 "James Sullivan", "James Winthrop", "Elbridge Gerry", "Oliver Ellsworth",
+                 "Maryland Landholder", "William Williams", "Roger Sherman", "New York Cato",
+                 "New York Caesar", "Abraham Yates Jr.", "Samuel Chase", "Luther Martin",
+                 "Spencer Roane", "Hugh Williamson", "Mercy Otis Warren", "Noah Webster",
+                 "Melancton Smith", "Pelatiah Webster", "Tench Coxe", "James Wilson",
+                 "John Dickinson", "Alexander Contee Hanson", "Edmund Randolph", "Federal Farmer",
+                 "George Mason", "James Iredell", "David Ramsay"]
 web_search_tool = langchain_tavily.TavilySearch(max_results=3)
 
 
@@ -120,7 +128,7 @@ def classify(state):
     decision = verify_philosophical_question.invoke(
         {"question":question}
     )
-    return {
+    return normalize_g9_routes(question, {
         "is_philosophical": decision.is_philosophical,
         "is_translation_job": decision.is_translation_job,
         "work_to_translate": decision.work_to_translate,
@@ -129,7 +137,7 @@ def classify(state):
         "authors": decision.authors,
         'other_thinkers': decision.other_thinkers,
         'retries':0
-    }
+    }, corpus_authors=get_args(Author))
 
 def answer_question_translate_or_dismiss(state):
     """

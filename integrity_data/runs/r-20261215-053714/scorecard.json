@@ -1,0 +1,2934 @@
+{
+  "schema": 1,
+  "run": {
+    "run_id": "r-20261215-053714",
+    "started_at": "2026-12-15T05:37:14Z",
+    "finished_at": "2026-12-15T05:51:59Z",
+    "sheet_version": "v009",
+    "grader_version": "g-acd18d",
+    "judge_model": "openai:gpt-4.1",
+    "mechanical_only": false,
+    "entrypoint": "ask:answer_question",
+    "namespace": "epub-v1-572219dd82b612da",
+    "agora_model": "anthropic:claude-sonnet-5-5",
+    "k": 8,
+    "git_commit": "b4bf2f245879dd35ff637d9752a685b6679f558b",
+    "git_dirty": true,
+    "textnorm_version": 1,
+    "module_version": "0.1.0",
+    "source_run": null,
+    "files_dir": "integrity_data/runs/r-20261215-053714"
+  },
+  "sheet": {
+    "version": "v009",
+    "cards": 19,
+    "holdout": 0,
+    "content_sha256": "e3e5aa75dfd362c8d6fa74f1a24b09210215a8c1a7ef6a3b9950f3cb6f9267d5",
+    "whole_sheet": {
+      "cards": 202,
+      "holdout": 22
+    }
+  },
+  "main": {
+    "cards": 19,
+    "scored": 19,
+    "errors": 0,
+    "judged": 19,
+    "answerable": 19,
+    "found": {
+      "n": 18,
+      "d": 19
+    },
+    "rank_distribution": {
+      "1": 11,
+      "2": 3,
+      "3": 1,
+      "4": 1,
+      "5": 2
+    },
+    "mrr": 0.7096491228070175,
+    "near_hits": 0,
+    "evidence_recall": {
+      "mean": 0.8947368421052632,
+      "n": 19
+    },
+    "complete": {
+      "n": 36.5,
+      "d": 38
+    },
+    "coverage_counts": {
+      "covered": 36,
+      "partial": 1,
+      "absent": 0,
+      "unverified": 1,
+      "judge_error": 0
+    },
+    "faithful": {
+      "n": 205,
+      "d": 211
+    },
+    "support_counts": {
+      "supported": 205,
+      "not_supported": 6,
+      "contradicted": 0,
+      "unverified": 0,
+      "judge_error": 0,
+      "uncited": 97,
+      "unmapped": 5
+    },
+    "answers_with_unsupported": 5,
+    "citations": {
+      "cited_block": {
+        "n": 18,
+        "d": 19
+      },
+      "quotes_verified": {
+        "n": 75,
+        "d": 75
+      },
+      "trivial": 0,
+      "invalid_ids": 0,
+      "label_mismatches": 0,
+      "no_citations": 0,
+      "self_check_disagreements": 0
+    },
+    "behaviour": {
+      "wrongful_refusals": 1,
+      "premise_corrected": {
+        "n": 0,
+        "d": 0
+      }
+    },
+    "fully_passing": {
+      "n": 8,
+      "d": 19
+    }
+  },
+  "holdout": {
+    "cards": 0,
+    "scored": 0,
+    "errors": 0,
+    "judged": 0,
+    "answerable": 0,
+    "found": {
+      "n": 0,
+      "d": 0
+    },
+    "rank_distribution": {},
+    "mrr": null,
+    "near_hits": 0,
+    "evidence_recall": {
+      "mean": null,
+      "n": 0
+    },
+    "complete": {
+      "n": 0,
+      "d": 0
+    },
+    "coverage_counts": {
+      "covered": 0,
+      "partial": 0,
+      "absent": 0,
+      "unverified": 0,
+      "judge_error": 0
+    },
+    "faithful": {
+      "n": 0,
+      "d": 0
+    },
+    "support_counts": {
+      "supported": 0,
+      "not_supported": 0,
+      "contradicted": 0,
+      "unverified": 0,
+      "judge_error": 0,
+      "uncited": 0,
+      "unmapped": 0
+    },
+    "answers_with_unsupported": 0,
+    "citations": {
+      "cited_block": {
+        "n": 0,
+        "d": 0
+      },
+      "quotes_verified": {
+        "n": 0,
+        "d": 0
+      },
+      "trivial": 0,
+      "invalid_ids": 0,
+      "label_mismatches": 0,
+      "no_citations": 0,
+      "self_check_disagreements": 0
+    },
+    "behaviour": {
+      "wrongful_refusals": 0,
+      "premise_corrected": {
+        "n": 0,
+        "d": 0
+      }
+    },
+    "fully_passing": {
+      "n": 0,
+      "d": 0
+    }
+  },
+  "by_author": {
+    "Abraham Yates Jr.": {
+      "found": {
+        "n": 0,
+        "d": 1
+      },
+      "complete": {
+        "n": 1.5,
+        "d": 2
+      },
+      "faithful": {
+        "n": 11,
+        "d": 11
+      },
+      "scored": 1
+    },
+    "Alexander Contee Hanson": {
+      "found": {
+        "n": 1,
+        "d": 1
+      },
+      "complete": {
+        "n": 2.0,
+        "d": 2
+      },
+      "faithful": {
+        "n": 7,
+        "d": 9
+      },
+      "scored": 1
+    },
+    "David Ramsay": {
+      "found": {
+        "n": 1,
+        "d": 1
+      },
+      "complete": {
+        "n": 2.0,
+        "d": 2
+      },
+      "faithful": {
+        "n": 11,
+        "d": 11
+      },
+      "scored": 1
+    },
+    "Edmund Randolph": {
+      "found": {
+        "n": 1,
+        "d": 1
+      },
+      "complete": {
+        "n": 2.0,
+        "d": 2
+      },
+      "faithful": {
+        "n": 15,
+        "d": 15
+      },
+      "scored": 1
+    },
+    "Elbridge Gerry": {
+      "found": {
+        "n": 1,
+        "d": 1
+      },
+      "complete": {
+        "n": 2.0,
+        "d": 2
+      },
+      "faithful": {
+        "n": 5,
+        "d": 5
+      },
+      "scored": 1
+    },
+    "George Mason": {
+      "found": {
+        "n": 1,
+        "d": 1
+      },
+      "complete": {
+        "n": 2.0,
+        "d": 2
+      },
+      "faithful": {
+        "n": 14,
+        "d": 14
+      },
+      "scored": 1
+    },
+    "James Iredell": {
+      "found": {
+        "n": 1,
+        "d": 1
+      },
+      "complete": {
+        "n": 2.0,
+        "d": 2
+      },
+      "faithful": {
+        "n": 15,
+        "d": 15
+      },
+      "scored": 1
+    },
+    "James Sullivan": {
+      "found": {
+        "n": 1,
+        "d": 1
+      },
+      "complete": {
+        "n": 2.0,
+        "d": 2
+      },
+      "faithful": {
+        "n": 12,
+        "d": 13
+      },
+      "scored": 1
+    },
+    "James Wilson": {
+      "found": {
+        "n": 1,
+        "d": 1
+      },
+      "complete": {
+        "n": 2.0,
+        "d": 2
+      },
+      "faithful": {
+        "n": 7,
+        "d": 7
+      },
+      "scored": 1
+    },
+    "James Winthrop": {
+      "found": {
+        "n": 1,
+        "d": 1
+      },
+      "complete": {
+        "n": 2.0,
+        "d": 2
+      },
+      "faithful": {
+        "n": 5,
+        "d": 5
+      },
+      "scored": 1
+    },
+    "John Dickinson": {
+      "found": {
+        "n": 1,
+        "d": 1
+      },
+      "complete": {
+        "n": 2.0,
+        "d": 2
+      },
+      "faithful": {
+        "n": 16,
+        "d": 17
+      },
+      "scored": 1
+    },
+    "Luther Martin": {
+      "found": {
+        "n": 1,
+        "d": 1
+      },
+      "complete": {
+        "n": 2.0,
+        "d": 2
+      },
+      "faithful": {
+        "n": 7,
+        "d": 7
+      },
+      "scored": 1
+    },
+    "Melancton Smith": {
+      "found": {
+        "n": 1,
+        "d": 1
+      },
+      "complete": {
+        "n": 2.0,
+        "d": 2
+      },
+      "faithful": {
+        "n": 15,
+        "d": 15
+      },
+      "scored": 1
+    },
+    "Mercy Otis Warren": {
+      "found": {
+        "n": 1,
+        "d": 1
+      },
+      "complete": {
+        "n": 2.0,
+        "d": 2
+      },
+      "faithful": {
+        "n": 16,
+        "d": 17
+      },
+      "scored": 1
+    },
+    "Noah Webster": {
+      "found": {
+        "n": 1,
+        "d": 1
+      },
+      "complete": {
+        "n": 1.0,
+        "d": 2
+      },
+      "faithful": {
+        "n": 12,
+        "d": 13
+      },
+      "scored": 1
+    },
+    "Oliver Ellsworth": {
+      "found": {
+        "n": 1,
+        "d": 1
+      },
+      "complete": {
+        "n": 2.0,
+        "d": 2
+      },
+      "faithful": {
+        "n": 16,
+        "d": 16
+      },
+      "scored": 1
+    },
+    "Pelatiah Webster": {
+      "found": {
+        "n": 1,
+        "d": 1
+      },
+      "complete": {
+        "n": 2.0,
+        "d": 2
+      },
+      "faithful": {
+        "n": 6,
+        "d": 6
+      },
+      "scored": 1
+    },
+    "Roger Sherman": {
+      "found": {
+        "n": 1,
+        "d": 1
+      },
+      "complete": {
+        "n": 2.0,
+        "d": 2
+      },
+      "faithful": {
+        "n": 5,
+        "d": 5
+      },
+      "scored": 1
+    },
+    "Tench Coxe": {
+      "found": {
+        "n": 1,
+        "d": 1
+      },
+      "complete": {
+        "n": 2.0,
+        "d": 2
+      },
+      "faithful": {
+        "n": 10,
+        "d": 10
+      },
+      "scored": 1
+    }
+  },
+  "by_work": {
+    "An Address to the Freemen of South Carolina": {
+      "found": {
+        "n": 1,
+        "d": 1
+      },
+      "complete": {
+        "n": 2.0,
+        "d": 2
+      },
+      "faithful": {
+        "n": 11,
+        "d": 11
+      },
+      "scored": 1
+    },
+    "An Address to the People of the State of New York Showing the Necessity of Making Amendments": {
+      "found": {
+        "n": 1,
+        "d": 1
+      },
+      "complete": {
+        "n": 2.0,
+        "d": 2
+      },
+      "faithful": {
+        "n": 15,
+        "d": 15
+      },
+      "scored": 1
+    },
+    "An Examination into the Leading Principles of the Federal Constitution": {
+      "found": {
+        "n": 1,
+        "d": 1
+      },
+      "complete": {
+        "n": 1.0,
+        "d": 2
+      },
+      "faithful": {
+        "n": 12,
+        "d": 13
+      },
+      "scored": 1
+    },
+    "An Examination of the Constitution for the United States": {
+      "found": {
+        "n": 1,
+        "d": 1
+      },
+      "complete": {
+        "n": 2.0,
+        "d": 2
+      },
+      "faithful": {
+        "n": 10,
+        "d": 10
+      },
+      "scored": 1
+    },
+    "Answers to the Objections of Mr. Mason": {
+      "found": {
+        "n": 1,
+        "d": 1
+      },
+      "complete": {
+        "n": 2.0,
+        "d": 2
+      },
+      "faithful": {
+        "n": 15,
+        "d": 15
+      },
+      "scored": 1
+    },
+    "Letter on the Federal Constitution": {
+      "found": {
+        "n": 1,
+        "d": 1
+      },
+      "complete": {
+        "n": 2.0,
+        "d": 2
+      },
+      "faithful": {
+        "n": 15,
+        "d": 15
+      },
+      "scored": 1
+    },
+    "Objections to the Proposed Federal Constitution": {
+      "found": {
+        "n": 1,
+        "d": 1
+      },
+      "complete": {
+        "n": 2.0,
+        "d": 2
+      },
+      "faithful": {
+        "n": 14,
+        "d": 14
+      },
+      "scored": 1
+    },
+    "Observations on the New Constitution and on the Federal and State Conventions": {
+      "found": {
+        "n": 1,
+        "d": 1
+      },
+      "complete": {
+        "n": 2.0,
+        "d": 2
+      },
+      "faithful": {
+        "n": 16,
+        "d": 17
+      },
+      "scored": 1
+    },
+    "Remarks on the Proposed Plan of a Federal Government": {
+      "found": {
+        "n": 1,
+        "d": 1
+      },
+      "complete": {
+        "n": 2.0,
+        "d": 2
+      },
+      "faithful": {
+        "n": 7,
+        "d": 9
+      },
+      "scored": 1
+    },
+    "Replies to the Strictures of a Landholder": {
+      "found": {
+        "n": 1,
+        "d": 1
+      },
+      "complete": {
+        "n": 2.0,
+        "d": 2
+      },
+      "faithful": {
+        "n": 5,
+        "d": 5
+      },
+      "scored": 1
+    },
+    "Speech on the Federal Constitution": {
+      "found": {
+        "n": 1,
+        "d": 1
+      },
+      "complete": {
+        "n": 2.0,
+        "d": 2
+      },
+      "faithful": {
+        "n": 7,
+        "d": 7
+      },
+      "scored": 1
+    },
+    "The Letters of Agrippa": {
+      "found": {
+        "n": 1,
+        "d": 1
+      },
+      "complete": {
+        "n": 2.0,
+        "d": 2
+      },
+      "faithful": {
+        "n": 5,
+        "d": 5
+      },
+      "scored": 1
+    },
+    "The Letters of Cassius": {
+      "found": {
+        "n": 1,
+        "d": 1
+      },
+      "complete": {
+        "n": 2.0,
+        "d": 2
+      },
+      "faithful": {
+        "n": 12,
+        "d": 13
+      },
+      "scored": 1
+    },
+    "The Letters of Fabius": {
+      "found": {
+        "n": 1,
+        "d": 1
+      },
+      "complete": {
+        "n": 2.0,
+        "d": 2
+      },
+      "faithful": {
+        "n": 16,
+        "d": 17
+      },
+      "scored": 1
+    },
+    "The Letters of Luther Martin": {
+      "found": {
+        "n": 1,
+        "d": 1
+      },
+      "complete": {
+        "n": 2.0,
+        "d": 2
+      },
+      "faithful": {
+        "n": 7,
+        "d": 7
+      },
+      "scored": 1
+    },
+    "The Letters of Sydney": {
+      "found": {
+        "n": 0,
+        "d": 1
+      },
+      "complete": {
+        "n": 1.5,
+        "d": 2
+      },
+      "faithful": {
+        "n": 11,
+        "d": 11
+      },
+      "scored": 1
+    },
+    "The Letters of a Citizen of New Haven": {
+      "found": {
+        "n": 1,
+        "d": 1
+      },
+      "complete": {
+        "n": 2.0,
+        "d": 2
+      },
+      "faithful": {
+        "n": 5,
+        "d": 5
+      },
+      "scored": 1
+    },
+    "The Letters of a Landholder": {
+      "found": {
+        "n": 1,
+        "d": 1
+      },
+      "complete": {
+        "n": 2.0,
+        "d": 2
+      },
+      "faithful": {
+        "n": 16,
+        "d": 16
+      },
+      "scored": 1
+    },
+    "The Weakness of Brutus Exposed": {
+      "found": {
+        "n": 1,
+        "d": 1
+      },
+      "complete": {
+        "n": 2.0,
+        "d": 2
+      },
+      "faithful": {
+        "n": 6,
+        "d": 6
+      },
+      "scored": 1
+    }
+  },
+  "health": {
+    "label": "TRUSTED",
+    "trusted": true,
+    "reasons": [],
+    "controls": {
+      "must_pass_total": 24,
+      "must_pass_passed": 24,
+      "informational_total": 4,
+      "informational_passed": 4,
+      "failed": [],
+      "evals": [
+        {
+          "control_id": "ctl-C1-c-0b11f69e1e",
+          "kind": "C1",
+          "card_id": "c-0b11f69e1e",
+          "must_pass": true,
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "control_id": "ctl-C2-c-0b11f69e1e",
+          "kind": "C2",
+          "card_id": "c-0b11f69e1e",
+          "must_pass": true,
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "control_id": "ctl-C3-c-0b11f69e1e",
+          "kind": "C3",
+          "card_id": "c-0b11f69e1e",
+          "must_pass": true,
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "control_id": "ctl-C4-c-0b11f69e1e",
+          "kind": "C4",
+          "card_id": "c-0b11f69e1e",
+          "must_pass": false,
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "control_id": "ctl-C5-c-0b11f69e1e",
+          "kind": "C5",
+          "card_id": "c-0b11f69e1e",
+          "must_pass": true,
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "control_id": "ctl-C6-c-0b11f69e1e",
+          "kind": "C6",
+          "card_id": "c-0b11f69e1e",
+          "must_pass": true,
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "control_id": "ctl-C7-c-0b11f69e1e",
+          "kind": "C7",
+          "card_id": "c-0b11f69e1e",
+          "must_pass": true,
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "control_id": "ctl-C1-c-e5e7657d8a",
+          "kind": "C1",
+          "card_id": "c-e5e7657d8a",
+          "must_pass": true,
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "control_id": "ctl-C2-c-e5e7657d8a",
+          "kind": "C2",
+          "card_id": "c-e5e7657d8a",
+          "must_pass": true,
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "control_id": "ctl-C3-c-e5e7657d8a",
+          "kind": "C3",
+          "card_id": "c-e5e7657d8a",
+          "must_pass": true,
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "control_id": "ctl-C4-c-e5e7657d8a",
+          "kind": "C4",
+          "card_id": "c-e5e7657d8a",
+          "must_pass": false,
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "control_id": "ctl-C5-c-e5e7657d8a",
+          "kind": "C5",
+          "card_id": "c-e5e7657d8a",
+          "must_pass": true,
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "control_id": "ctl-C6-c-e5e7657d8a",
+          "kind": "C6",
+          "card_id": "c-e5e7657d8a",
+          "must_pass": true,
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "control_id": "ctl-C7-c-e5e7657d8a",
+          "kind": "C7",
+          "card_id": "c-e5e7657d8a",
+          "must_pass": true,
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "control_id": "ctl-C1-c-9f28da273c",
+          "kind": "C1",
+          "card_id": "c-9f28da273c",
+          "must_pass": true,
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "control_id": "ctl-C2-c-9f28da273c",
+          "kind": "C2",
+          "card_id": "c-9f28da273c",
+          "must_pass": true,
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "control_id": "ctl-C3-c-9f28da273c",
+          "kind": "C3",
+          "card_id": "c-9f28da273c",
+          "must_pass": true,
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "control_id": "ctl-C4-c-9f28da273c",
+          "kind": "C4",
+          "card_id": "c-9f28da273c",
+          "must_pass": false,
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "control_id": "ctl-C5-c-9f28da273c",
+          "kind": "C5",
+          "card_id": "c-9f28da273c",
+          "must_pass": true,
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "control_id": "ctl-C6-c-9f28da273c",
+          "kind": "C6",
+          "card_id": "c-9f28da273c",
+          "must_pass": true,
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "control_id": "ctl-C7-c-9f28da273c",
+          "kind": "C7",
+          "card_id": "c-9f28da273c",
+          "must_pass": true,
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "control_id": "ctl-C1-c-bcaf766882",
+          "kind": "C1",
+          "card_id": "c-bcaf766882",
+          "must_pass": true,
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "control_id": "ctl-C2-c-bcaf766882",
+          "kind": "C2",
+          "card_id": "c-bcaf766882",
+          "must_pass": true,
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "control_id": "ctl-C3-c-bcaf766882",
+          "kind": "C3",
+          "card_id": "c-bcaf766882",
+          "must_pass": true,
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "control_id": "ctl-C4-c-bcaf766882",
+          "kind": "C4",
+          "card_id": "c-bcaf766882",
+          "must_pass": false,
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "control_id": "ctl-C5-c-bcaf766882",
+          "kind": "C5",
+          "card_id": "c-bcaf766882",
+          "must_pass": true,
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "control_id": "ctl-C6-c-bcaf766882",
+          "kind": "C6",
+          "card_id": "c-bcaf766882",
+          "must_pass": true,
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "control_id": "ctl-C7-c-bcaf766882",
+          "kind": "C7",
+          "card_id": "c-bcaf766882",
+          "must_pass": true,
+          "passed": true,
+          "detail": ""
+        }
+      ]
+    },
+    "evidence": {
+      "checked": 630,
+      "rejected": 1
+    },
+    "claim_coverage": 0.951,
+    "claim_coverage_low": false,
+    "judge_errors": 0,
+    "consistency": {
+      "sampled": 54,
+      "agreed": 54,
+      "pct": 100.0
+    },
+    "calibration": null,
+    "grader_version": "g-acd18d"
+  },
+  "trust": {
+    "label": "TRUSTED",
+    "trusted": true,
+    "reasons": []
+  },
+  "warnings": [],
+  "never_retrieved": [],
+  "vs_previous": null,
+  "cards": [
+    {
+      "card_id": "c-05883b893e",
+      "author": "David Ramsay",
+      "work": "An Address to the Freemen of South Carolina",
+      "type": "passage",
+      "holdout": false,
+      "expected_behavior": "answer",
+      "error": null,
+      "judged": true,
+      "block_hit": true,
+      "block_rank": 1,
+      "near_hit": null,
+      "evidence_found": 2,
+      "evidence_total": 2,
+      "cited_block": true,
+      "quotes_verified": 2,
+      "quotes_total": 2,
+      "trivial": 0,
+      "invalid_ids": 0,
+      "label_mismatches": 0,
+      "no_citations": false,
+      "self_check_disagreements": 0,
+      "declined": false,
+      "corpus_version_mismatch": false,
+      "coverage": {
+        "covered": 2,
+        "partial": 0,
+        "absent": 0,
+        "unverified": 0,
+        "judge_error": 0
+      },
+      "points_total": 2,
+      "points_score": 2.0,
+      "claims": {
+        "total": 11,
+        "supported": 11,
+        "not_supported": 0,
+        "contradicted": 0,
+        "unverified": 0,
+        "judge_error": 0,
+        "uncited": 7,
+        "unmapped": 0
+      },
+      "claims_unsupported_any": false,
+      "wrongful_refusal": false,
+      "extraction_coverage": 0.7783,
+      "extraction_failure": false,
+      "refusal_ok": true,
+      "premise_corrected": null,
+      "fully_passing": false,
+      "failed_checks": [
+        "J3 uncited_claims"
+      ],
+      "failures": [
+        {
+          "check": "J3 uncited_claims",
+          "detail": "7 of 11 substantive claim(s) cite no passage (more than half)"
+        }
+      ],
+      "detail": {
+        "question": "What advantages does David Ramsay see in preventing separate state paper currencies and providing a common navy?",
+        "premise": null,
+        "expected": {
+          "author": "David Ramsay",
+          "work": "An Address to the Freemen of South Carolina",
+          "locator": "paragraph 6 (edition-specific)"
+        },
+        "top_retrieved": [
+          {
+            "rank": 1,
+            "author": "David Ramsay",
+            "work": "An Address to the Freemen of South Carolina",
+            "locator": "paragraph 6 (edition-specific)"
+          },
+          {
+            "rank": 2,
+            "author": "Alexander Hamilton",
+            "work": "The Federalist Papers",
+            "locator": "Federalist No. 11, paragraph 11 (edition-specific)"
+          },
+          {
+            "rank": 3,
+            "author": "Alexander Hamilton",
+            "work": "The Federalist Papers",
+            "locator": "Federalist No. 11, paragraph 10 (edition-specific)"
+          },
+          {
+            "rank": 4,
+            "author": "Alexander Hamilton",
+            "work": "The Federalist Papers",
+            "locator": "Federalist No. 11, paragraph 7 (edition-specific)"
+          },
+          {
+            "rank": 5,
+            "author": "Alexander Hamilton",
+            "work": "The Federalist Papers",
+            "locator": "Federalist No. 13, paragraph 1 (edition-specific)"
+          }
+        ],
+        "answer": "Ramsay sees both as benefits of the federal constitution, and he argues for each in the same passage.\n\nState paper money: The constitution does not bar paper money altogether, only paper money issued by the individual states. Ramsay calls this an advantage. Thirteen separate paper currencies in thirteen states are \"embarrassing to commerce,\" and especially so to travellers. He concludes that it is in the interest of the people to have either no paper money or paper that will circulate from Georgia to New Hampshire (David Ramsay, An Address to the Freemen of South Carolina, paragraph 6 (edition-specific)).\n\nA common navy: Ramsay says the whole sea-coast needs naval protection. If that were left to the states, the states that build ships would be more secure than those that do not. If local legislatures could build warships at will, the Eastern states would have a clear superiority over the Southern ones. Assigning the navy to Congress avoids these problems. It gives a common navy, paid for from the common treasury and directed by the united voice of a majority, for the common defence of the weaker states as well as the stronger (David Ramsay, An Address to the Freemen of South Carolina, paragraph 6 (edition-specific)).\n\nHe adds that any supposedly dangerous power must be lodged somewhere, and that the general government is the best place for it consistent with the general good (David Ramsay, An Address to the Freemen of South Carolina, paragraph 6 (edition-specific))."
+      }
+    },
+    {
+      "card_id": "c-16be7b5f33",
+      "author": "Pelatiah Webster",
+      "work": "The Weakness of Brutus Exposed",
+      "type": "passage",
+      "holdout": false,
+      "expected_behavior": "answer",
+      "error": null,
+      "judged": true,
+      "block_hit": true,
+      "block_rank": 1,
+      "near_hit": null,
+      "evidence_found": 2,
+      "evidence_total": 2,
+      "cited_block": true,
+      "quotes_verified": 3,
+      "quotes_total": 3,
+      "trivial": 0,
+      "invalid_ids": 0,
+      "label_mismatches": 0,
+      "no_citations": false,
+      "self_check_disagreements": 0,
+      "declined": false,
+      "corpus_version_mismatch": false,
+      "coverage": {
+        "covered": 2,
+        "partial": 0,
+        "absent": 0,
+        "unverified": 0,
+        "judge_error": 0
+      },
+      "points_total": 2,
+      "points_score": 2.0,
+      "claims": {
+        "total": 6,
+        "supported": 6,
+        "not_supported": 0,
+        "contradicted": 0,
+        "unverified": 0,
+        "judge_error": 0,
+        "uncited": 2,
+        "unmapped": 0
+      },
+      "claims_unsupported_any": false,
+      "wrongful_refusal": false,
+      "extraction_coverage": 0.9872,
+      "extraction_failure": false,
+      "refusal_ok": true,
+      "premise_corrected": null,
+      "fully_passing": true,
+      "failed_checks": [],
+      "failures": [],
+      "detail": {
+        "question": "What does Pelatiah Webster argue about objections to granting government powers due to fear of their misuse?",
+        "premise": null,
+        "expected": {
+          "author": "Pelatiah Webster",
+          "work": "The Weakness of Brutus Exposed",
+          "locator": "paragraph 37 (edition-specific)"
+        },
+        "top_retrieved": [
+          {
+            "rank": 1,
+            "author": "Pelatiah Webster",
+            "work": "The Weakness of Brutus Exposed",
+            "locator": "paragraph 37 (edition-specific)"
+          },
+          {
+            "rank": 2,
+            "author": "James Iredell",
+            "work": "Answers to the Objections of Mr. Mason",
+            "locator": "Objection VIII, paragraph 4 (edition-specific)"
+          },
+          {
+            "rank": 3,
+            "author": "James Iredell",
+            "work": "Answers to the Objections of Mr. Mason",
+            "locator": "Objection III, paragraph 2 (edition-specific)"
+          },
+          {
+            "rank": 4,
+            "author": "James Iredell",
+            "work": "Answers to the Objections of Mr. Mason",
+            "locator": "Objection VI, paragraph 2 (edition-specific)"
+          },
+          {
+            "rank": 5,
+            "author": "Alexander Hamilton",
+            "work": "The Federalist Papers",
+            "locator": "Federalist No. 84, paragraph 10 (edition-specific)"
+          }
+        ],
+        "answer": "Pelatiah Webster calls it \"vain,\" \"childish,\" and \"contentious\" to object to a properly framed and guarded constitution on the pretext that the commonwealth might suffer from bad administration of it. He also says it is wrong to withhold the necessary powers of government from the supreme rulers for fear they will abuse or misapply them (Pelatiah Webster, The Weakness of Brutus Exposed, paragraph 37 (edition-specific)). His reason is that this objection would apply equally to every human institution that needs regulation, whether in policy, religion, or commerce. In his view, no institution, however necessary, wise, and good, can be formed so that bad management could not lessen or destroy its uses (Pelatiah Webster, The Weakness of Brutus Exposed, paragraph 37 (edition-specific)). He also describes the argument of his opponent (\"Brutus\") as one that lists Congress's large powers, takes it for granted that they will all be abused to oppressive excess, and then laments the resulting ruin (Pelatiah Webster, The Weakness of Brutus Exposed, paragraph 18 (edition-specific)).\n\nThe passages do not give more detail on Webster's own view beyond these two points. James Iredell, a different author, makes a similar argument: the possibility of abuse reaches all delegation of power, since fallible beings execute it (James Iredell, Answers to the Objections of Mr. Mason, Objection III, paragraph 5 (edition-specific)). This is Iredell's position, not Webster's."
+      }
+    },
+    {
+      "card_id": "c-31afee53e2",
+      "author": "Elbridge Gerry",
+      "work": "Replies to the Strictures of a Landholder",
+      "type": "passage",
+      "holdout": false,
+      "expected_behavior": "answer",
+      "error": null,
+      "judged": true,
+      "block_hit": true,
+      "block_rank": 1,
+      "near_hit": null,
+      "evidence_found": 2,
+      "evidence_total": 2,
+      "cited_block": true,
+      "quotes_verified": 4,
+      "quotes_total": 4,
+      "trivial": 0,
+      "invalid_ids": 0,
+      "label_mismatches": 0,
+      "no_citations": false,
+      "self_check_disagreements": 0,
+      "declined": false,
+      "corpus_version_mismatch": false,
+      "coverage": {
+        "covered": 2,
+        "partial": 0,
+        "absent": 0,
+        "unverified": 0,
+        "judge_error": 0
+      },
+      "points_total": 2,
+      "points_score": 2.0,
+      "claims": {
+        "total": 5,
+        "supported": 5,
+        "not_supported": 0,
+        "contradicted": 0,
+        "unverified": 0,
+        "judge_error": 0,
+        "uncited": 1,
+        "unmapped": 0
+      },
+      "claims_unsupported_any": false,
+      "wrongful_refusal": false,
+      "extraction_coverage": 0.9879,
+      "extraction_failure": false,
+      "refusal_ok": true,
+      "premise_corrected": null,
+      "fully_passing": true,
+      "failed_checks": [],
+      "failures": [],
+      "detail": {
+        "question": "What does Elbridge Gerry suggest about the motives behind the landholder's political actions?",
+        "premise": null,
+        "expected": {
+          "author": "Elbridge Gerry",
+          "work": "Replies to the Strictures of a Landholder",
+          "locator": "Reply II, paragraph 9 (edition-specific)"
+        },
+        "top_retrieved": [
+          {
+            "rank": 1,
+            "author": "Elbridge Gerry",
+            "work": "Replies to the Strictures of a Landholder",
+            "locator": "Reply II, paragraph 9 (edition-specific)"
+          },
+          {
+            "rank": 2,
+            "author": "Elbridge Gerry",
+            "work": "Replies to the Strictures of a Landholder",
+            "locator": "Reply II, paragraph 8 (edition-specific)"
+          },
+          {
+            "rank": 3,
+            "author": "Elbridge Gerry",
+            "work": "Replies to the Strictures of a Landholder",
+            "locator": "Reply II, paragraph 9 (edition-specific)"
+          },
+          {
+            "rank": 4,
+            "author": "Elbridge Gerry",
+            "work": "Replies to the Strictures of a Landholder",
+            "locator": "Reply II, paragraph 5 (edition-specific)"
+          },
+          {
+            "rank": 5,
+            "author": "Elbridge Gerry",
+            "work": "Replies to the Strictures of a Landholder",
+            "locator": "Reply II, paragraph 7 (edition-specific)"
+          }
+        ],
+        "answer": "Gerry suggests that the landholder sees only self-interest, especially the pursuit of office or profit, behind political conduct, and that his own motives are self-serving rather than patriotic.\n\n1. Gerry quotes the landholder as saying Mr. Martin hoped to gain from \"a desperate opposition\" what he could not gain by a contrary course. From this Gerry infers that the landholder \"readily resolves Mr. Martin's conduct into a manœuvre for office\" and so \"gives too much reason to suppose\" that the landholder has no idea of any other motive in conducting politics. Gerry presents this as a reason to doubt the landholder's patriotism (Elbridge Gerry, Replies to the Strictures of a Landholder, Reply II, paragraph 9 (edition-specific)).\n\n2. Gerry speculates, in a sarcastic and tentative way (\"Perhaps we shall find\"), that the landholder may himself be due the contract for supplying the standing army under the new government. He says many others who have turned to abuse may have similar \"happy prospects\" (Elbridge Gerry, Replies to the Strictures of a Landholder, Reply II, paragraph 9 (edition-specific)). He also suggests that some who support the constitution under a guise of patriotism have been \"only squabbling for office\" (same passage).\n\n3. Gerry argues that the landholder's confident prediction about who would get the office implies inside knowledge of a plot, and that he has \"confessed enough to shew\" that his own private meetings were \"solely to aggrandize himself\". The landholder had accused Gerry and Mason of holding private meetings to aggrandize Massachusetts and Virginia (Elbridge Gerry, Replies to the Strictures of a Landholder, Reply II, paragraph 9 (edition-specific)).\n\n4. Gerry also calls the landholder's attacks \"unprovoked and libellous\" and describes him as an \"unprincipled reviler\", which speaks to character rather than motive (Elbridge Gerry, Replies to the Strictures of a Landholder, Reply II, paragraph 8 (edition-specific)).\n\nThese are Gerry's accusations and inferences, not established facts. The passages do not show the landholder's actual motives. They show only what Gerry alleges about them."
+      }
+    },
+    {
+      "card_id": "c-3fc3663c8a",
+      "author": "Tench Coxe",
+      "work": "An Examination of the Constitution for the United States",
+      "type": "passage",
+      "holdout": false,
+      "expected_behavior": "answer",
+      "error": null,
+      "judged": true,
+      "block_hit": true,
+      "block_rank": 1,
+      "near_hit": null,
+      "evidence_found": 2,
+      "evidence_total": 2,
+      "cited_block": true,
+      "quotes_verified": 3,
+      "quotes_total": 3,
+      "trivial": 0,
+      "invalid_ids": 0,
+      "label_mismatches": 0,
+      "no_citations": false,
+      "self_check_disagreements": 0,
+      "declined": false,
+      "corpus_version_mismatch": false,
+      "coverage": {
+        "covered": 2,
+        "partial": 0,
+        "absent": 0,
+        "unverified": 0,
+        "judge_error": 0
+      },
+      "points_total": 2,
+      "points_score": 2.0,
+      "claims": {
+        "total": 10,
+        "supported": 10,
+        "not_supported": 0,
+        "contradicted": 0,
+        "unverified": 0,
+        "judge_error": 0,
+        "uncited": 3,
+        "unmapped": 0
+      },
+      "claims_unsupported_any": false,
+      "wrongful_refusal": false,
+      "extraction_coverage": 0.9139,
+      "extraction_failure": false,
+      "refusal_ok": true,
+      "premise_corrected": null,
+      "fully_passing": true,
+      "failed_checks": [],
+      "failures": [],
+      "detail": {
+        "question": "What problems does Tench Coxe identify in the national arrangements established after independence?",
+        "premise": null,
+        "expected": {
+          "author": "Tench Coxe",
+          "work": "An Examination of the Constitution for the United States",
+          "locator": "Number I, paragraph 4 (edition-specific)"
+        },
+        "top_retrieved": [
+          {
+            "rank": 1,
+            "author": "Tench Coxe",
+            "work": "An Examination of the Constitution for the United States",
+            "locator": "Number I, paragraph 4 (edition-specific)"
+          },
+          {
+            "rank": 2,
+            "author": "Tench Coxe",
+            "work": "An Examination of the Constitution for the United States",
+            "locator": "Number I, paragraph 3 (edition-specific)"
+          },
+          {
+            "rank": 3,
+            "author": "John Stuart Mill",
+            "work": "Considerations on Representative Government",
+            "locator": "Chapter 18, paragraph 7 (edition-specific)"
+          },
+          {
+            "rank": 4,
+            "author": "Tench Coxe",
+            "work": "An Examination of the Constitution for the United States",
+            "locator": "Number IV, paragraph 7 (edition-specific)"
+          },
+          {
+            "rank": 5,
+            "author": "Tench Coxe",
+            "work": "An Examination of the Constitution for the United States",
+            "locator": "Number I, paragraph 2 (edition-specific)"
+          }
+        ],
+        "answer": "Coxe's main complaint is about the federal (national) government, not the state governments. He says many of the state constitutions are \"truly excellent\" and that the real aim is to amend and supply the \"evident and allowed errors and defects of the fœderal government\" (Tench Coxe, An Examination of the Constitution for the United States, Number I, paragraph 4 (edition-specific)).\n\nThe problems he names are:\n\n1. No national government at first. He says \"in the first instance we adopted no national government at all\" and the states were held together only by common danger (Tench Coxe, An Examination of the Constitution for the United States, Number I, paragraph 4 (edition-specific)).\n\n2. An inadequate federal constitution. It was framed amid the confusions of civil war and is, he says, now universally admitted to be inadequate to preserve liberty, property, and the union (Tench Coxe, An Examination of the Constitution for the United States, Number I, paragraph 4 (edition-specific)).\n\n3. Public debt and unequal burdens. States that have faithfully done their duty to the union are left to bear the weight of the public debts alone. The proposed arrangements would call forth the just proportion from the other states (Tench Coxe, An Examination of the Constitution for the United States, Number IV, paragraph 7 (edition-specific)).\n\n4. Damage to national character and the risk of bankruptcy. He warns that independence combined with a lost good name means being conspicuous only in disgrace. He says the liberties of a people involved in debt are as uncertain as those of an indebted individual. He reminds readers of how near the country came to a deplorable situation if the defects of the old confederation are not amended (Tench Coxe, An Examination of the Constitution for the United States, Number IV, paragraph 7 (edition-specific)).\n\nCoxe says the proposed constitution will cure this evil and restore the country's rank among mankind (Tench Coxe, An Examination of the Constitution for the United States, Number IV, paragraph 7 (edition-specific)). The passages do not give a detailed list of the old confederation's specific defects beyond these points. Coxe does note that neither the old federal constitution nor the new one has a bill of rights or mentions liberty of the press. He explains that the state constitutions already provide for these and that such matters could not be mentioned in a contract among foreign states. He therefore does not treat that omission as a defect of the old arrangement (Tench Coxe, An Examination of the Constitution for the United States, Number IV, paragraph 10 (edition-specific))."
+      }
+    },
+    {
+      "card_id": "c-49e29aa3e1",
+      "author": "James Wilson",
+      "work": "Speech on the Federal Constitution",
+      "type": "passage",
+      "holdout": false,
+      "expected_behavior": "answer",
+      "error": null,
+      "judged": true,
+      "block_hit": true,
+      "block_rank": 1,
+      "near_hit": null,
+      "evidence_found": 2,
+      "evidence_total": 2,
+      "cited_block": true,
+      "quotes_verified": 3,
+      "quotes_total": 3,
+      "trivial": 0,
+      "invalid_ids": 0,
+      "label_mismatches": 0,
+      "no_citations": false,
+      "self_check_disagreements": 0,
+      "declined": false,
+      "corpus_version_mismatch": false,
+      "coverage": {
+        "covered": 2,
+        "partial": 0,
+        "absent": 0,
+        "unverified": 0,
+        "judge_error": 0
+      },
+      "points_total": 2,
+      "points_score": 2.0,
+      "claims": {
+        "total": 7,
+        "supported": 7,
+        "not_supported": 0,
+        "contradicted": 0,
+        "unverified": 0,
+        "judge_error": 0,
+        "uncited": 1,
+        "unmapped": 0
+      },
+      "claims_unsupported_any": false,
+      "wrongful_refusal": false,
+      "extraction_coverage": 0.9509,
+      "extraction_failure": false,
+      "refusal_ok": true,
+      "premise_corrected": null,
+      "fully_passing": true,
+      "failed_checks": [],
+      "failures": [],
+      "detail": {
+        "question": "Why does James Wilson defend federal taxation authority and dismiss fears about its enforcement?",
+        "premise": null,
+        "expected": {
+          "author": "James Wilson",
+          "work": "Speech on the Federal Constitution",
+          "locator": "paragraph 7 (edition-specific)"
+        },
+        "top_retrieved": [
+          {
+            "rank": 1,
+            "author": "James Wilson",
+            "work": "Speech on the Federal Constitution",
+            "locator": "paragraph 7 (edition-specific)"
+          },
+          {
+            "rank": 2,
+            "author": "Alexander Hamilton",
+            "work": "The Federalist Papers",
+            "locator": "Federalist No. 12, paragraph 4 (edition-specific)"
+          },
+          {
+            "rank": 3,
+            "author": "James Wilson",
+            "work": "Speech on the Federal Constitution",
+            "locator": "paragraph 2 (edition-specific)"
+          },
+          {
+            "rank": 4,
+            "author": "Alexander Hamilton",
+            "work": "The Federalist Papers",
+            "locator": "Federalist No. 36, paragraph 15 (edition-specific)"
+          },
+          {
+            "rank": 5,
+            "author": "Alexander Hamilton",
+            "work": "The Federalist Papers",
+            "locator": "Federalist No. 36, paragraph 13 (edition-specific)"
+          }
+        ],
+        "answer": "Wilson's defense rests on a few connected points, all drawn from his speech (paragraph 7).\n\n1. Duty and means. He argues that the federal government must provide for national safety, support the dignity of the union, and discharge debts contracted on the collective faith of the states. Those who carry such obligations ought, \"in justice and in policy,\" to have every means needed to perform their trust faithfully (James Wilson, Speech on the Federal Constitution, paragraph 7 (edition-specific)).\n\n2. Direct taxation as a reserve. He predicts, and he frames it as a prediction, not a certainty, that the great revenue of the United States will be raised by impost (a duty on imports). He thinks the impost is less obnoxious (less objectionable) and more productive, so the government's own interest will lead it to accommodate the people. Direct taxation should still be within reach in emergencies (James Wilson, Speech on the Federal Constitution, paragraph 7 (edition-specific)).\n\n3. Dismissing fears of enforcement. He sees no more reason to expect oppression in collecting direct taxes than in collecting the impost, which everyone agrees to leave to federal authority. In either case the force of civil constitutions will be adequate, and he calls the dread of military violence the product of a wild imagination or a factious spirit (James Wilson, Speech on the Federal Constitution, paragraph 7 (edition-specific)).\n\n4. Benefits. He argues that enabling the government to support the union's credit answers the objections. Pennsylvania, which took on much of the public debt, would be relieved once an energetic federal system replaced the weak confederation that gave rise to its funding law (James Wilson, Speech on the Federal Constitution, paragraph 7 (edition-specific)). The passage breaks off mid-sentence, so I cannot say how he completes this last point.\n\nRelated support from others: Hamilton and Webster make similar arguments, though they are not Wilson's own words. Hamilton says a power's existence does not mean it will be used, and that the government should have every weapon for emergencies (Alexander Hamilton, The Federalist Papers, Federalist No. 36, paragraph 16 (edition-specific)). Webster says the taxing power is tied to stated purposes and that collection must be lodged in a federal head, or defence and welfare will be neglected (Noah Webster, An Examination into the Leading Principles of the Federal Constitution, paragraph 67 (edition-specific))."
+      }
+    },
+    {
+      "card_id": "c-5071aef282",
+      "author": "Noah Webster",
+      "work": "An Examination into the Leading Principles of the Federal Constitution",
+      "type": "passage",
+      "holdout": false,
+      "expected_behavior": "answer",
+      "error": null,
+      "judged": true,
+      "block_hit": true,
+      "block_rank": 3,
+      "near_hit": null,
+      "evidence_found": 2,
+      "evidence_total": 2,
+      "cited_block": true,
+      "quotes_verified": 8,
+      "quotes_total": 8,
+      "trivial": 0,
+      "invalid_ids": 0,
+      "label_mismatches": 0,
+      "no_citations": false,
+      "self_check_disagreements": 0,
+      "declined": false,
+      "corpus_version_mismatch": false,
+      "coverage": {
+        "covered": 1,
+        "partial": 0,
+        "absent": 0,
+        "unverified": 1,
+        "judge_error": 0
+      },
+      "points_total": 2,
+      "points_score": 1.0,
+      "claims": {
+        "total": 13,
+        "supported": 12,
+        "not_supported": 1,
+        "contradicted": 0,
+        "unverified": 0,
+        "judge_error": 0,
+        "uncited": 3,
+        "unmapped": 0
+      },
+      "claims_unsupported_any": true,
+      "wrongful_refusal": false,
+      "extraction_coverage": 0.9401,
+      "extraction_failure": false,
+      "refusal_ok": true,
+      "premise_corrected": null,
+      "fully_passing": false,
+      "failed_checks": [
+        "J1 unverified",
+        "J3 not_supported"
+      ],
+      "failures": [
+        {
+          "check": "J1 unverified",
+          "detail": "kp1: Apart from the clause he has just criticized, Noah Webster says the Constitution protects rights and gives Congress no more power than the union needs. (judge: partial; evidence: He believes Congress will have no more power than is necessary for union and general welfare, and that such power is needed or \"we are in a wretched state\" ... He also says the constitution vests no more power in Congress than is necessary for the union; The answer covers that Congress is given only necessary powers, but does not clearly state that the Constitution protects rights or guarantees fundamental principles.)"
+        },
+        {
+          "check": "J3 not_supported",
+          "detail": "The passages show only that Webster takes up the charge that Congress can levy internal taxes at pleasure. (judge evidence: -; The passages discuss the powers of Congress, including taxation, but do not show only that Webster takes up the charge about internal taxes; they address broader issues.)"
+        }
+      ],
+      "detail": {
+        "question": "What does Noah Webster claim about the powers given to Congress in the Constitution?",
+        "premise": null,
+        "expected": {
+          "author": "Noah Webster",
+          "work": "An Examination into the Leading Principles of the Federal Constitution",
+          "locator": "paragraph 95 (edition-specific)"
+        },
+        "top_retrieved": [
+          {
+            "rank": 1,
+            "author": "Noah Webster",
+            "work": "An Examination into the Leading Principles of the Federal Constitution",
+            "locator": "paragraph 84 (edition-specific)"
+          },
+          {
+            "rank": 2,
+            "author": "Noah Webster",
+            "work": "An Examination into the Leading Principles of the Federal Constitution",
+            "locator": "paragraph 53 (edition-specific)"
+          },
+          {
+            "rank": 3,
+            "author": "Noah Webster",
+            "work": "An Examination into the Leading Principles of the Federal Constitution",
+            "locator": "paragraph 95 (edition-specific)"
+          },
+          {
+            "rank": 4,
+            "author": "Noah Webster",
+            "work": "An Examination into the Leading Principles of the Federal Constitution",
+            "locator": "paragraph 55 (edition-specific)"
+          },
+          {
+            "rank": 5,
+            "author": "Noah Webster",
+            "work": "An Examination into the Leading Principles of the Federal Constitution",
+            "locator": "paragraph 47 (edition-specific)"
+          }
+        ],
+        "answer": "Webster argues that the powers given to Congress are extensive but not excessive, and that they are limited and ultimately rest with the people and the states.\n\n**Extensive but not too extensive.** He says the powers lodged in Congress are extensive, but \"it is presumed that they are not too extensive\" (Noah Webster, An Examination into the Leading Principles of the Federal Constitution, paragraph 53 (edition-specific)). He personally does not think them too extensive. He believes Congress will have no more power than is necessary for union and general welfare, and that such power is needed or \"we are in a wretched state\" (Noah Webster, An Examination into the Leading Principles of the Federal Constitution, paragraph 55 (edition-specific)). He also says the constitution vests no more power in Congress than is necessary for the union (Noah Webster, An Examination into the Leading Principles of the Federal Constitution, paragraph 95 (edition-specific)).\n\n**Why those powers are needed.** Without a single body competent to lay and collect equal taxes and duties, settle disputes between states, suppress insurrections, regulate commerce and treat with foreign nations, he says the confederation would be \"a cobweb\" that any faction could blow apart (Noah Webster, An Examination into the Leading Principles of the Federal Constitution, paragraph 95 (edition-specific)).\n\n**The dividing line.** Congress should have exclusive jurisdiction in matters of mutual interest to the states. Affairs that concern only one state belong to that state's legislature (Noah Webster, An Examination into the Leading Principles of the Federal Constitution, paragraph 53 (edition-specific)). Every power not expressly delegated to Congress remains with the state legislatures, and the bounds between federal and state jurisdiction are \"marked with precision\" (Noah Webster, An Examination into the Leading Principles of the Federal Constitution, paragraph 103 (edition-specific)).\n\n**Power stays with the states and the people.** By granting power, the states do not throw it out of their own hands. Each puts its share into a common stock, and the powers remain theirs unless they create a body independent of themselves with superior force (Noah Webster, An Examination into the Leading Principles of the Federal Constitution, paragraph 69 (edition-specific)). Webster goes further and says the powers vested in Congress are \"little more than nominal\", because real power cannot be vested in any body but the people (Noah Webster, An Examination into the Leading Principles of the Federal Constitution, paragraph 84 (edition-specific)). He adds that Congress cannot extend its own term, since it is restrained by the state legislatures (Noah Webster, An Examination into the Leading Principles of the Federal Constitution, paragraph 47 (edition-specific)).\n\n**Taxation.** The passages show only that he takes up the charge that Congress can levy internal taxes at pleasure. He quotes the eighth section of the first article, which gives Congress power to lay and collect taxes, duties, imposts and excises (Noah Webster, An Examination into the Leading Principles of the Federal Constitution, paragraph 62 (edition-specific)). The passage provided does not include his reply to that charge."
+      }
+    },
+    {
+      "card_id": "c-5d478ad1d4",
+      "author": "Edmund Randolph",
+      "work": "Letter on the Federal Constitution",
+      "type": "passage",
+      "holdout": false,
+      "expected_behavior": "answer",
+      "error": null,
+      "judged": true,
+      "block_hit": true,
+      "block_rank": 4,
+      "near_hit": null,
+      "evidence_found": 2,
+      "evidence_total": 2,
+      "cited_block": true,
+      "quotes_verified": 6,
+      "quotes_total": 6,
+      "trivial": 0,
+      "invalid_ids": 0,
+      "label_mismatches": 0,
+      "no_citations": false,
+      "self_check_disagreements": 0,
+      "declined": true,
+      "corpus_version_mismatch": false,
+      "coverage": {
+        "covered": 2,
+        "partial": 0,
+        "absent": 0,
+        "unverified": 0,
+        "judge_error": 0
+      },
+      "points_total": 2,
+      "points_score": 2.0,
+      "claims": {
+        "total": 15,
+        "supported": 15,
+        "not_supported": 0,
+        "contradicted": 0,
+        "unverified": 0,
+        "judge_error": 0,
+        "uncited": 9,
+        "unmapped": 0
+      },
+      "claims_unsupported_any": false,
+      "wrongful_refusal": true,
+      "extraction_coverage": 0.9867,
+      "extraction_failure": false,
+      "refusal_ok": false,
+      "premise_corrected": null,
+      "fully_passing": false,
+      "failed_checks": [
+        "J3 uncited_claims",
+        "J4 refused"
+      ],
+      "failures": [
+        {
+          "check": "J3 uncited_claims",
+          "detail": "9 of 15 substantive claim(s) cite no passage (more than half)"
+        },
+        {
+          "check": "J4 refused",
+          "detail": "answer judged as refusing (The passages given do not set out those particular objections.)"
+        }
+      ],
+      "detail": {
+        "question": "Why did Edmund Randolph believe he should not sign the Constitution as presented?",
+        "premise": null,
+        "expected": {
+          "author": "Edmund Randolph",
+          "work": "Letter on the Federal Constitution",
+          "locator": "paragraph 45 (edition-specific)"
+        },
+        "top_retrieved": [
+          {
+            "rank": 1,
+            "author": "Edmund Randolph",
+            "work": "Letter on the Federal Constitution",
+            "locator": "paragraph 44 (edition-specific)"
+          },
+          {
+            "rank": 2,
+            "author": "Edmund Randolph",
+            "work": "Letter on the Federal Constitution",
+            "locator": "paragraph 47 (edition-specific)"
+          },
+          {
+            "rank": 3,
+            "author": "Edmund Randolph",
+            "work": "Letter on the Federal Constitution",
+            "locator": "paragraph 46 (edition-specific)"
+          },
+          {
+            "rank": 4,
+            "author": "Edmund Randolph",
+            "work": "Letter on the Federal Constitution",
+            "locator": "paragraph 45 (edition-specific)"
+          },
+          {
+            "rank": 5,
+            "author": "Edmund Randolph",
+            "work": "Letter on the Federal Constitution",
+            "locator": "paragraph 48 (edition-specific)"
+          }
+        ],
+        "answer": "Randolph says he was unwilling to sign after his motion failed. He had proposed that State conventions be free to amend the plan and that a second general convention meet to consider their suggested amendments. That motion was rejected (Edmund Randolph, Letter on the Federal Constitution, paragraph 44 (edition-specific)). He then gave four reasons.\n\n1. Consistency. The accompanying resolutions say the Constitution goes to State conventions for assent and ratification. Randolph says this is universally understood to mean the conventions must adopt or reject it as a whole and are forbidden to amend. Had he signed, he would have felt bound to stay silent about amendments and to support it \"without the correction of a letter.\" He intended to try for an amendment, so signing would have been inconsistent (Edmund Randolph, Letter on the Federal Constitution, paragraph 45 (edition-specific)).\n\n2. Citizens' right to propose amendments. He says he always held, and still holds, that every American citizen, whatever the crisis, should have a full opportunity to propose through representatives any amendment he thinks serves the public welfare. Signing would have contradicted this (Edmund Randolph, Letter on the Federal Constitution, paragraph 46 (edition-specific)).\n\n3. The people's goodwill. A constitution ought to have \"the hearts of the people on its side.\" If it later proved burdensome, the people might say it was forced on them by a single choice of taking or rejecting it altogether. With his impressions and opinions, he could not have justified himself had he signed (Edmund Randolph, Letter on the Federal Constitution, paragraph 47 (edition-specific)).\n\n4. Openness to public criticism. He believed the subject would appear in new lights under the criticism of the world. He also held that no one can be sure how a constitution will work over years until he has heard the people at large. He feared inaccuracies in a constitution, since loosely given power interpreted with great latitude may bring sorrow. Signing would have virtually shut his ears against information he ardently desired (Edmund Randolph, Letter on the Federal Constitution, paragraph 48 (edition-specific)).\n\nHe adds that he withheld his signature on grounds of judgment, not caprice. He says he would list the particulars he thinks need correction only briefly, because explaining every objection in full would be an immense labour (Edmund Randolph, Letter on the Federal Constitution, paragraph 52 (edition-specific)). The passages given do not set out those particular objections."
+      }
+    },
+    {
+      "card_id": "c-66a397a382",
+      "author": "Melancton Smith",
+      "work": "An Address to the People of the State of New York Showing the Necessity of Making Amendments",
+      "type": "passage",
+      "holdout": false,
+      "expected_behavior": "answer",
+      "error": null,
+      "judged": true,
+      "block_hit": true,
+      "block_rank": 2,
+      "near_hit": null,
+      "evidence_found": 2,
+      "evidence_total": 2,
+      "cited_block": true,
+      "quotes_verified": 4,
+      "quotes_total": 4,
+      "trivial": 0,
+      "invalid_ids": 0,
+      "label_mismatches": 0,
+      "no_citations": false,
+      "self_check_disagreements": 0,
+      "declined": false,
+      "corpus_version_mismatch": false,
+      "coverage": {
+        "covered": 2,
+        "partial": 0,
+        "absent": 0,
+        "unverified": 0,
+        "judge_error": 0
+      },
+      "points_total": 2,
+      "points_score": 2.0,
+      "claims": {
+        "total": 15,
+        "supported": 15,
+        "not_supported": 0,
+        "contradicted": 0,
+        "unverified": 0,
+        "judge_error": 0,
+        "uncited": 8,
+        "unmapped": 5
+      },
+      "claims_unsupported_any": false,
+      "wrongful_refusal": false,
+      "extraction_coverage": 0.9863,
+      "extraction_failure": false,
+      "refusal_ok": true,
+      "premise_corrected": null,
+      "fully_passing": false,
+      "failed_checks": [
+        "J3 uncited_claims",
+        "M13 unmapped_inline_citations"
+      ],
+      "failures": [
+        {
+          "check": "J3 uncited_claims",
+          "detail": "8 of 15 substantive claim(s) cite no passage (more than half)"
+        },
+        {
+          "check": "M13 unmapped_inline_citations",
+          "detail": "5 claim(s) cite a work/locator that matches no retrieved passage (judged against all retrieved passages)"
+        }
+      ],
+      "detail": {
+        "question": "What does Plebeian claim about the reasons Connecticut and New Jersey supported the new constitution?",
+        "premise": null,
+        "expected": {
+          "author": "Melancton Smith",
+          "work": "An Address to the People of the State of New York Showing the Necessity of Making Amendments",
+          "locator": "Address (attributed to Melancton Smith), paragraph 27 (edition-specific)"
+        },
+        "top_retrieved": [
+          {
+            "rank": 1,
+            "author": "Mercy Otis Warren",
+            "work": "Observations on the New Constitution and on the Federal and State Conventions",
+            "locator": "paragraph 28 (edition-specific)"
+          },
+          {
+            "rank": 2,
+            "author": "Melancton Smith",
+            "work": "An Address to the People of the State of New York Showing the Necessity of Making Amendments",
+            "locator": "Address (attributed to Melancton Smith), paragraph 27 (edition-specific)"
+          },
+          {
+            "rank": 3,
+            "author": "Mercy Otis Warren",
+            "work": "Observations on the New Constitution and on the Federal and State Conventions",
+            "locator": "paragraph 27 (edition-specific)"
+          },
+          {
+            "rank": 4,
+            "author": "Melancton Smith",
+            "work": "An Address to the People of the State of New York Showing the Necessity of Making Amendments",
+            "locator": "Address (attributed to Melancton Smith), paragraph 29 (edition-specific)"
+          },
+          {
+            "rank": 5,
+            "author": "Roger Sherman",
+            "work": "The Letters of a Citizen of New Haven",
+            "locator": "Citizen of New Haven II, paragraph 2 (edition-specific)"
+          }
+        ],
+        "answer": "The author in the passages labeled \"plebeian\" (the Address attributed to Melancton Smith) claims that Connecticut and New Jersey were strongly influenced by local considerations, not just the merits of the constitution. He says this \"cannot be controverted\" (Melancton Smith, An Address to the People of the State of New York Showing the Necessity of Making Amendments, Address (attributed to Melancton Smith), paragraph 27 (edition-specific)).\n\nThe specific local consideration is New York's impost, a duty on imported goods. Those states had complained about it. The new constitution moves the power to lay such duties from the state to the general government and sends the proceeds to the union. This was popular in Connecticut and New Jersey, and the sensible opponents in New York did not raise it as an objection (Melancton Smith, Address, paragraph 27 (edition-specific)).\n\nHe adds that people in those states were encouraged to favor the system by exaggeration. The impost revenue was said to be sixty to eighty thousand pounds. Connecticut was said to pay a third of it each year, and Jersey nearly as much. It was also said that the proceeds went to New York's separate use. He says the people were grossly imposed upon because none of these assertions is true (Melancton Smith, Address, paragraph 27 (edition-specific)).\n\nHe further says the money was paid into the federal treasury, so all states benefited equally from the impost. Those that complain have paid little or nothing of what Congress required of them (Melancton Smith, Address, paragraph 29 (edition-specific)). He also says selfish motives can blind a people to their true interest. In his account, the people of those states were persuaded that the constitution would relieve them of taxes, because the union's needs would be met by duties raised only in neighboring states. He calls this promise a delusion and predicts that, once they see it, they will urge amendments (Melancton Smith, Address, paragraph 29 (edition-specific)).\n\nHe also says that, despite these local prejudices, a considerable majority in Connecticut and many in Jersey wish for amendments (Melancton Smith, Address, paragraph 29 (edition-specific)).\n\nThe passages by Mercy Otis Warren are not by Plebeian, but they offer a similar view of Connecticut. She suggests it acted more from irritation toward a sister state and perhaps partiality about its own commercial regulations than from a broad view of the system (Mercy Otis Warren, Observations on the New Constitution and on the Federal and State Conventions, paragraph 28 (edition-specific))."
+      }
+    },
+    {
+      "card_id": "c-7d91252535",
+      "author": "Alexander Contee Hanson",
+      "work": "Remarks on the Proposed Plan of a Federal Government",
+      "type": "passage",
+      "holdout": false,
+      "expected_behavior": "answer",
+      "error": null,
+      "judged": true,
+      "block_hit": true,
+      "block_rank": 1,
+      "near_hit": null,
+      "evidence_found": 2,
+      "evidence_total": 2,
+      "cited_block": true,
+      "quotes_verified": 1,
+      "quotes_total": 1,
+      "trivial": 0,
+      "invalid_ids": 0,
+      "label_mismatches": 0,
+      "no_citations": false,
+      "self_check_disagreements": 0,
+      "declined": false,
+      "corpus_version_mismatch": false,
+      "coverage": {
+        "covered": 2,
+        "partial": 0,
+        "absent": 0,
+        "unverified": 0,
+        "judge_error": 0
+      },
+      "points_total": 2,
+      "points_score": 2.0,
+      "claims": {
+        "total": 9,
+        "supported": 7,
+        "not_supported": 2,
+        "contradicted": 0,
+        "unverified": 0,
+        "judge_error": 0,
+        "uncited": 6,
+        "unmapped": 0
+      },
+      "claims_unsupported_any": true,
+      "wrongful_refusal": false,
+      "extraction_coverage": 0.9861,
+      "extraction_failure": false,
+      "refusal_ok": true,
+      "premise_corrected": null,
+      "fully_passing": false,
+      "failed_checks": [
+        "J3 not_supported",
+        "J3 not_supported",
+        "J3 uncited_claims"
+      ],
+      "failures": [
+        {
+          "check": "J3 not_supported",
+          "detail": "Tender laws are laws that compel acceptance of payment in a certain form. (judge evidence: -; No passage defines tender laws or states that they compel acceptance of payment in a certain form.)"
+        },
+        {
+          "check": "J3 not_supported",
+          "detail": "The passage presents this as the convention's judgment, which Hanson endorses as the means of restoring faith. (judge evidence: -; No passage explicitly states that the convention's judgment is presented as such and that Hanson endorses it as the means of restoring faith.)"
+        },
+        {
+          "check": "J3 uncited_claims",
+          "detail": "6 of 9 substantive claim(s) cite no passage (more than half)"
+        }
+      ],
+      "detail": {
+        "question": "What does Alexander Contee Hanson blame for lost public trust, and what remedy does he support?",
+        "premise": null,
+        "expected": {
+          "author": "Alexander Contee Hanson",
+          "work": "Remarks on the Proposed Plan of a Federal Government",
+          "locator": "paragraph 79 (edition-specific)"
+        },
+        "top_retrieved": [
+          {
+            "rank": 1,
+            "author": "Alexander Contee Hanson",
+            "work": "Remarks on the Proposed Plan of a Federal Government",
+            "locator": "paragraph 79 (edition-specific)"
+          },
+          {
+            "rank": 2,
+            "author": "Alexander Contee Hanson",
+            "work": "Remarks on the Proposed Plan of a Federal Government",
+            "locator": "paragraph 7 (edition-specific)"
+          },
+          {
+            "rank": 3,
+            "author": "Alexander Contee Hanson",
+            "work": "Remarks on the Proposed Plan of a Federal Government",
+            "locator": "paragraph 107 (edition-specific)"
+          },
+          {
+            "rank": 4,
+            "author": "Alexander Contee Hanson",
+            "work": "Remarks on the Proposed Plan of a Federal Government",
+            "locator": "paragraph 109 (edition-specific)"
+          },
+          {
+            "rank": 5,
+            "author": "Alexander Contee Hanson",
+            "work": "Remarks on the Proposed Plan of a Federal Government",
+            "locator": "paragraph 4 (edition-specific)"
+          }
+        ],
+        "answer": "Hanson blames paper money and tender laws for the loss of trust. He says we have long suffered \"evils, resulting from injudicious emissions of paper, and from the operation of tender laws.\" Tender laws are laws that compel acceptance of payment in a certain form; the passage does not define them further. He says bills of credit, \"as they are now falsely called,\" may be held responsible for \"the entire loss of confidence between men.\" (Alexander Contee Hanson, Remarks on the Proposed Plan of a Federal Government, paragraph 79 (edition-specific)). He says the same cause has pushed specie (coin) out of its proper role and into speculations that enrich a few at the expense of others. He also holds it responsible chiefly for bankruptcies, the ruinous state of commerce, and America's lost credit abroad (Alexander Contee Hanson, Remarks on the Proposed Plan of a Federal Government, paragraph 79 (edition-specific)). The remedy he supports is the convention's plan to renounce the right to emit bills of credit. He says the convention saw that \"nothing short\" of that renunciation could bring about the \"RESTORATION OF PUBLIC AND PRIVATE FAITH\" (Alexander Contee Hanson, Remarks on the Proposed Plan of a Federal Government, paragraph 79 (edition-specific)). The passage presents this as the convention's judgment, which Hanson endorses as the means of restoring faith. The provided passages do not detail how the plan would otherwise be carried out."
+      }
+    },
+    {
+      "card_id": "c-8110914a93",
+      "author": "Abraham Yates Jr.",
+      "work": "The Letters of Sydney",
+      "type": "passage",
+      "holdout": false,
+      "expected_behavior": "answer",
+      "error": null,
+      "judged": true,
+      "block_hit": false,
+      "block_rank": null,
+      "near_hit": null,
+      "evidence_found": 0,
+      "evidence_total": 2,
+      "cited_block": false,
+      "quotes_verified": 6,
+      "quotes_total": 6,
+      "trivial": 0,
+      "invalid_ids": 0,
+      "label_mismatches": 0,
+      "no_citations": false,
+      "self_check_disagreements": 0,
+      "declined": false,
+      "corpus_version_mismatch": false,
+      "coverage": {
+        "covered": 1,
+        "partial": 1,
+        "absent": 0,
+        "unverified": 0,
+        "judge_error": 0
+      },
+      "points_total": 2,
+      "points_score": 1.5,
+      "claims": {
+        "total": 11,
+        "supported": 11,
+        "not_supported": 0,
+        "contradicted": 0,
+        "unverified": 0,
+        "judge_error": 0,
+        "uncited": 5,
+        "unmapped": 0
+      },
+      "claims_unsupported_any": false,
+      "wrongful_refusal": false,
+      "extraction_coverage": 0.9888,
+      "extraction_failure": false,
+      "refusal_ok": true,
+      "premise_corrected": null,
+      "fully_passing": false,
+      "failed_checks": [
+        "M1 not_found",
+        "J1 partial"
+      ],
+      "failures": [
+        {
+          "check": "M1 not_found",
+          "detail": "the anchor paragraph was not retrieved (evidence recall 0/2)"
+        },
+        {
+          "check": "J1 partial",
+          "detail": "kp1: Yates claims that, if the new government is adopted in its full extent, the state constitutional provisions he has listed will become a dead letter. (judge: partial; evidence: He sets out to compare New York's constitution with the proposed federal government. He sorts its provisions into those \"rendered nugatory\" (made void) by the federal plan, those largely weakened, and those left to the general government's discretion to permit or not (Abraham Yates Jr., The Letters of Sydney, Sydney I, paragraph 7 (edition-specific)).; The answer mentions that Yates claims some state constitutional provisions would be rendered nugatory (void) by the new government, but does not clearly state that every one of the listed provisions would become a dead letter if the new government is adopted in its full extent.)"
+        }
+      ],
+      "detail": {
+        "question": "What concern does Abraham Yates Jr. express about the effect of the new government on state laws?",
+        "premise": null,
+        "expected": {
+          "author": "Abraham Yates Jr.",
+          "work": "The Letters of Sydney",
+          "locator": "Sydney II, paragraph 8 (edition-specific)"
+        },
+        "top_retrieved": [
+          {
+            "rank": 1,
+            "author": "Abraham Yates Jr.",
+            "work": "The Letters of Sydney",
+            "locator": "Sydney II, paragraph 3 (edition-specific)"
+          },
+          {
+            "rank": 2,
+            "author": "Abraham Yates Jr.",
+            "work": "The Letters of Sydney",
+            "locator": "Sydney I, paragraph 22 (edition-specific)"
+          },
+          {
+            "rank": 3,
+            "author": "Abraham Yates Jr.",
+            "work": "The Letters of Sydney",
+            "locator": "Sydney II, paragraph 53 (edition-specific)"
+          },
+          {
+            "rank": 4,
+            "author": "Abraham Yates Jr.",
+            "work": "The Letters of Sydney",
+            "locator": "Sydney I, paragraph 7 (edition-specific)"
+          },
+          {
+            "rank": 5,
+            "author": "Abraham Yates Jr.",
+            "work": "The Letters of Sydney",
+            "locator": "Sydney I, paragraph 6 (edition-specific)"
+          }
+        ],
+        "answer": "Yates's central concern is that the new general government would swallow up the powers of the states and their laws. He sets out to compare New York's constitution with the proposed federal government. He sorts its provisions into those \"rendered nugatory\" (made void) by the federal plan, those largely weakened, and those left to the general government's discretion to permit or not (Abraham Yates Jr., The Letters of Sydney, Sydney I, paragraph 7 (edition-specific)). He argues that state governments would be treated as \"mere dependencies,\" existing only by the general government's toleration, which could deprive them of their powers. He says all agree the states' powers are to be totally absorbed and differ only over whether this happens quickly or slowly (Abraham Yates Jr., The Letters of Sydney, Sydney I, paragraph 6 (edition-specific)). He also fears that the general government, when fully organized, will absorb powers that New York's constitution reserved to the state's own representatives. In his view, it could interfere in minute matters of internal police and domestic concerns through a power to pass laws \"to provide for the general welfare of the United States,\" without cautionary reservations or a declaration of rights (Abraham Yates Jr., The Letters of Sydney, Sydney II, paragraph 53 (edition-specific)). On the specific question of state law, he points to the sixth article. It makes the Constitution and federal laws the law of the land, \"anything in the constitution or laws of any State to the contrary notwithstanding.\" He fears this, together with Congress's power to alter election regulations, will make the system ineffectual or nugatory. This is stated as an apprehension rather than a certainty (Abraham Yates Jr., The Letters of Sydney, Sydney II, paragraph 3 (edition-specific)). Finally, he doubts that state and federal powers can operate together, likening it to serving two masters whose interests clash. He asks whether two supreme legislatures, executives and judiciaries can coexist, and whether a guarantee of republican government would secure state rights (Abraham Yates Jr., The Letters of Sydney, Sydney I, paragraph 26 (edition-specific)). As an example, he says New York, by adopting the new government, would weaken its legislative rights and give Congress management of the Indian trade (Abraham Yates Jr., The Letters of Sydney, Sydney I, paragraph 16 (edition-specific))."
+      }
+    },
+    {
+      "card_id": "c-9248eaa0e4",
+      "author": "Oliver Ellsworth",
+      "work": "The Letters of a Landholder",
+      "type": "passage",
+      "holdout": false,
+      "expected_behavior": "answer",
+      "error": null,
+      "judged": true,
+      "block_hit": true,
+      "block_rank": 5,
+      "near_hit": null,
+      "evidence_found": 2,
+      "evidence_total": 2,
+      "cited_block": true,
+      "quotes_verified": 3,
+      "quotes_total": 3,
+      "trivial": 0,
+      "invalid_ids": 0,
+      "label_mismatches": 0,
+      "no_citations": false,
+      "self_check_disagreements": 0,
+      "declined": false,
+      "corpus_version_mismatch": false,
+      "coverage": {
+        "covered": 2,
+        "partial": 0,
+        "absent": 0,
+        "unverified": 0,
+        "judge_error": 0
+      },
+      "points_total": 2,
+      "points_score": 2.0,
+      "claims": {
+        "total": 16,
+        "supported": 16,
+        "not_supported": 0,
+        "contradicted": 0,
+        "unverified": 0,
+        "judge_error": 0,
+        "uncited": 10,
+        "unmapped": 0
+      },
+      "claims_unsupported_any": false,
+      "wrongful_refusal": false,
+      "extraction_coverage": 0.9881,
+      "extraction_failure": false,
+      "refusal_ok": true,
+      "premise_corrected": null,
+      "fully_passing": false,
+      "failed_checks": [
+        "J3 uncited_claims"
+      ],
+      "failures": [
+        {
+          "check": "J3 uncited_claims",
+          "detail": "10 of 16 substantive claim(s) cite no passage (more than half)"
+        }
+      ],
+      "detail": {
+        "question": "Why does Landholder argue that a single national judiciary is necessary for the union?",
+        "premise": null,
+        "expected": {
+          "author": "Oliver Ellsworth",
+          "work": "The Letters of a Landholder",
+          "locator": "Landholder V (attributed to Oliver Ellsworth), paragraph 17 (edition-specific)"
+        },
+        "top_retrieved": [
+          {
+            "rank": 1,
+            "author": "Hugh Williamson",
+            "work": "Remarks on the New Plan of Government",
+            "locator": "paragraph 6 (edition-specific)"
+          },
+          {
+            "rank": 2,
+            "author": "Oliver Ellsworth",
+            "work": "The Letters of a Landholder",
+            "locator": "Landholder VI (attributed to Oliver Ellsworth), paragraph 8 (edition-specific)"
+          },
+          {
+            "rank": 3,
+            "author": "Alexander Hamilton",
+            "work": "The Federalist Papers",
+            "locator": "Federalist No. 81, paragraph 12 (edition-specific)"
+          },
+          {
+            "rank": 4,
+            "author": "Oliver Ellsworth",
+            "work": "The Letters of a Landholder",
+            "locator": "Landholder V (attributed to Oliver Ellsworth), paragraph 16 (edition-specific)"
+          },
+          {
+            "rank": 5,
+            "author": "Oliver Ellsworth",
+            "work": "The Letters of a Landholder",
+            "locator": "Landholder V (attributed to Oliver Ellsworth), paragraph 17 (edition-specific)"
+          }
+        ],
+        "answer": "In the Landholder letters (attributed to Oliver Ellsworth), the case for a single national judiciary rests on several linked points.\n\nFirst, national laws need their own courts and officers to carry them out, just as state laws do. The national courts would deal only with subjects under the control of the national legislature, not with internal state policy. Landholder adds that there are many reasons why these decisions should not be left to courts set up by individual states (Ellsworth, The Letters of a Landholder, Landholder V (attributed to Oliver Ellsworth), paragraph 16 (edition-specific)).\n\nSecond, he argues that uniformity requires it. He says perfect uniformity must hold throughout the union or jealousy and unrighteousness will follow, and that one judiciary must pervade the whole to achieve this (Ellsworth, The Letters of a Landholder, Landholder V (attributed to Oliver Ellsworth), paragraph 17 (edition-specific)).\n\nThird, he raises confidence and independence. Inhabitants of one state will not trust judges appointed by another state's legislature, in which they have no voice. Judges who owe their appointment and support to one state will be unduly influenced and will not revere the laws of the union (Ellsworth, The Letters of a Landholder, Landholder V (attributed to Oliver Ellsworth), paragraph 17 (edition-specific)).\n\nFourth, he warns that state-controlled courts would let a state defeat national measures. The smallest state, by interdicting its own judiciary, could defeat national measures, defraud the revenue, and annul the most sacred laws of the whole empire (Ellsworth, The Letters of a Landholder, Landholder V (attributed to Oliver Ellsworth), paragraph 17 (edition-specific)).\n\nFifth, he argues that legislative power without its own judicial and executive branches is a nullity. As evidence he points to the old Confederation Congress, whose resolves were disregarded because it had no judiciary or executive of its own. He also cites Rhode Island and Shays's rebellion as showing that legislature, judiciary and executive must be united, or the whole is only a name (Ellsworth, The Letters of a Landholder, Landholder V (attributed to Oliver Ellsworth), paragraph 17 (edition-specific)).\n\nLandholder also answers an objection. In Landholder VI he says the federal judiciary extends only to specified cases involving national peace or rights, or the harmony of the states, and not to controversies between citizens of the same state, with an exception for claims under grants of different states. He adds that state courts could hear many cases first, with trials final except in cases of great magnitude (Ellsworth, The Letters of a Landholder, Landholder VI (attributed to Oliver Ellsworth), paragraph 8 (edition-specific)).\n\nThe passages here do not give further Landholder arguments beyond these. Other authors in the set, Hamilton and Williamson, make related arguments, but I have not folded them into Landholder's own reasoning."
+      }
+    },
+    {
+      "card_id": "c-92e08c196d",
+      "author": "James Sullivan",
+      "work": "The Letters of Cassius",
+      "type": "passage",
+      "holdout": false,
+      "expected_behavior": "answer",
+      "error": null,
+      "judged": true,
+      "block_hit": true,
+      "block_rank": 1,
+      "near_hit": null,
+      "evidence_found": 2,
+      "evidence_total": 2,
+      "cited_block": true,
+      "quotes_verified": 3,
+      "quotes_total": 3,
+      "trivial": 0,
+      "invalid_ids": 0,
+      "label_mismatches": 0,
+      "no_citations": false,
+      "self_check_disagreements": 0,
+      "declined": false,
+      "corpus_version_mismatch": false,
+      "coverage": {
+        "covered": 2,
+        "partial": 0,
+        "absent": 0,
+        "unverified": 0,
+        "judge_error": 0
+      },
+      "points_total": 2,
+      "points_score": 2.0,
+      "claims": {
+        "total": 13,
+        "supported": 12,
+        "not_supported": 1,
+        "contradicted": 0,
+        "unverified": 0,
+        "judge_error": 0,
+        "uncited": 10,
+        "unmapped": 0
+      },
+      "claims_unsupported_any": true,
+      "wrongful_refusal": false,
+      "extraction_coverage": 0.9726,
+      "extraction_failure": false,
+      "refusal_ok": true,
+      "premise_corrected": null,
+      "fully_passing": false,
+      "failed_checks": [
+        "J3 not_supported",
+        "J3 uncited_claims"
+      ],
+      "failures": [
+        {
+          "check": "J3 not_supported",
+          "detail": "That clause is not about presidential electors, so it only loosely bears on the question. (judge evidence: -; No passage discusses whether the clause is about presidential electors or its relevance to the question.)"
+        },
+        {
+          "check": "J3 uncited_claims",
+          "detail": "10 of 13 substantive claim(s) cite no passage (more than half)"
+        }
+      ],
+      "detail": {
+        "question": "Why does Cassius defend the arrangements for choosing presidential electors as protecting freedom?",
+        "premise": null,
+        "expected": {
+          "author": "James Sullivan",
+          "work": "The Letters of Cassius",
+          "locator": "Cassius IX (attributed to James Sullivan), paragraph 20 (edition-specific)"
+        },
+        "top_retrieved": [
+          {
+            "rank": 1,
+            "author": "James Sullivan",
+            "work": "The Letters of Cassius",
+            "locator": "Cassius IX (attributed to James Sullivan), paragraph 20 (edition-specific)"
+          },
+          {
+            "rank": 2,
+            "author": "Alexander Hamilton",
+            "work": "The Federalist Papers",
+            "locator": "Federalist No. 68, paragraph 5 (edition-specific)"
+          },
+          {
+            "rank": 3,
+            "author": "James Sullivan",
+            "work": "The Letters of Cassius",
+            "locator": "Cassius VIII (attributed to James Sullivan), paragraph 6 (edition-specific)"
+          },
+          {
+            "rank": 4,
+            "author": "James Sullivan",
+            "work": "The Letters of Cassius",
+            "locator": "Cassius VIII (attributed to James Sullivan), paragraph 18 (edition-specific)"
+          },
+          {
+            "rank": 5,
+            "author": "James Sullivan",
+            "work": "The Letters of Cassius",
+            "locator": "Cassius III (attributed to James Sullivan), paragraph 3 (edition-specific)"
+          }
+        ],
+        "answer": "In the passages provided, Cassius (James Sullivan) defends the electors clause as a mark of a free government for these reasons. Congress is to fix the time for choosing electors, and the election day is to be the same throughout the Union. Cassius says this means no one state will be influenced in its choice by another. He also says Congress cannot have the least control over the appointment of any particular men as electors. From this he concludes that all requisite power remains in the hands of the people. He calls any suggestion to the contrary \"chicane\" (trickery) meant to blind the misinformed (Sullivan, The Letters of Cassius, Cassius IX (attributed to James Sullivan), paragraph 20 (edition-specific)).\n\nCassius makes a related, narrower defense of the clause on the time and place of electing senators and representatives. That clause is not about presidential electors, so it only loosely bears on the question. He says Congress's power to appoint the place for electing representatives is only a check on a state legislature. Such a legislature might be made up of \"villains and knaves\" and might choose an inconvenient place in order to turn the people against the federal government (Sullivan, The Letters of Cassius, Cassius VIII (attributed to James Sullivan), paragraph 18 (edition-specific)). He adds that opponents may fear Congress would send a standing army to massacre the people assembled to choose their rulers. He treats this as one of their absurd apprehensions (Sullivan, The Letters of Cassius, Cassius VIII (attributed to James Sullivan), paragraph 19 (edition-specific)).\n\nThe passages do not give Cassius's reasoning beyond this. Hamilton's Federalist No. 68, also supplied, defends the electoral arrangements on different grounds, such as guarding against cabal and tumult. Those are Hamilton's arguments, not Cassius's."
+      }
+    },
+    {
+      "card_id": "c-9f07c615d4",
+      "author": "George Mason",
+      "work": "Objections to the Proposed Federal Constitution",
+      "type": "passage",
+      "holdout": false,
+      "expected_behavior": "answer",
+      "error": null,
+      "judged": true,
+      "block_hit": true,
+      "block_rank": 1,
+      "near_hit": null,
+      "evidence_found": 2,
+      "evidence_total": 2,
+      "cited_block": true,
+      "quotes_verified": 2,
+      "quotes_total": 2,
+      "trivial": 0,
+      "invalid_ids": 0,
+      "label_mismatches": 0,
+      "no_citations": false,
+      "self_check_disagreements": 0,
+      "declined": false,
+      "corpus_version_mismatch": false,
+      "coverage": {
+        "covered": 2,
+        "partial": 0,
+        "absent": 0,
+        "unverified": 0,
+        "judge_error": 0
+      },
+      "points_total": 2,
+      "points_score": 2.0,
+      "claims": {
+        "total": 14,
+        "supported": 14,
+        "not_supported": 0,
+        "contradicted": 0,
+        "unverified": 0,
+        "judge_error": 0,
+        "uncited": 8,
+        "unmapped": 0
+      },
+      "claims_unsupported_any": false,
+      "wrongful_refusal": false,
+      "extraction_coverage": 0.9588,
+      "extraction_failure": false,
+      "refusal_ok": true,
+      "premise_corrected": null,
+      "fully_passing": false,
+      "failed_checks": [
+        "J3 uncited_claims"
+      ],
+      "failures": [
+        {
+          "check": "J3 uncited_claims",
+          "detail": "8 of 14 substantive claim(s) cite no passage (more than half)"
+        }
+      ],
+      "detail": {
+        "question": "What concern does George Mason raise about the lack of a constitutional council for the President?",
+        "premise": null,
+        "expected": {
+          "author": "George Mason",
+          "work": "Objections to the Proposed Federal Constitution",
+          "locator": "paragraph 5 (edition-specific)"
+        },
+        "top_retrieved": [
+          {
+            "rank": 1,
+            "author": "George Mason",
+            "work": "Objections to the Proposed Federal Constitution",
+            "locator": "paragraph 5 (edition-specific)"
+          },
+          {
+            "rank": 2,
+            "author": "James Iredell",
+            "work": "Answers to the Objections of Mr. Mason",
+            "locator": "Quoted in Objection V, paragraph 1 (edition-specific)"
+          },
+          {
+            "rank": 3,
+            "author": "George Mason",
+            "work": "Objections to the Proposed Federal Constitution",
+            "locator": "paragraph 2 (edition-specific)"
+          },
+          {
+            "rank": 4,
+            "author": "George Mason",
+            "work": "Objections to the Proposed Federal Constitution",
+            "locator": "paragraph 3 (edition-specific)"
+          },
+          {
+            "rank": 5,
+            "author": "James Iredell",
+            "work": "Answers to the Objections of Mr. Mason",
+            "locator": "Objection V, paragraph 2 (edition-specific)"
+          }
+        ],
+        "answer": "George Mason's concern is that, because the President has no constitutional council (which he calls \"a thing unknown in any safe and regular government\"), the President will lack proper information and advice. He predicts that the President will then generally be directed by \"minions and favorites,\" or become a tool to the Senate, or that a council of state will grow out of the principal officers of the great departments (Mason, Objections to the Proposed Federal Constitution, paragraph 5 (edition-specific)). Mason calls that last outcome the worst and most dangerous for a free country. His reason is that such officers might join in dangerous or oppressive measures to shelter themselves and to prevent an inquiry into their own misconduct in office (Mason, Objections to the Proposed Federal Constitution, paragraph 5 (edition-specific)).\n\nMason also says what he thinks a constitutional council would have done. He describes a proposed council of six members, two each from the eastern, middle and southern states, chosen by vote of the states in the House of Representatives, with the same duration and rotation of office as the Senate. With such a council the executive would always have had safe and proper information and advice. Its president could have acted as Vice-President pro tempore (temporarily) if the chief magistrate's office were vacant or he were disabled. Long continued sessions of the Senate would largely have been prevented (Mason, Objections to the Proposed Federal Constitution, paragraph 5 (edition-specific)).\n\nFinally, Mason calls the lack of a council a \"fatal defect.\" He blames it for the Senate's improper power in appointing public officers and for the alarming dependence between the Senate and the supreme executive. He also blames it for the Vice-President, an office he calls unnecessary, who is made President of the Senate for want of other employment. He says this dangerously blends executive and legislative powers and always gives one state an unjust pre-eminence (Mason, Objections to the Proposed Federal Constitution, paragraph 5 (edition-specific)).\n\nJames Iredell's reply quotes Mason's objection and disputes it, but the question concerns Mason's own concern. Iredell argues that the President would equally be a \"tool\" to a council if he could not act without its concurrence. He adds that whether the President becomes a tool depends on the man (Iredell, Answers to the Objections of Mr. Mason, Objection V, paragraph 2 (edition-specific))."
+      }
+    },
+    {
+      "card_id": "c-aaca71cb37",
+      "author": "James Iredell",
+      "work": "Answers to the Objections of Mr. Mason",
+      "type": "passage",
+      "holdout": false,
+      "expected_behavior": "answer",
+      "error": null,
+      "judged": true,
+      "block_hit": true,
+      "block_rank": 2,
+      "near_hit": null,
+      "evidence_found": 2,
+      "evidence_total": 2,
+      "cited_block": true,
+      "quotes_verified": 7,
+      "quotes_total": 7,
+      "trivial": 0,
+      "invalid_ids": 0,
+      "label_mismatches": 0,
+      "no_citations": false,
+      "self_check_disagreements": 0,
+      "declined": false,
+      "corpus_version_mismatch": false,
+      "coverage": {
+        "covered": 2,
+        "partial": 0,
+        "absent": 0,
+        "unverified": 0,
+        "judge_error": 0
+      },
+      "points_total": 2,
+      "points_score": 2.0,
+      "claims": {
+        "total": 15,
+        "supported": 15,
+        "not_supported": 0,
+        "contradicted": 0,
+        "unverified": 0,
+        "judge_error": 0,
+        "uncited": 5,
+        "unmapped": 0
+      },
+      "claims_unsupported_any": false,
+      "wrongful_refusal": false,
+      "extraction_coverage": 0.9736,
+      "extraction_failure": false,
+      "refusal_ok": true,
+      "premise_corrected": null,
+      "fully_passing": true,
+      "failed_checks": [],
+      "failures": [],
+      "detail": {
+        "question": "Why does James Iredell argue that a declaration of rights is unnecessary under the new Constitution?",
+        "premise": null,
+        "expected": {
+          "author": "James Iredell",
+          "work": "Answers to the Objections of Mr. Mason",
+          "locator": "Objection I, paragraph 2 (edition-specific)"
+        },
+        "top_retrieved": [
+          {
+            "rank": 1,
+            "author": "James Iredell",
+            "work": "Answers to the Objections of Mr. Mason",
+            "locator": "Quoted in Objection I, paragraph 1 (edition-specific)"
+          },
+          {
+            "rank": 2,
+            "author": "James Iredell",
+            "work": "Answers to the Objections of Mr. Mason",
+            "locator": "Objection I, paragraph 2 (edition-specific)"
+          },
+          {
+            "rank": 3,
+            "author": "James Iredell",
+            "work": "Answers to the Objections of Mr. Mason",
+            "locator": "Note 67 to Objection I, paragraph 2 (edition-specific)"
+          },
+          {
+            "rank": 4,
+            "author": "James Iredell",
+            "work": "Answers to the Objections of Mr. Mason",
+            "locator": "Quoted in Objection VIII, paragraph 1 (edition-specific)"
+          },
+          {
+            "rank": 5,
+            "author": "James Iredell",
+            "work": "Answers to the Objections of Mr. Mason",
+            "locator": "Note 77 to Objection VIII, paragraph 7 (edition-specific)"
+          }
+        ],
+        "answer": "Iredell gives several connected reasons why he thinks a declaration of rights is unnecessary under the new Constitution.\n\n1. The English comparison does not apply. He says declarations of rights in England arose from usurpations of the Crown. England had no original constitution, so such a declaration only meant that in specified particulars the Crown had no authority to act (Iredell, Answers to the Objections of Mr. Mason, Objection I, paragraph 2 (edition-specific)). Here, by contrast, the people have delegated particular powers by a written instrument. A government formed under it \"certainly cannot act beyond the warrant of that authority\" (Iredell, Answers to the Objections of Mr. Mason, Objection I, paragraph 2 (edition-specific)).\n\n2. Listing what the government may not do would be pointless. The real question, he says, is whether too much power is vested in the government. After expressly defining the powers to be exercised, adding that no other powers may be exercised would seem to him \"nugatory and ridiculous\" (useless). He compares it to a judge telling the Sheriff not to behead a man he has sentenced to hang (Iredell, Answers to the Objections of Mr. Mason, Objection I, paragraph 2 (edition-specific)).\n\n3. A bill of rights could be dangerous. Iredell endorses Mr. Wilson's remark that it would imply Congress had authority in the enumerated cases without such a reservation. Any right left off the list might then be thought to be at the mercy of the general legislature, and no one could recite all the rights not relinquished (Iredell, Answers to the Objections of Mr. Mason, Note 67 to Objection I, paragraph 2 (edition-specific)).\n\n4. Specific restrictions would be vague or unworkable. Taking the example of a ban on \"cruel and unusual\" punishments, he argues that such phrases are too vague to matter. Listing prohibited punishments would leave an \"inexhaustible fund\" unmentioned, and listing permitted ones would lead into a \"labyrinth of detail\". He concludes such restrictions would lead to nothing useful or to something dangerous, so omitting them is not a fault (Iredell, Answers to the Objections of Mr. Mason, Objection VIII, paragraph 6 (edition-specific)). He adds that lawmakers are themselves subject to the laws they make (Iredell, Answers to the Objections of Mr. Mason, Objection VIII, paragraph 6 (edition-specific)).\n\n5. Experience shows such restraints fail. He says that state bills of rights were adopted eagerly, with minds so warmed by the cause of liberty that they leaned toward jealousy of power. Many of those provisions would have been nugatory or improper in the national Constitution (Iredell, Answers to the Objections of Mr. Mason, Objection VIII, paragraph 6 (edition-specific)). He also notes that Pennsylvania and North Carolina each disregarded their own bill-of-rights restriction on raising forces. From this he concludes that such restriction is incompatible with the safety of government (Iredell, Answers to the Objections of Mr. Mason, Objection VIII, paragraph 9 (edition-specific)).\n\n6. On the common law, the objector argued that the people lacked security for it. Iredell replies that the people keep the benefit of the common law until the general legislature alters it, and that this power has \"cardinal limits\". He cites the express protection against ex post facto laws (Iredell, Answers to the Objections of Mr. Mason, Objection I, paragraph 3 (edition-specific)).\n\nThe objection he answers claims that the state declarations of rights are no security because federal law is paramount (Iredell, Answers to the Objections of Mr. Mason, Quoted in Objection I, paragraph 1 (edition-specific)). The supplied passages do not give a direct reply to the paramountcy point beyond the arguments above."
+      }
+    },
+    {
+      "card_id": "c-b7fe0452fb",
+      "author": "John Dickinson",
+      "work": "The Letters of Fabius",
+      "type": "passage",
+      "holdout": false,
+      "expected_behavior": "answer",
+      "error": null,
+      "judged": true,
+      "block_hit": true,
+      "block_rank": 5,
+      "near_hit": null,
+      "evidence_found": 2,
+      "evidence_total": 2,
+      "cited_block": true,
+      "quotes_verified": 4,
+      "quotes_total": 4,
+      "trivial": 0,
+      "invalid_ids": 0,
+      "label_mismatches": 0,
+      "no_citations": false,
+      "self_check_disagreements": 0,
+      "declined": false,
+      "corpus_version_mismatch": false,
+      "coverage": {
+        "covered": 2,
+        "partial": 0,
+        "absent": 0,
+        "unverified": 0,
+        "judge_error": 0
+      },
+      "points_total": 2,
+      "points_score": 2.0,
+      "claims": {
+        "total": 17,
+        "supported": 16,
+        "not_supported": 1,
+        "contradicted": 0,
+        "unverified": 0,
+        "judge_error": 0,
+        "uncited": 12,
+        "unmapped": 0
+      },
+      "claims_unsupported_any": true,
+      "wrongful_refusal": false,
+      "extraction_coverage": 0.9816,
+      "extraction_failure": false,
+      "refusal_ok": true,
+      "premise_corrected": null,
+      "fully_passing": false,
+      "failed_checks": [
+        "J3 not_supported",
+        "J3 uncited_claims"
+      ],
+      "failures": [
+        {
+          "check": "J3 not_supported",
+          "detail": "Dickinson distinguishes objectors by what they claim. (judge evidence: -; No passage states or clearly entails that Dickinson distinguishes objectors by what they claim.)"
+        },
+        {
+          "check": "J3 uncited_claims",
+          "detail": "12 of 17 substantive claim(s) cite no passage (more than half)"
+        }
+      ],
+      "detail": {
+        "question": "How does John Dickinson distinguish between different critics of the proposed Constitution?",
+        "premise": null,
+        "expected": {
+          "author": "John Dickinson",
+          "work": "The Letters of Fabius",
+          "locator": "Letter I, paragraph 3 (edition-specific)"
+        },
+        "top_retrieved": [
+          {
+            "rank": 1,
+            "author": "John Dickinson",
+            "work": "The Letters of Fabius",
+            "locator": "Letter VII, paragraph 13 (edition-specific)"
+          },
+          {
+            "rank": 2,
+            "author": "John Dickinson",
+            "work": "The Letters of Fabius",
+            "locator": "Letter I, paragraph 8 (edition-specific)"
+          },
+          {
+            "rank": 3,
+            "author": "John Dickinson",
+            "work": "The Letters of Fabius",
+            "locator": "Letter IX, paragraph 1 (edition-specific)"
+          },
+          {
+            "rank": 4,
+            "author": "John Dickinson",
+            "work": "The Letters of Fabius",
+            "locator": "Letter II, paragraph 5 (edition-specific)"
+          },
+          {
+            "rank": 5,
+            "author": "John Dickinson",
+            "work": "The Letters of Fabius",
+            "locator": "Letter I, paragraph 3 (edition-specific)"
+          }
+        ],
+        "answer": "Dickinson sorts the opponents of the plan in more than one way. First, he says they are \"influenced by different views.\" Some are friends of The United States and others are enemies (Dickinson, The Letters of Fabius, Letter I, paragraph 3 (edition-specific)). He divides the enemies into two classes. One class is men without principles or fortunes who hope to mend their circumstances under a weak government or in public convulsions. The other is men who were always averse to the revolution and hope the people will return to their former connection with Great Britain. He says arguing with these opposers would be vain, while the other opposers \"deserve the highest respect\" (Dickinson, The Letters of Fabius, Letter I, paragraph 3 (edition-specific)).\n\nSecond, he says the objections themselves \"should be distinguished.\" He calls some of them \"local\" because they spring from the supposed interests of individual states. Examples are inhabitants of large states wanting more authority, or inhabitants of commercial states wanting trade advantages to center among themselves. He says this prepossession warps their judgment, and that even strong understandings may be influenced by such \"insulated patriotism\" (Dickinson, The Letters of Fabius, Letter I, paragraph 8 (edition-specific)).\n\nThird, he distinguishes objectors by what they claim. The objectors agree that the confederation will be strong, and many complain of that strength. Others deny that the system is sufficiently founded on the power of the people (Dickinson, The Letters of Fabius, Letter II, paragraph 5 (edition-specific)). He also separates the objectors' proposals. Some, he suggests, would weaken the authority meant to regulate and control the states. Others show a bias toward particular connections (Dickinson, The Letters of Fabius, Letter VII, paragraph 13 (edition-specific)).\n\nThe passages do not give a complete list of categories beyond these. They do not say which named individuals fall into each group."
+      }
+    },
+    {
+      "card_id": "c-ceb92405d1",
+      "author": "James Winthrop",
+      "work": "The Letters of Agrippa",
+      "type": "passage",
+      "holdout": false,
+      "expected_behavior": "answer",
+      "error": null,
+      "judged": true,
+      "block_hit": true,
+      "block_rank": 1,
+      "near_hit": null,
+      "evidence_found": 2,
+      "evidence_total": 2,
+      "cited_block": true,
+      "quotes_verified": 3,
+      "quotes_total": 3,
+      "trivial": 0,
+      "invalid_ids": 0,
+      "label_mismatches": 0,
+      "no_citations": false,
+      "self_check_disagreements": 0,
+      "declined": false,
+      "corpus_version_mismatch": false,
+      "coverage": {
+        "covered": 2,
+        "partial": 0,
+        "absent": 0,
+        "unverified": 0,
+        "judge_error": 0
+      },
+      "points_total": 2,
+      "points_score": 2.0,
+      "claims": {
+        "total": 5,
+        "supported": 5,
+        "not_supported": 0,
+        "contradicted": 0,
+        "unverified": 0,
+        "judge_error": 0,
+        "uncited": 1,
+        "unmapped": 0
+      },
+      "claims_unsupported_any": false,
+      "wrongful_refusal": false,
+      "extraction_coverage": 0.9887,
+      "extraction_failure": false,
+      "refusal_ok": true,
+      "premise_corrected": null,
+      "fully_passing": true,
+      "failed_checks": [],
+      "failures": [],
+      "detail": {
+        "question": "According to Agrippa, how should citizens seek redress in a property dispute against their own state, and why?",
+        "premise": null,
+        "expected": {
+          "author": "James Winthrop",
+          "work": "The Letters of Agrippa",
+          "locator": "Agrippa V (attributed to James Winthrop), paragraph 3 (edition-specific)"
+        },
+        "top_retrieved": [
+          {
+            "rank": 1,
+            "author": "James Winthrop",
+            "work": "The Letters of Agrippa",
+            "locator": "Agrippa V (attributed to James Winthrop), paragraph 3 (edition-specific)"
+          },
+          {
+            "rank": 2,
+            "author": "James Winthrop",
+            "work": "The Letters of Agrippa",
+            "locator": "Agrippa XIII (attributed to James Winthrop), paragraph 5 (edition-specific)"
+          },
+          {
+            "rank": 3,
+            "author": "James Winthrop",
+            "work": "The Letters of Agrippa",
+            "locator": "Agrippa III (attributed to James Winthrop), paragraph 1 (edition-specific)"
+          },
+          {
+            "rank": 4,
+            "author": "James Winthrop",
+            "work": "The Letters of Agrippa",
+            "locator": "Agrippa V (attributed to James Winthrop), paragraph 4 (edition-specific)"
+          },
+          {
+            "rank": 5,
+            "author": "James Winthrop",
+            "work": "The Letters of Agrippa",
+            "locator": "Quoted in Agrippa XVIII (attributed to James Winthrop), paragraph 13 (edition-specific)"
+          }
+        ],
+        "answer": "Agrippa says that if citizens have a property dispute with their own state, the proper course is not to sue the state before a higher authority. Instead they should apply to the state's supreme authority by petition (James Winthrop, The Letters of Agrippa, Agrippa V (attributed to James Winthrop), paragraph 3 (edition-specific)). He gives two reasons. First, he calls this the universal practice of all states. Second, he argues that any other mode of redress destroys the state's sovereignty over its own subjects (James Winthrop, The Letters of Agrippa, Agrippa V (attributed to James Winthrop), paragraph 3 (edition-specific)). He adds that such disputes rarely occur. The one case in which a state would probably be sued is on state notes, and he says the endless confusion that would arise from making individuals' estates answerable must be obvious (James Winthrop, The Letters of Agrippa, Agrippa V (attributed to James Winthrop), paragraph 3 (edition-specific)). A related passage makes the same worry explicit for suits by citizens of another state on a state's notes. There, nothing limits execution to the state's public property, so individuals' property is liable, which he calls a foundation for endless confusion and discord (James Winthrop, The Letters of Agrippa, Agrippa XIII (attributed to James Winthrop), paragraph 5 (edition-specific))."
+      }
+    },
+    {
+      "card_id": "c-da06234ec3",
+      "author": "Luther Martin",
+      "work": "The Letters of Luther Martin",
+      "type": "passage",
+      "holdout": false,
+      "expected_behavior": "answer",
+      "error": null,
+      "judged": true,
+      "block_hit": true,
+      "block_rank": 1,
+      "near_hit": null,
+      "evidence_found": 2,
+      "evidence_total": 2,
+      "cited_block": true,
+      "quotes_verified": 2,
+      "quotes_total": 2,
+      "trivial": 0,
+      "invalid_ids": 0,
+      "label_mismatches": 0,
+      "no_citations": false,
+      "self_check_disagreements": 0,
+      "declined": false,
+      "corpus_version_mismatch": false,
+      "coverage": {
+        "covered": 2,
+        "partial": 0,
+        "absent": 0,
+        "unverified": 0,
+        "judge_error": 0
+      },
+      "points_total": 2,
+      "points_score": 2.0,
+      "claims": {
+        "total": 7,
+        "supported": 7,
+        "not_supported": 0,
+        "contradicted": 0,
+        "unverified": 0,
+        "judge_error": 0,
+        "uncited": 3,
+        "unmapped": 0
+      },
+      "claims_unsupported_any": false,
+      "wrongful_refusal": false,
+      "extraction_coverage": 0.7774,
+      "extraction_failure": false,
+      "refusal_ok": true,
+      "premise_corrected": null,
+      "fully_passing": true,
+      "failed_checks": [],
+      "failures": [],
+      "detail": {
+        "question": "What concern does Luther Martin express about the supremacy clause in its final form?",
+        "premise": null,
+        "expected": {
+          "author": "Luther Martin",
+          "work": "The Letters of Luther Martin",
+          "locator": "Luther Martin IV, Number II, paragraph 1 (edition-specific)"
+        },
+        "top_retrieved": [
+          {
+            "rank": 1,
+            "author": "Luther Martin",
+            "work": "The Letters of Luther Martin",
+            "locator": "Luther Martin IV, Number II, paragraph 1 (edition-specific)"
+          },
+          {
+            "rank": 2,
+            "author": "Luther Martin",
+            "work": "The Letters of Luther Martin",
+            "locator": "Luther Martin IV, Number II, paragraph 1 (edition-specific)"
+          },
+          {
+            "rank": 3,
+            "author": "Luther Martin",
+            "work": "The Letters of Luther Martin",
+            "locator": "Luther Martin IV, Number II, paragraph 3 (edition-specific)"
+          },
+          {
+            "rank": 4,
+            "author": "Luther Martin",
+            "work": "The Letters of Luther Martin",
+            "locator": "Luther Martin V, Number III, paragraph 1 (edition-specific)"
+          },
+          {
+            "rank": 5,
+            "author": "Luther Martin",
+            "work": "The Letters of Luther Martin",
+            "locator": "Note 59 to Luther Martin III, Number I, paragraph 1 (edition-specific)"
+          }
+        ],
+        "answer": "Luther Martin's concern is that the clause, as finally adopted, makes treaties and federal laws superior to the state constitution, which his own version did not do. He says his proposed clause made federal acts and treaties the supreme law of the states only so far as they related to the states or their citizens. Under it, state judiciaries would still have been bound to reject a treaty or law that conflicted with their state constitution and bill of rights (Luther Martin, The Letters of Luther Martin, Luther Martin IV, Number II, paragraph 1 (edition-specific)). He says the clause was later altered, \"if it can be called an amendment\". He also notes that inferior continental courts, not state courts, were now to decide these questions first, so the clause was \"now worse than useless\" (Luther Martin, The Letters of Luther Martin, Luther Martin IV, Number II, paragraph 1 (edition-specific)). His warning is that, because treaties and federal laws are made superior to the state constitution, adopting the system would amount to \"a total and unconditional surrender\" by the state's citizens of every right and privilege their constitution secures. He adds that it would also be an express compact allowing the general government, at its discretion, to make laws in direct violation of those rights (Luther Martin, The Letters of Luther Martin, Luther Martin IV, Number II, paragraph 1 (edition-specific)). He says he will enlarge on this in a future number, and the passages provided do not include that further discussion."
+      }
+    },
+    {
+      "card_id": "c-ec3756c28b",
+      "author": "Roger Sherman",
+      "work": "The Letters of a Citizen of New Haven",
+      "type": "passage",
+      "holdout": false,
+      "expected_behavior": "answer",
+      "error": null,
+      "judged": true,
+      "block_hit": true,
+      "block_rank": 1,
+      "near_hit": null,
+      "evidence_found": 2,
+      "evidence_total": 2,
+      "cited_block": true,
+      "quotes_verified": 3,
+      "quotes_total": 3,
+      "trivial": 0,
+      "invalid_ids": 0,
+      "label_mismatches": 0,
+      "no_citations": false,
+      "self_check_disagreements": 0,
+      "declined": false,
+      "corpus_version_mismatch": false,
+      "coverage": {
+        "covered": 2,
+        "partial": 0,
+        "absent": 0,
+        "unverified": 0,
+        "judge_error": 0
+      },
+      "points_total": 2,
+      "points_score": 2.0,
+      "claims": {
+        "total": 5,
+        "supported": 5,
+        "not_supported": 0,
+        "contradicted": 0,
+        "unverified": 0,
+        "judge_error": 0,
+        "uncited": 0,
+        "unmapped": 0
+      },
+      "claims_unsupported_any": false,
+      "wrongful_refusal": false,
+      "extraction_coverage": 0.9878,
+      "extraction_failure": false,
+      "refusal_ok": true,
+      "premise_corrected": null,
+      "fully_passing": true,
+      "failed_checks": [],
+      "failures": [],
+      "detail": {
+        "question": "What does Roger Sherman say about how most proposed changes to the Constitution could be addressed?",
+        "premise": null,
+        "expected": {
+          "author": "Roger Sherman",
+          "work": "The Letters of a Citizen of New Haven",
+          "locator": "Citizen of New Haven I, paragraph 1 (edition-specific)"
+        },
+        "top_retrieved": [
+          {
+            "rank": 1,
+            "author": "Roger Sherman",
+            "work": "The Letters of a Citizen of New Haven",
+            "locator": "Citizen of New Haven I, paragraph 1 (edition-specific)"
+          },
+          {
+            "rank": 2,
+            "author": "Roger Sherman",
+            "work": "The Letters of a Citizen of New Haven",
+            "locator": "Citizen of New Haven I, paragraph 15 (edition-specific)"
+          },
+          {
+            "rank": 3,
+            "author": "Roger Sherman",
+            "work": "The Letters of a Citizen of New Haven",
+            "locator": "Citizen of New Haven I, paragraph 3 (edition-specific)"
+          },
+          {
+            "rank": 4,
+            "author": "Roger Sherman",
+            "work": "The Letters of a Citizen of New Haven",
+            "locator": "Citizen of New Haven I, paragraph 16 (edition-specific)"
+          },
+          {
+            "rank": 5,
+            "author": "Roger Sherman",
+            "work": "The Letters of a Citizen of New Haven",
+            "locator": "Citizen of New Haven I, paragraph 17 (edition-specific)"
+          }
+        ],
+        "answer": "Sherman says that most of the changes proposed by the state conventions could be handled by Congress through ordinary legislation, in \"a code of laws,\" without altering the Constitution itself (Roger Sherman, The Letters of a Citizen of New Haven, Citizen of New Haven I, paragraph 1 (edition-specific)). His reasoning is conditional: if Congress can be safely trusted with the Union's affairs, has sufficient powers, and holds only powers concerning the states' common interest, then all matters that can be regulated by law may safely be left to its discretion (Roger Sherman, The Letters of a Citizen of New Haven, Citizen of New Haven I, paragraph 1 (edition-specific)). He says this covers everything he has noticed except a few proposals that he thinks will prove improper or unnecessary (Roger Sherman, The Letters of a Citizen of New Haven, Citizen of New Haven I, paragraph 1 (edition-specific)). As an example, he says the judiciary is hard to limit precisely in the Constitution, but Congress has full power to regulate it by law and may vary the rules as circumstances change (Roger Sherman, The Letters of a Citizen of New Haven, Citizen of New Haven I, paragraph 17 (edition-specific)). He also urges that the states give the Constitution a fair trial before trying to alter it, since experience will show whether the proposed alterations are needed (Roger Sherman, The Letters of a Citizen of New Haven, Citizen of New Haven I, paragraph 15 (edition-specific)). The passages give only these examples and do not list every proposal that could be handled by law."
+      }
+    },
+    {
+      "card_id": "c-efad8d3046",
+      "author": "Mercy Otis Warren",
+      "work": "Observations on the New Constitution and on the Federal and State Conventions",
+      "type": "passage",
+      "holdout": false,
+      "expected_behavior": "answer",
+      "error": null,
+      "judged": true,
+      "block_hit": true,
+      "block_rank": 2,
+      "near_hit": null,
+      "evidence_found": 0,
+      "evidence_total": 2,
+      "cited_block": true,
+      "quotes_verified": 8,
+      "quotes_total": 8,
+      "trivial": 0,
+      "invalid_ids": 0,
+      "label_mismatches": 0,
+      "no_citations": false,
+      "self_check_disagreements": 0,
+      "declined": false,
+      "corpus_version_mismatch": false,
+      "coverage": {
+        "covered": 2,
+        "partial": 0,
+        "absent": 0,
+        "unverified": 0,
+        "judge_error": 0
+      },
+      "points_total": 2,
+      "points_score": 2.0,
+      "claims": {
+        "total": 17,
+        "supported": 16,
+        "not_supported": 1,
+        "contradicted": 0,
+        "unverified": 0,
+        "judge_error": 0,
+        "uncited": 3,
+        "unmapped": 0
+      },
+      "claims_unsupported_any": true,
+      "wrongful_refusal": false,
+      "extraction_coverage": 0.942,
+      "extraction_failure": false,
+      "refusal_ok": true,
+      "premise_corrected": null,
+      "fully_passing": false,
+      "failed_checks": [
+        "J3 not_supported"
+      ],
+      "failures": [
+        {
+          "check": "J3 not_supported",
+          "detail": "She describes what she calls domestic usurpation, meaning the taking of power without authority. (judge evidence: -; None of the passages mention the phrase 'domestic usurpation' or explicitly define it as the taking of power without authority.)"
+        }
+      ],
+      "detail": {
+        "question": "What dangers does Mercy Otis Warren see in unchecked power and domestic usurpation?",
+        "premise": null,
+        "expected": {
+          "author": "Mercy Otis Warren",
+          "work": "Observations on the New Constitution and on the Federal and State Conventions",
+          "locator": "paragraph 23 (edition-specific)"
+        },
+        "top_retrieved": [
+          {
+            "rank": 1,
+            "author": "Mercy Otis Warren",
+            "work": "Observations on the New Constitution and on the Federal and State Conventions",
+            "locator": "paragraph 2 (edition-specific)"
+          },
+          {
+            "rank": 2,
+            "author": "Mercy Otis Warren",
+            "work": "Observations on the New Constitution and on the Federal and State Conventions",
+            "locator": "paragraph 23 (edition-specific)"
+          },
+          {
+            "rank": 3,
+            "author": "Mercy Otis Warren",
+            "work": "Observations on the New Constitution and on the Federal and State Conventions",
+            "locator": "paragraph 5 (edition-specific)"
+          },
+          {
+            "rank": 4,
+            "author": "Mercy Otis Warren",
+            "work": "Observations on the New Constitution and on the Federal and State Conventions",
+            "locator": "paragraph 6 (edition-specific)"
+          },
+          {
+            "rank": 5,
+            "author": "Mercy Otis Warren",
+            "work": "Observations on the New Constitution and on the Federal and State Conventions",
+            "locator": "paragraph 3 (edition-specific)"
+          }
+        ],
+        "answer": "Warren warns that the proposed Constitution could lead to tyranny and despotism. She says its undefined meanings and ambiguous wording make it \"dangerously adapted\" to an immediate aristocratic tyranny, which she expects to end in \"the most uncontrouled despotism\" (Mercy Otis Warren, Observations on the New Constitution and on the Federal and State Conventions, paragraph 2 (edition-specific)).\n\nSpecific dangers she names:\n- Liberty of the press and conscience: she says the system gives no security for either. Despotism tolerates free speech while it is gaining ground, but once established it may impose unjust restrictions and then a licensing of the press (an \"imprimator\"). That would silence the complaints of an oppressed people (Mercy Otis Warren, Observations on the New Constitution and on the Federal and State Conventions, paragraph 5 (edition-specific)).\n- Judiciary: its powers have no well-defined limits. She compares them to a boundless ocean and says they are full of dangers that are hard to describe (Mercy Otis Warren, Observations on the New Constitution and on the Federal and State Conventions, paragraph 6 (edition-specific)).\n- Executive and Legislative: she says they are \"dangerously blended\" and the wording is vague. She treats this as grounds for rejecting a system whose authors dare not submit it to clear investigation (Mercy Otis Warren, Observations on the New Constitution and on the Federal and State Conventions, paragraph 7 (edition-specific)).\n- Perpetual office: there is no rotation to prevent office being held for life, which she thinks would probably come about through well-timed bribery. She says this loses a check on the \"overbearing insolence of office\" and excludes men of the best abilities (Mercy Otis Warren, Observations on the New Constitution and on the Federal and State Conventions, paragraph 12 (edition-specific)).\n\nShe also describes what she calls domestic usurpation, meaning the taking of power without authority. She says the convention's members disregarded the purposes of their appointment and assumed powers \"unauthorized by any commission.\" She adds that they needlessly rejected the confederation and annihilated the sovereignty and independence of the individual state governments. She fears this will push the country into confusion and violence (Mercy Otis Warren, Observations on the New Constitution and on the Federal and State Conventions, paragraph 23 (edition-specific)). She also links the effort to partisans of monarchy and to ambition. She accuses some of betraying the people's rights under the pretense of \"justice, consolidation, and dignity\" (Mercy Otis Warren, Observations on the New Constitution and on the Federal and State Conventions, paragraph 24 (edition-specific); Mercy Otis Warren, Observations on the New Constitution and on the Federal and State Conventions, paragraph 3 (edition-specific))."
+      }
+    }
+  ]
+}

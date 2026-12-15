@@ -1,6 +1,7 @@
 """Spine-ordered EPUB extraction with small profiles for the current corpus."""
 
 import hashlib
+import json
 import posixpath
 import re
 import textwrap
@@ -13,7 +14,7 @@ from bs4.element import PreformattedString
 from ebooklib import epub
 from langchain_core.documents import Document
 
-PARSER_VERSION = "9"
+PARSER_VERSION = "10"
 ROMAN = {"I": 1, "V": 5, "X": 10, "L": 50, "C": 100, "D": 500, "M": 1000}
 CHAPTER_RE = re.compile(r"^CHAPTER\.?\s+([IVXLCDM]+|\d+)\b\.?\s*(.*)$", re.IGNORECASE)
 DIVISION_RE = re.compile(r"^(BOOK|PART)\s+([IVXLCDM]+|\d+)\b\.?\s*(.*)$", re.IGNORECASE)
@@ -33,14 +34,16 @@ PROFILES = {"pg7370": "treatise", "pg10615": "essay", "pg3207": "hobbes",
             "pg50189": "clifford", "pg26659": "james",
             "pg5": "constitution", "pg2": "bill_of_rights", "pg1404": "federalist",
             "pg45205": "novanglus", "pg48364": "briggs",
-            **{f"pg{n}": "lapsley" for n in (2653, 2654, 2655, 2656, 2658, 2659)}}
+            **{f"pg{n}": "lapsley" for n in (2653, 2654, 2655, 2656, 2658, 2659)},
+            "pg31891": "ford_essays", "pg47110": "ford_pamphlets"}
 # Legacy profiles share one heading/text path; new profiles use profile_heading/new_text.
 LEGACY_PROFILES = {"treatise", "essay", "hobbes", "mill", "burke"}
 NEW_PROFILES = {"smith", "wollstonecraft", "critique", "groundwork", "hume",
                 "spinoza", "rousseau", "voltaire", "paine", "tms", "beccaria",
                 "douglass", "equiano", "walker", "clarkson", "milton", "thoreau",
                 "grimke", "fuller", "taylor_mill", "clifford", "james",
-                "constitution", "bill_of_rights", "federalist", "novanglus", "lapsley", "briggs"}
+                "constitution", "bill_of_rights", "federalist", "novanglus", "lapsley", "briggs",
+                "ford_essays", "ford_pamphlets"}
 G8_PROFILES = {"constitution", "bill_of_rights", "federalist", "novanglus", "lapsley", "briggs"}
 G8_TITLES = {
     "constitution": "The United States Constitution", "bill_of_rights": "The United States Bill of Rights",
@@ -72,6 +75,152 @@ G8_EXPECTED_PAIRS = {
         (2656, ("debates",)), (2658, ("proclamation", "greeley")),
         (2659, ("gettysburg", "hodges", "second_inaugural")))},
 }
+# G9 reviewed per-work data; Ford headings are boundaries, never attribution evidence.
+G9_PROFILES = {"ford_essays", "ford_pamphlets"}
+G9_TITLES = {
+    'cassius': 'The Letters of Cassius',
+    'agrippa': 'The Letters of Agrippa',
+    'gerry_replies': 'Replies to the Strictures of a Landholder',
+    'landholder': 'The Letters of a Landholder',
+    'maryland_landholder': 'A Letter of the Maryland Landholder to Luther Martin',
+    'williams_letter': 'A Letter to the Landholder on Religious Tests',
+    'countryman': 'The Letters of a Countryman',
+    'citizen_of_new_haven': 'The Letters of a Citizen of New Haven',
+    'cato': 'The Letters of Cato to the Citizens of New York',
+    'caesar': 'The Letters of Caesar',
+    'sydney': 'The Letters of Sydney',
+    'caution': 'A Letter of Caution',
+    'luther_martin': 'The Letters of Luther Martin',
+    'plain_dealer': 'The Letter of a Plain Dealer',
+    'williamson_remarks': 'Remarks on the New Plan of Government',
+    'columbian_patriot': 'Observations on the New Constitution and on the Federal and State Conventions',
+    'citizen_of_america': 'An Examination into the Leading Principles of the Federal Constitution',
+    'jay_address': 'An Address to the People of the State of New York on the Subject of the Constitution',
+    'plebeian': 'An Address to the People of the State of New York Showing the Necessity of Making Amendments',
+    'weakness_of_brutus': 'The Weakness of Brutus Exposed',
+    'american_citizen': 'An Examination of the Constitution for the United States',
+    'wilson_speech': 'Speech on the Federal Constitution',
+    'fabius': 'The Letters of Fabius',
+    'aristides': 'Remarks on the Proposed Plan of a Federal Government',
+    'randolph_letter': 'Letter on the Federal Constitution',
+    'federal_farmer': 'Letters of the Federal Farmer to the Republican',
+    'mason_objections': 'Objections to the Proposed Federal Constitution',
+    'marcus': 'Answers to the Objections of Mr. Mason',
+    'civis': 'An Address to the Freemen of South Carolina',
+}
+G9_AUTHORS = {
+    'cassius': 'James Sullivan',
+    'agrippa': 'James Winthrop',
+    'gerry_replies': 'Elbridge Gerry',
+    'landholder': 'Oliver Ellsworth',
+    'maryland_landholder': 'Maryland Landholder',
+    'williams_letter': 'William Williams',
+    'countryman': 'Roger Sherman',
+    'citizen_of_new_haven': 'Roger Sherman',
+    'cato': 'New York Cato',
+    'caesar': 'New York Caesar',
+    'sydney': 'Abraham Yates Jr.',
+    'caution': 'Samuel Chase',
+    'luther_martin': 'Luther Martin',
+    'plain_dealer': 'Spencer Roane',
+    'williamson_remarks': 'Hugh Williamson',
+    'columbian_patriot': 'Mercy Otis Warren',
+    'citizen_of_america': 'Noah Webster',
+    'plebeian': 'Melancton Smith',
+    'weakness_of_brutus': 'Pelatiah Webster',
+    'american_citizen': 'Tench Coxe',
+    'wilson_speech': 'James Wilson',
+    'fabius': 'John Dickinson',
+    'aristides': 'Alexander Contee Hanson',
+    'randolph_letter': 'Edmund Randolph',
+    'federal_farmer': 'Federal Farmer',
+    'mason_objections': 'George Mason',
+    'marcus': 'James Iredell',
+    'civis': 'David Ramsay',
+    'jay_address': 'John Jay',
+}
+FORD_SERIES = {
+    'THE LETTERS OF CASSIUS, WRITTEN BY JAMES SULLIVAN.': ('cassius', 'The Letters of Cassius', 'James Sullivan', ('CASSIUS.',)),
+    'THE LETTERS OF AGRIPPA, ACCREDITED TO JAMES WINTHROP.': ('agrippa', 'The Letters of Agrippa', 'James Winthrop', ('AGRIPPA.',)),
+    'REPLIES TO THE STRICTURES OF A LANDHOLDER, BY ELBRIDGE GERRY.': ('gerry_replies', 'Replies to the Strictures of a Landholder', 'Elbridge Gerry', ()),
+    'THE LETTERS OF A LANDHOLDER, WRITTEN BY OLIVER ELLSWORTH.': ('landholder', 'The Letters of a Landholder', 'Oliver Ellsworth', ('A LANDHOLDER.', 'LANDHOLDER.')),
+    'A LETTER TO THE LANDHOLDER. BY WILLIAM WILLIAMS.': ('williams_letter', 'A Letter to the Landholder on Religious Tests', 'William Williams', ('W. WILLIAMS.',)),
+    'THE LETTERS OF A COUNTRYMAN. WRITTEN BY ROGER SHERMAN.': ('countryman', 'The Letters of a Countryman', 'Roger Sherman', ('A COUNTRYMAN.',)),
+    'THE LETTERS OF A CITIZEN OF NEW HAVEN, WRITTEN BY ROGER SHERMAN.': ('citizen_of_new_haven', 'The Letters of a Citizen of New Haven', 'Roger Sherman', ('A CITIZEN OF NEW HAVEN.',)),
+    'THE LETTERS OF CATO, WRITTEN BY GEORGE CLINTON.': ('cato', 'The Letters of Cato to the Citizens of New York', 'New York Cato', ('CATO.',)),
+    'THE LETTERS OF CÆSAR, WRITTEN BY ALEXANDER HAMILTON.': ('caesar', 'The Letters of Caesar', 'New York Caesar', ('CÆSAR.',)),
+    'THE LETTERS OF SYDNEY. WRITTEN BY ROBERT YATES.': ('sydney', 'The Letters of Sydney', 'Abraham Yates Jr.', ('SYDNEY.',)),
+    'LETTER OF CAUTION, WRITTEN BY SAMUEL CHASE.': ('caution', 'A Letter of Caution', 'Samuel Chase', ('CAUTION.',)),
+    'THE LETTERS OF LUTHER MARTIN.': ('luther_martin', 'The Letters of Luther Martin', 'Luther Martin', ('LUTHER MARTIN.',)),
+    'LETTER OF A PLAIN DEALER, ACCREDITED TO SPENCER ROANE.': ('plain_dealer', 'The Letter of a Plain Dealer', 'Spencer Roane', ('A PLAIN DEALER.',)),
+    'REMARKS ON THE NEW PLAN OF GOVERNMENT, BY HUGH WILLIAMSON.': ('williamson_remarks', 'Remarks on the New Plan of Government', 'Hugh Williamson', ()),
+}
+FORD_PAMPHLETS = {
+    'GERRY, ELBRIDGE.': ('columbian_patriot', 'Observations on the New Constitution and on the Federal and State Conventions', 'Mercy Otis Warren', ('A COLUMBIAN PATRIOT.',)),
+    'WEBSTER, NOAH.': ('citizen_of_america', 'An Examination into the Leading Principles of the Federal Constitution', 'Noah Webster', ('A CITIZEN OF AMERICA.',)),
+    'JAY, JOHN.': ('jay_address', 'An Address to the People of the State of New York on the Subject of the Constitution', 'John Jay', ('A CITIZEN OF NEW-YORK.', 'A CITIZEN OF NEW YORK.')),
+    'SMITH, MELANCTHON.': ('plebeian', 'An Address to the People of the State of New York Showing the Necessity of Making Amendments', 'Melancton Smith', ('A PLEBEIAN.',)),
+    'WEBSTER, PELATIAH.': ('weakness_of_brutus', 'The Weakness of Brutus Exposed', 'Pelatiah Webster', ('A CITIZEN OF PHILADELPHIA.',)),
+    'COXE, TENCH.': ('american_citizen', 'An Examination of the Constitution for the United States', 'Tench Coxe', ('AN AMERICAN CITIZEN.',)),
+    'WILSON, JAMES.': ('wilson_speech', 'Speech on the Federal Constitution', 'James Wilson', ()),
+    'DICKINSON, JOHN.': ('fabius', 'The Letters of Fabius', 'John Dickinson', ('FABIUS.',)),
+    'HANSON, ALEXANDER CONTEE.': ('aristides', 'Remarks on the Proposed Plan of a Federal Government', 'Alexander Contee Hanson', ('ARISTIDES.',)),
+    'RANDOLPH, EDMUND.': ('randolph_letter', 'Letter on the Federal Constitution', 'Edmund Randolph', ('EDMUND RANDOLPH.',)),
+    'LEE, RICHARD HENRY.': ('federal_farmer', 'Letters of the Federal Farmer to the Republican', 'Federal Farmer', ('THE FEDERAL FARMER.',)),
+    'MASON, GEORGE.': ('mason_objections', 'Objections to the Proposed Federal Constitution', 'George Mason', ('G. MASON.', 'GEO. MASON.')),
+    'IREDELL, JAMES.': ('marcus', 'Answers to the Objections of Mr. Mason', 'James Iredell', ('MARCUS.',)),
+    'RAMSAY, DAVID.': ('civis', 'An Address to the Freemen of South Carolina', 'David Ramsay', ('CIVIS.',)),
+}
+G9_OUTSIDE_SCOPE = {
+    'CURSORY REMARKS BY HUGH HENRY BRACKENRIDGE.': 'cursory_remarks',
+    'LETTER OF A FRIEND TO THE CONSTITUTION, WRITTEN BY DANIEL CARROLL.': 'friend_to_the_constitution',
+    'LETTER OF A STEADY AND OPEN REPUBLICAN, WRITTEN BY CHARLES PINCKNEY.': 'steady_republican',
+}
+G9_ATTRIBUTION = {
+    'cassius': ('attributed', 'James Sullivan', 'Attributed to James Sullivan; the letters were signed Cassius', 'attributed to James Sullivan'),
+    'agrippa': ('attributed', 'James Winthrop; Elbridge Gerry', 'Attributed to James Winthrop; Elbridge Gerry has also been proposed', 'attributed to James Winthrop'),
+    'landholder': ('attributed', 'Oliver Ellsworth', 'Attributed to Oliver Ellsworth; the letters were signed A Landholder', 'attributed to Oliver Ellsworth'),
+    'maryland_landholder': ('disputed', 'Daniel of St. Thomas Jenifer; Daniel Carroll; James McHenry; Oliver Ellsworth', "Author disputed; Ford printed it among Oliver Ellsworth's letters, but it is probably by a Maryland writer", 'authorship disputed: Daniel of St. Thomas Jenifer, Daniel Carroll, James McHenry or Oliver Ellsworth'),
+    'cato': ('disputed', 'George Clinton; Abraham Yates Jr.; John Williams', 'Author disputed; Ford credited George Clinton, which is unproven', 'authorship disputed: George Clinton, Abraham Yates Jr. or John Williams'),
+    'caesar': ('unknown', 'Alexander Hamilton', 'Author unknown; Ford credited Alexander Hamilton, which modern scholarship rejects', 'author unknown; not Alexander Hamilton'),
+    'caution': ('attributed', 'Samuel Chase', 'Attributed to Samuel Chase', 'attributed to Samuel Chase'),
+    'plain_dealer': ('attributed', 'Spencer Roane', 'Attributed to Spencer Roane', 'attributed to Spencer Roane'),
+    'plebeian': ('attributed', 'Melancton Smith', 'Attributed to Melancton Smith', 'attributed to Melancton Smith'),
+    'federal_farmer': ('disputed', 'Melancton Smith; Elbridge Gerry; Richard Henry Lee', 'Author disputed; Ford credited Richard Henry Lee, which is doubted; Melancton Smith and Elbridge Gerry have been proposed', 'authorship disputed: Melancton Smith, Elbridge Gerry or Richard Henry Lee'),
+}
+G9_EXPECTED_PAIRS = {'pg31891': {(row[0], row[2]) for row in FORD_SERIES.values() if row[0] in G9_TITLES} | {('maryland_landholder', 'Maryland Landholder')},
+                     'pg47110': {(row[0], row[2]) for row in FORD_PAMPHLETS.values()}}
+EXPECTED_PAIRS = {**G8_EXPECTED_PAIRS, **G9_EXPECTED_PAIRS}
+FORD_SIGNATURES = {sig for table in (FORD_SERIES, FORD_PAMPHLETS) for row in table.values() for sig in row[3]}
+G9_DATE_CORRECTIONS = {
+    ('agrippa','Agrippa IV'): ('1787-12-04','Printed as December 3; the issue appeared December 4, 1787 (DHRC IV:381).'),
+    ('agrippa','Agrippa XIII'): ('1788-01-15','Printed as January 14; the issue appeared January 15, 1788 (DHRC V:720).'),
+    ('agrippa','Agrippa XVII'): ('1788-01-29','Printed as January 20, a Sunday; the issue appeared January 29, 1788 (DHRC V:822).'),
+    ('cato','Cato VI'): ('1787-12-13','Printed as December 16; first printed December 13, 1787 (DHRC XIX:416).'),
+    ('countryman','Countryman I'): ('1787-11-15','Printed as November 14; first printed November 15, 1787 (DHRC III:460).'),
+    ('countryman','Countryman V'): (None,'Printed weekday Tuesday is wrong: December 20, 1787 was Thursday; no corrected date is established.'),
+    ('citizen_of_new_haven','Citizen of New Haven II'): (None,'First printed January 7, 1788; Ford prints a later New Haven Gazette printing (DHRC XV:280).'),
+}
+# The printed newspaper apparatus is provenance, never answer/translation prose.
+# JSON in one string keeps this structured provenance valid Pinecone metadata.
+G9_APPARATUS_REASONS = frozenset({
+    'newspaper masthead', 'newspaper heading', 'dateline', 'dateline (closing)',
+    'salutation', 'author signature', 'letter closing', 'printer note', 'cover note',
+})
+G9_DIVISION_PREFIX = {'cassius':'Cassius','agrippa':'Agrippa','gerry_replies':'Reply','landholder':'Landholder','countryman':'Countryman','citizen_of_new_haven':'Citizen of New Haven','cato':'Cato','caesar':'Caesar','sydney':'Sydney','luther_martin':'Luther Martin'}
+FORD_LATER_FABIUS_NOTES = {39,40,41,42,43,44,45,49,52,53,54,55,56,57,60}
+FORD_PAGE_MARKER_RE = re.compile(r"\s*\[\d{1,3}\]\s*")
+FORD_ROMAN_LABEL_RE = re.compile(r"^(.*?),\s*([IVXL]+)\.$")
+FORD_MASTHEAD_RE = re.compile(r"^(?:The )?[A-Z][\w .'’&]+?, \((?:Number|No\.?) [^)]*\)\.?$|^State Gazette Of North Carolina\.$")
+FORD_DATE_RE = re.compile(r"^(?:[A-Z][a-z]+, )?(?:(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\.?,? ?)?"
+                          r"(?:(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\.?,? ?)?(?:\d{1,2}(?:st|d|nd|rd|th)?,? ?)?(?:\d{4})?\.?$")
+FORD_PRINTER_RE = re.compile(r"^[\[(](?:To be continued|Continued from|Concluded from|Remainder next|We are obliged)[^\])]*[\])]\.?$", re.I)
+FORD_SALUTATION_RE = re.compile(r"^(?:To |Mr\.? [A-Z]|Mrs\.? [A-Z]|Gentlemen|Sir|Friends|Fellow|Dear Sir|My Dear|The Honorable)[^“\"]{0,110}[.,:;—-]*$")
+# pg31891 notes the authors printed (all others are Ford's, signed "Ed." or not); see the report.
+FORD_AUTHORIAL_NOTES = {"pg31891": {"note_5", "note_12", "note_45", "note_49", "note_59", "note_60"}}
+FORD_NOTE_49_ED_RE = re.compile(r"\s*\(This note is by the Landholder[^()]*—Ed\.\)")
+
+
 GRIMKE_LETTER_RE = re.compile(r"^LETTER\s+([IVXL]+)\.\s*(.*?)\.?$")
 # The 1855 volume: Fuller's own preface and essay (with its Appendix A-H) form the first work. Of
 # Part II's Tribune papers, five on woman's condition form the second; the rest, Part III's letters,
@@ -620,7 +769,27 @@ def g7_text(element, profile):
     return re.sub(r'\s*\[\s*\]', '', text).strip()  # the brackets of a removed "[N]"
 
 
+def g9_text(element, profile):
+    text = block_text(element) if is_verse(element) or element.name == 'table' else inline_text(element)
+    if profile == 'ford_pamphlets':
+        def rejoin(match):
+            left, page, right = match.groups()
+            # Wilson prints a dash between clauses here, not a divided word.
+            if (left, page, right) == ('constitution', '26', 'that'):
+                return 'constitution- that'
+            return left + right
+        text = re.sub(r'([A-Za-z]+)-\s*\[(\d{1,3})\]\s*([A-Za-z]+)', rejoin, text)
+        text = re.sub(r'\[\d{1,3}\]', '', text)
+    text=re.sub(r'\s*\[sic\]','',text)
+    text=re.sub(r'\[(but|convention|into|by)\]',r'\1',text).replace('[within?]','within')
+    text=FORD_NOTE_49_ED_RE.sub('',text)
+    text = text.replace('To prevent any misconstruction the following is the publication entire:','')
+    return text.strip() if is_verse(element) or element.name == 'table' else clean(text)
+
+
 def new_text(element, profile):
+    if profile in G9_PROFILES:
+        return g9_text(element, profile)
     if profile == 'douglass':
         return douglass_text(element)
     if profile in ('clifford', 'james'):
@@ -907,6 +1076,287 @@ def g8_body(profile, element, state, context, raw):
     return None
 
 
+
+def ford_prepare(soup, context, profile):
+    """Give the two Ford volumes the structure the parser reads, in place (cf. clarkson_prepare)."""
+    if profile == 'ford_essays':
+        for pb in soup.select('span.tei-pb'):
+            pb.decompose()  # "[pg 005]" page breaks, between and inside paragraphs
+        for a in soup.find_all('a', href=True):
+            if re.search(r'#note_\d+$', a['href']):
+                a['class'] = a.get('class', []) + ['fnanchor']  # text drops "1"; register() keeps the link
+        for dl in soup.select('dl.tei-list-footnotes'):
+            for dt in dl.find_all('dt', recursive=False):
+                dd, anchor = dt.find_next_sibling('dd'), dt.find('a', id=True)
+                note = soup.new_tag('div', attrs={'class': 'footnote', 'id': anchor['id']})
+                for child in list(dd.contents):
+                    note.append(child.extract())
+                dl.insert_before(note)
+            dl.decompose()
+        for lg in soup.select('div.tei-lg'):
+            lg['class'] = lg.get('class', []) + ['poem']
+        for quote in soup.select('div.tei-quote'):
+            if not quote.find(['p', 'div']):
+                quote.name = 'p'  # an inline-only quotation is one prose block
+        # These two printed signatures complete the preceding sentence. Keep the
+        # signature element for the exclusion log, and restore its words inline.
+        for signature in soup.find_all('p'):
+            name = inline_text(signature)
+            previous = signature.find_previous_sibling('p')
+            if previous is None:
+                continue
+            ending = inline_text(previous)
+            if ((name == 'Cæsar.' and ending.endswith('followed by'))
+                    or (name == 'Landholder.' and ending.rstrip(':').endswith('number of the'))):
+                previous.append(' ' + name)
+    else:
+        for spacer in soup.select('span.h'):
+            spacer.decompose()  # 1.css: .h {visibility: hidden}; six layout spacers in Noah Webster's dedication
+        for box in soup.select('div.poetry-container'):
+            box['class'] = box.get('class', []) + ['poem']
+        for full in soup.select('hr.full'):
+            # Ford's title page and collation sit before hr.full and his introduction after it, up to the
+            # next plain hr. Coxe's pair precedes its h2.faux (end of Pelatiah Webster), so walk both ways.
+            plain = lambda el: el.name == 'hr' and not set(el.get('class', [])) & {'full', 'short'}
+            for sib in full.find_previous_siblings():
+                if sib.name in ('h2', 'h3') or plain(sib):
+                    break
+                if sib.name != 'hr':
+                    sib['class'] = sib.get('class', []) + ['g9-ford-title']
+            for sib in full.find_next_siblings():
+                if sib.name in ('h2', 'h3') or plain(sib):
+                    break
+                if sib.name != 'hr':
+                    sib['class'] = sib.get('class', []) + ['g9-ford-note']
+
+
+def g9_work(state, context, key, title, author):
+    for field in (*LOCATOR_FORMATS, 'dateline', 'section_title', *ATTRIBUTION_KEYS, 'label_is_editorial', 'date_corrected', 'date_note'):
+        state.pop(field, None)
+    state.update(work=title, work_id=state['source_id'] + ':' + key, author=author)
+    if attribution := G9_ATTRIBUTION.get(key):
+        state.update(authorship=attribution[0], author_candidates=attribution[1], author_note=attribution[2])
+
+
+def g9_letter(state, context, key, label, division):
+    title, author = G9_TITLES[key], G9_AUTHORS[key]
+    g9_work(state, context, key, title, author)
+    division(label)
+    if label == 'Agrippa XV [second, 25 January 1788]':
+        state['label_is_editorial'] = True
+    if correction := G9_DATE_CORRECTIONS.get((key,label)):
+        if correction[0]:
+            state['date_corrected'] = correction[0]
+        state['date_note'] = correction[1]
+    context.update(current_key=key, letter_head=True, signed=False, fabius_editor=False)
+
+
+def g9_heading(profile, element, state, context, division):
+    text = clean(FORD_PAGE_MARKER_RE.sub(' ',inline_text(element)))
+    upper = text.upper()
+    if profile == 'ford_essays':
+        if element.name == 'h1':
+            if upper in FORD_SERIES:
+                key,title,author,sigs = FORD_SERIES[upper]
+                context.update(series_key=key, signatures=sigs, labels=Counter(), outside_scope=key not in G9_TITLES)
+                g9_work(state,context,key,title,author if key in G9_TITLES else None)
+                context.update(active=False,skip_reason='outside G9 scope (owner decision D1)' if context['outside_scope'] else 'publication line (Ford)')
+            elif upper in G9_OUTSIDE_SCOPE:
+                key = G9_OUTSIDE_SCOPE[upper]
+                g9_work(state,context,key,key.replace('_',' ').title(),None)
+                context.update(series_key=key,active=False,outside_scope=True,signatures=(),
+                               skip_reason='outside G9 scope (owner decision D1)')
+            elif upper in ('CONTENTS','INTRODUCTION.','BIBLIOGRAPHY.','INDEX.'):
+                context.update(active=False,skip_reason=f"{upper.rstrip('.').lower()} (Ford)",signatures=(),outside_scope=False)
+                state['work_id'] = state['source_id'] + ':main'
+                for field in (*LOCATOR_FORMATS, 'date_corrected', 'date_note'):
+                    state.pop(field, None)
+            elif upper == 'FOOTNOTES':
+                context.update(active=False,skip_reason='notes area',outside_scope=False)
+                state['work_id'] = state['source_id'] + ':main'
+                for field in (*LOCATOR_FORMATS, 'date_corrected', 'date_note'):
+                    state.pop(field, None)
+            else:
+                raise ValueError(f'Unexpected Ford h1: {text}')
+            return
+        if element.name != 'h2':
+            raise ValueError(f'Unexpected Ford heading: {text}')
+        if context.get('outside_scope'):
+            context['active'] = False
+            return
+        if upper == 'NOTE.':
+            context.update(active=False,skip_reason="editor's note (Ford)")
+            return
+        key = context.get('series_key')
+        if key is None:
+            raise ValueError(f'Ford heading outside a series: {text}')
+        match = FORD_ROMAN_LABEL_RE.fullmatch(text)
+        numeral = match[2] if match else None
+        label = f'{G9_DIVISION_PREFIX[key]} {numeral}' if numeral and key in G9_DIVISION_PREFIX else None
+        if key == 'landholder' and numeral == 'X':
+            context['labels']['Landholder X'] += 1
+            if context['labels']['Landholder X'] == 1:
+                key = 'maryland_landholder'
+            elif context['labels']['Landholder X'] != 2:
+                raise ValueError('Unexpected third Landholder X')
+        if key == 'agrippa' and numeral == 'XV':
+            context['labels']['Agrippa XV'] += 1
+            if context['labels']['Agrippa XV'] == 2:
+                label = 'Agrippa XV [second, 25 January 1788]'
+            elif context['labels']['Agrippa XV'] != 1:
+                raise ValueError('Unexpected third Agrippa XV')
+        if label is None and key in {'caution','plain_dealer'}:
+            label = 'Caution' if key=='caution' else 'A Plain Dealer'
+        g9_letter(state,context,key,label,division)
+        context['subtitle'] = key in {'landholder','citizen_of_new_haven'}
+        return
+    if element.name == 'h2' and 'faux' in element.get('class',[]):
+        prefix = next((p for p in FORD_PAMPHLETS if upper.startswith(p)),None)
+        if prefix is None:
+            raise ValueError(f'Unexpected Ford pamphlet: {text}')
+        key,_,_,signatures = FORD_PAMPHLETS[prefix]
+        initial = ('Address' if key == 'plebeian'
+                   else 'To the Candid Reader' if key == 'american_citizen' else None)
+        g9_letter(state,context,key,initial,division)
+        context.update(signatures=signatures,pamphlet=key)
+    elif element.name == 'h1':
+        context.update(active=False,skip_reason='title page (Ford)')
+    elif element.name == 'h2':
+        context.update(active=False,skip_reason='notes area' if upper.startswith('FOOTNOTES') else {'PREFACE.':'preface (Ford)','CONTENTS.':'contents','INDEX.':'index (Ford)'}.get(upper,'bibliography and reference list (Ford)'),signatures=())
+        state['work_id'] = state['source_id'] + ':main'
+        for field in (*LOCATOR_FORMATS, 'date_corrected', 'date_note'):
+            state.pop(field, None)
+    elif element.name == 'h3' and context['active']:
+        key = context['current_key']
+        if upper == 'POSTSCRIPT.':
+            if key=='plebeian':
+                g9_letter(state,context,key,'Postscript',division)
+            else:
+                state['part']='Postscript'
+            return
+        match = re.fullmatch(r'(NUMBER|LETTER) ([IVXL]+)\.',upper) or re.fullmatch(r'([IVXL]+)\. (OBJECTION)\.',upper)
+        if not match:
+            raise ValueError(f'Unexpected Ford pamphlet subheading: {text}')
+        word,num = (match[1],match[2]) if match[1] in ('NUMBER','LETTER') else (match[2],match[1])
+        g9_letter(state,context,key,f'{word.title()} {num}',division)
+        context['subtitle'] = key=='american_citizen'
+    elif element.name!='h3':
+        raise ValueError(f'Unexpected Ford heading: {text}')
+
+
+def g9_dateline(state, context, text):
+    """Retain issue and closing dates in print order, including their punctuation."""
+    unit = state['work_id'], state.get('division')
+    lines = context.setdefault('g9_datelines', {}).setdefault(unit, [])
+    if text not in lines:
+        lines.append(text)
+    state['dateline'] = text
+
+
+def g9_body(profile, element, state, context, raw):
+    """Exclusion reason for a Ford body line, or None. Records datelines; checks signatures."""
+    classes = set(element.get('class', []))
+    upper = raw.upper().replace('’', "'")
+    if 'g9-ford-title' in classes:
+        return 'title page and collation (Ford)'
+    if 'g9-ford-note' in classes:
+        return "editor's introduction (Ford)"
+    if not context['active']:
+        return None
+    key = context.get('current_key')
+    if profile=='ford_pamphlets' and key=='fabius' and upper.rstrip('.')=='THE EDITOR TO THE PUBLIC':
+        context['fabius_editor']=True
+        return 'added in the 1797 edition'
+    if context.get('fabius_editor'):
+        return 'added in the 1797 edition'
+    if key=='citizen_of_america' and raw.startswith('TO HIS EXCELLENCY BENJAMIN FRANKLIN'):
+        context['letter_head']=False
+        return None
+    if key=='aristides' and (raw=='To GEORGE WASHINGTON, Esquire.' or raw.startswith('Not as a Tribute to the Worth')):
+        context['letter_head']=False
+        return None
+    if key=='gerry_replies' and raw.startswith("As the Connecticut Landholder's publications are dispersed"):
+        return 'cover note'
+    if raw=='Mans parturiens et ecce nascitur mus.':
+        return 'epigraph'
+    if raw.startswith('[') and raw.rstrip('.').endswith(('Ed.]', 'Ed.)]')):
+        return 'editor note (Ford)'
+    if FORD_PRINTER_RE.match(raw):
+        return 'printer note'
+    sigs = context.get('signatures', ())
+    if upper in FORD_SIGNATURES or upper in sigs:
+        if upper not in sigs:
+            raise ValueError(f'Signature {raw} does not belong to {state["work_id"]}')
+        context.update(signed=True, letter_head=False)
+        return 'author signature'
+    if not context.get('letter_head') and len(raw)<75 and any(c.isdigit() for c in raw) and (FORD_DATE_RE.fullmatch(raw) or re.fullmatch(r'[A-Z][a-z]+, (?:Oct|October|January)[^.]*\d{4}\.',raw)):
+        g9_dateline(state, context, raw)
+        return 'dateline (closing)'
+    if context.get('signed') and len(raw) < 60 and (FORD_DATE_RE.match(raw) or re.match(r'^[A-Z][a-z]+, [A-Z][a-z]+\.? \d', raw)):
+        g9_dateline(state, context, raw)
+        return 'dateline (closing)'
+    if profile == 'ford_pamphlets' and raw == 'Answer.' and 'center' in classes:
+        return 'structural heading'  # Iredell's "Answer." after each quoted objection
+    if raw in ('Your’s, &c.', 'To the Republican.', 'I am, sir, your very obedient servant,', 'Your humble servant,'):
+        return 'letter closing'
+    if element.name == 'table' and raw.rstrip().endswith('}'):
+        g9_dateline(state, context, raw.rstrip(' }'))
+        return 'dateline'
+    if context.get('letter_head'):
+        if FORD_MASTHEAD_RE.match(raw):
+            context['masthead'] = raw.rstrip('.')
+            return 'newspaper masthead'
+        if len(raw) < 60 and FORD_DATE_RE.match(raw) and any(ch.isdigit() for ch in raw) or re.fullmatch(r'[A-Z][a-z]+, (?:Oct|October|January)[^.]*\d{4}\.', raw):
+            g9_dateline(state, context, raw)
+            return 'dateline'
+        if raw.startswith(('For the ', 'From the ')) and len(raw) < 70:
+            return 'newspaper heading'
+        if re.fullmatch(r'Number [IVX]+\.', raw):
+            state['part'] = raw.rstrip('.')
+            return 'structural heading'
+        if FORD_SALUTATION_RE.match(raw) and len(raw) < 120:
+            return 'salutation'
+        if element.find_parent(class_='tei-quote') is not None or 'tei-quote' in classes:
+            return 'epigraph'
+        if context.pop('subtitle',False) and (raw.startswith(('Remarks on the objections','Continuation of Remarks','Observations on the Alterations','Observations on the New Federal Constitution')) or key=='american_citizen'):
+            state['section_title']=raw.rstrip('.')
+            return 'structural heading (subtitle)'
+        if profile == 'ford_pamphlets' and 'center' in classes and len(raw) < 400:
+            return 'title or heading line'
+        context['letter_head'] = False
+    return None
+
+
+def g9_note(profile, element, source_id, references, href, raw):
+    """'keep', or an exclusion reason, for a note in the Ford notes area."""
+    ids = anchor_ids(element)
+    if not any(href + '#' + ident in references for ident in ids):
+        return 'unselected note'
+    if profile == 'ford_essays':
+        return 'keep' if set(ids) & FORD_AUTHORIAL_NOTES['pg31891'] else 'editor note (Ford)'
+    number=int(re.search(r'Footnote_(\d+)',next(i for i in ids if re.search(r'Footnote_\d+',i)))[1])
+    if number in FORD_LATER_FABIUS_NOTES:
+        return 'added in the 1797 edition'
+    text = re.sub(r'^\S*\s*\d+\s*', '', raw).strip()
+    if text.startswith('[') and text.endswith(']'):
+        return 'editor note (Ford)'
+    if text.startswith('The candid Reader will suppose Mr. Wilson'):
+        return "editor note (1787 printer)"
+    return 'keep'
+
+
+def attribution_locator_note(profile, state):
+    if profile == 'federalist' and state.get('authorship'):
+        return ('printed as by Madison, with Hamilton' if state['authorship']=='joint'
+                else 'authorship disputed: Madison or Hamilton')
+    if profile in G9_PROFILES and state.get('authorship'):
+        if not state.get('division'):
+            raise ValueError(f'Attributed G9 work has no division: {state["work_id"]}')
+        return G9_ATTRIBUTION[state['work_id'].split(':',1)[1]][3]
+    return None
+# ----------------------------------- end G9 profiles -----------------------------------------
+
+
 def profile_heading(profile, element, state, context):
     """Interpret only the printed structures supported by each source edition."""
     text = inline_text(element)
@@ -923,6 +1373,8 @@ def profile_heading(profile, element, state, context):
         context['active'] = True
     if profile in G8_PROFILES:
         return g8_heading(profile, element, state, context, division)
+    if profile in G9_PROFILES:
+        return g9_heading(profile, element, state, context, division)
     if profile == 'walker' and context.get('garnet'):
         if upper == 'ADDRESS TO THE SLAVES OF THE U.S.':
             division()
@@ -1447,6 +1899,12 @@ def block_voice(profile: str, element: Tag, state: dict, text: str, context: dic
     if profile in G8_PROFILES and (element.find_parent('blockquote') is not None
                                  or text.startswith(('"', '“')) and double_quoted_share(text) >= 0.9):
         return 'quotation'
+    if profile in G9_PROFILES and state.get('work_id')=='pg47110:aristides' and text.startswith(('“Art. I, sect. 4.', 'Art. I, sec. 8, par. the last.')):
+        return 'quotation'
+    if profile in G9_PROFILES and (element.find_parent(class_='tei-quote') is not None
+                                 or 'tei-quote' in element.get('class', [])
+                                 or double_quoted_share(text) >= 0.9):
+        return 'quotation'
     if profile == 'walker':
         if element.find_parent('blockquote') is not None:
             return 'quotation'
@@ -1704,11 +2162,13 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
     if profile not in LEGACY_PROFILES | NEW_PROFILES:
         raise ValueError(f"Choose an explicit structural profile for {source_id}")
     creators, titles = book.get_metadata("DC", "creator"), book.get_metadata("DC", "title")
-    if not creators or not titles:
+    g9_source = source_id in G9_EXPECTED_PAIRS and PROFILES.get(source_id)==profile
+    if not titles or not creators and not g9_source:
         raise ValueError(f"Missing author/work metadata: {path}")
-    author, collection = clean(creators[0][0]), TITLE_OVERRIDES.get(source_id, clean(titles[0][0]))
+    author = clean(creators[0][0]) if creators else None  # G9: Ford is only a dc:contributor
+    collection = TITLE_OVERRIDES.get(source_id, clean(titles[0][0]))
     author = AUTHOR_OVERRIDES.get(source_id, author)
-    if source_id in {'pg1404', 'pg45205', 'pg48364'}:
+    if source_id in {'pg1404', 'pg45205', 'pg48364'} or g9_source:
         author = None  # only an explicit selected-paper/work boundary may supply it
     new = profile in NEW_PROFILES
     context = {"active": False, "base": None}
@@ -1732,9 +2192,22 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
     spinoza_markers, spinoza_last_note_owner = {}, None
     federalist_markers, federalist_note_labels = {}, {}
 
-    def exclude(reason, href, position, text):
-        locations.append({"reason": reason, "source_href": href,
-                          "source_block": position, "preview": clean(text)[:100]})
+    def exclude(reason, href, position, text, owner_metadata=None):
+        entry = {"reason": reason, "source_href": href,
+                 "source_block": position, "preview": clean(text)[:100]}
+        if profile in G9_PROFILES:
+            owner = owner_metadata or state
+            entry['work_id'] = owner['work_id']
+            if owner.get('division'):
+                entry['division'] = owner['division']
+            if (owner['work_id'].split(':', 1)[1] in G9_TITLES
+                    and (reason in G9_APPARATUS_REASONS or re.fullmatch(r'FINIS\.?', clean(text), re.I))):
+                unit = owner['work_id'], owner.get('division')
+                context.setdefault('g9_apparatus', {}).setdefault(unit, []).append({
+                    'kind': reason, 'text': clean(text),
+                    'source_href': href, 'source_block': position,
+                })
+        locations.append(entry)
 
     def drop_run_ins():
         # A run-in with no following paragraph to join is a stray heading; record it.
@@ -1750,9 +2223,9 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
 
     def make_doc(element, text, href, position, metadata, content_type="prose"):
         meta = dict(metadata)
-        if source_id in G8_EXPECTED_PAIRS:
+        if source_id in EXPECTED_PAIRS:
             pair = (meta['work_id'].split(':', 1)[1], meta.get('author'))
-            if pair not in G8_EXPECTED_PAIRS[source_id]:
+            if pair not in EXPECTED_PAIRS[source_id]:
                 raise ValueError(f'Unattributed/undeclared selected block at {href}:{position}: {pair}')
         identity = f"{meta['work_id']}:{href}:{position}"
         meta.update(block_id=meta["work_id"] + ":" + hashlib.sha256(identity.encode()).hexdigest()[:20],
@@ -1779,6 +2252,8 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
         soup = BeautifulSoup(item.get_content(), "html.parser")
         if profile == 'clarkson':
             clarkson_prepare(soup, context)
+        if profile in G9_PROFILES:
+            ford_prepare(soup, context, profile)
         for position, (kind, element) in enumerate(blocks(soup.body or soup), 1):
             raw = inline_text(element) if isinstance(element, Tag) else clean(str(element))
             upper = raw.upper()
@@ -1947,6 +2422,15 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
                 else:
                     exclude('unselected note', href, position, raw)
                 continue
+            if profile in G9_PROFILES and kind == 'note':
+                verdict = g9_note(profile, element, source_id, references, href, raw)
+                if verdict == 'keep':
+                    notes.append((element, href, position, None))
+                else:
+                    owner = next((references[href + '#' + ident] for ident in anchor_ids(element)
+                                  if href + '#' + ident in references), None)
+                    exclude(verdict, href, position, raw, owner.metadata if owner is not None else None)
+                continue
             if profile == 'federalist' and active:
                 if raw.startswith('PUBLIUS '):
                     context['federalist_notes'] = True
@@ -1968,6 +2452,11 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
             if profile in G8_PROFILES:
                 reason = g8_body(profile, element, state, context, raw)
                 active = context['active']
+                if reason:
+                    exclude(reason, href, position, raw)
+                    continue
+            if profile in G9_PROFILES:
+                reason = g9_body(profile, element, state, context, raw)
                 if reason:
                     exclude(reason, href, position, raw)
                     continue
@@ -2140,7 +2629,7 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
             if run_ins:
                 text = ' '.join([selected_text(e, profile) for e, _, _ in run_ins] + [text])
             label_path = tuple(state.get(k) for k in LOCATOR_FORMATS)
-            if profile in ('clifford', 'james') or source_id in G8_EXPECTED_PAIRS:
+            if profile in ('clifford', 'james') or source_id in EXPECTED_PAIRS:
                 label_path += (state['work_id'],)  # an essay is a work, so its paragraphs count from 1
             if new and label_path != last_label_path:
                 paragraph = 0
@@ -2148,9 +2637,7 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
             paragraph += 1
             meta = dict(state, paragraph=paragraph)
             meta["locator"] = locator(meta, paragraph)
-            if profile == 'federalist' and state.get('authorship'):
-                note = ('printed as by Madison, with Hamilton' if state['authorship'] == 'joint'
-                        else 'authorship disputed: Madison or Hamilton')
+            if note := attribution_locator_note(profile, state):
                 meta['locator'] = meta['locator'].replace(state['division'], f"{state['division']} ({note})", 1)
             if voice := block_voice(profile, element, state, text, context):
                 meta["voice"] = voice
@@ -2227,6 +2714,8 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
                 label = re.search(r'\d+', element.get_text())[0]  # the printed note number
             if profile == 'federalist':
                 label = str(federalist_note_labels[href, position])
+            if profile in G9_PROFILES:
+                label = re.search(r'\d+', next(i for i in ids if re.search(r'(?:note|Footnote)_\d+', i)))[0]
             owner_locator = owner.metadata['locator'].removeprefix(VOICE_PREFIXES.get(owner.metadata.get('voice'), ''))
             meta.update(locator=f"Note {label} to {owner_locator}",
                         reference_block_id=owner.metadata["block_id"])
@@ -2239,11 +2728,19 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
             raise ValueError(f"Unresolved selected notes: {[(h, p) for _, h, p, _ in pending]}")
         notes = pending
 
+    if profile in G9_PROFILES:
+        for doc in documents:
+            unit = doc.metadata['work_id'], doc.metadata.get('division')
+            if dates := context.get('g9_datelines', {}).get(unit):
+                doc.metadata['dateline'] = '; '.join(dates)
+            if apparatus := context.get('g9_apparatus', {}).get(unit):
+                doc.metadata['printed_apparatus'] = json.dumps(apparatus, ensure_ascii=False, sort_keys=True)
+
     if not documents:
         raise ValueError(f"No selected body text extracted from {path}")
-    if source_id in G8_EXPECTED_PAIRS:
+    if source_id in EXPECTED_PAIRS:
         pairs = {(d.metadata['work_id'].split(':', 1)[1], d.metadata['author']) for d in documents}
-        if pairs != G8_EXPECTED_PAIRS[source_id]:
+        if pairs != EXPECTED_PAIRS[source_id]:
             raise ValueError(f'Missing or undeclared work/author pairs for {source_id}: {pairs}')
     if profile == 'federalist' and context.get('papers') != set(range(1, 86)):
         raise ValueError('Federalist coverage is not exactly Nos. 1-85')

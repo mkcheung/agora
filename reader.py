@@ -7,10 +7,14 @@ from types import MappingProxyType
 from langchain_core.documents import Document
 
 from ingest import ROOT, WORKS
-from parsers import G8_TITLES, parse_epub
+from parsers import G8_TITLES, G9_TITLES, parse_epub
 
 # Only these new titles need speaker/section labels. Existing reader inputs stay identical.
 LABELLED_TRANSLATION_TITLES = frozenset(G8_TITLES[key] for key in ('federalist', 'debates'))
+LABELLED_TRANSLATION_TITLES |= frozenset(G9_TITLES[key] for key in (
+    'cassius', 'agrippa', 'landholder', 'maryland_landholder', 'cato', 'caesar',
+    'caution', 'plain_dealer', 'plebeian', 'federal_farmer', 'marcus',
+))
 
 
 @cache

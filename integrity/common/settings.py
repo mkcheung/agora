@@ -50,7 +50,7 @@ class Models(_M):
 
 
 class Build(_M):
-    default_count: int = 33
+    default_count: int = 56
     default_false_premise: int = 6
     max_attempts_per_slot: int = 3
     neighbor_exclusion: int = 1

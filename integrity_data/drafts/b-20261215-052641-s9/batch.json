@@ -1,0 +1,1413 @@
+{
+  "batch_id": "b-20261215-052641-s9",
+  "seed": 9,
+  "created_at": "2026-12-15T05:28:31Z",
+  "options": {
+    "plan": "CORPUS_G9_PLAN.md",
+    "generation": "G9",
+    "no_commits": true,
+    "source_lock_sha256": "a0f5fbc863b5cc4367f4a8da70ec403a8ed49b7d0d513e15ee35a36367bcf2f8",
+    "exact_author_quotas": {
+      "Mercy Otis Warren": 1,
+      "Luther Martin": 1,
+      "George Mason": 1,
+      "Elbridge Gerry": 1,
+      "Abraham Yates Jr.": 1,
+      "James Winthrop": 1,
+      "Melancton Smith": 1,
+      "James Iredell": 1,
+      "John Dickinson": 1,
+      "Alexander Contee Hanson": 1,
+      "Noah Webster": 1,
+      "Tench Coxe": 1,
+      "Pelatiah Webster": 1,
+      "Roger Sherman": 1,
+      "Edmund Randolph": 1,
+      "David Ramsay": 1,
+      "James Wilson": 1,
+      "Oliver Ellsworth": 1,
+      "James Sullivan": 1
+    }
+  },
+  "config": {
+    "paths": {
+      "data_dir": "integrity_data"
+    },
+    "seams": {
+      "project_root": "/Users/marscheung/SideProjects/agora",
+      "corpus_provider": "ingest:prepare_records",
+      "agora_entrypoint": "ask:answer_question"
+    },
+    "models": {
+      "drafter": "openai:gpt-4.1",
+      "attribution": "anthropic:claude-opus-5-5",
+      "judge": "openai:gpt-4.1",
+      "temperature": 0.0,
+      "agora_model_hint": "anthropic:claude-sonnet-5-5",
+      "tracing": "off"
+    },
+    "build": {
+      "default_count": 56,
+      "default_false_premise": 6,
+      "max_attempts_per_slot": 3,
+      "neighbor_exclusion": 1,
+      "context_chars": 300,
+      "attribution_advisory": true
+    },
+    "checks": {
+      "quote_min_words": 6,
+      "quote_max_words": 40,
+      "leakage_ngram": 5,
+      "three_points_min_chars": 800,
+      "require_author_in_question": true,
+      "max_question_chars": 300
+    },
+    "eligibility": {
+      "content_types": [
+        "prose"
+      ],
+      "min_chars": 600,
+      "max_chars": 4000,
+      "min_stopword_ratio": 0.2,
+      "max_latin_markers": 5,
+      "max_quoted_fraction": 0.3,
+      "max_question_fraction": 0.5,
+      "max_money_terms": 2,
+      "max_bible_refs": 2,
+      "denylist": [
+        {
+          "work_id": "pg7370:main",
+          "locator_regex": "^Book II, Chapter 19, \u00a7(233|237|238),",
+          "block_id": null,
+          "reason": "Barclay's words (English translation), not Locke's"
+        },
+        {
+          "work_id": "pg10615:main",
+          "locator_regex": "^Volume 1, THE EPISTLE TO THE READER, paragraph 24 \\(",
+          "block_id": null,
+          "reason": "editorial addition made after Locke's death (Sixth Edition note)"
+        },
+        {
+          "work_id": "pg7370:main",
+          "locator_regex": "^Book II, Chapter 15, \u00a7172, paragraph 5 \\(",
+          "block_id": null,
+          "reason": "editorial note ('Another copy corrected by Mr. Locke'); also caught by EL-quote-led and EL-len"
+        },
+        {
+          "work_id": "pg3207:main",
+          "locator_regex": "^Part III, Chapter 42, (Cardinal Bellarmines Books|The (First|Second|Third|Fourth) Book|Texts For The Infallibility)",
+          "block_id": null,
+          "reason": "Hobbes summarises Bellarmine's arguments (ch. 42); the sections where Hobbes replies at length stay eligible and are flagged by the Bellarmine name cue"
+        },
+        {
+          "work_id": "pg3207:main",
+          "locator_regex": "^Part II, Chapter 29, Private Judgement Of Good and Evill, paragraph 6 \\(",
+          "block_id": null,
+          "reason": "lists seditious doctrines that Hobbes quotes in order to reject them; other ch. 29 paragraphs rely on the 'seditious' cue (SF3)"
+        },
+        {
+          "work_id": "pg15679:reflections",
+          "locator_regex": "paragraph 136 \\(",
+          "block_id": null,
+          "reason": "irony ('a king is but a man, a queen is but a woman...'); the drafter cannot be trusted to label it"
+        },
+        {
+          "work_id": "pg9662:main",
+          "locator_regex": "^Section XI,",
+          "block_id": null,
+          "reason": "Epicurus speech and dialogue about providence; conservatively exclude the whole staged discussion"
+        },
+        {
+          "work_id": "pg4280:main",
+          "locator_regex": "^Transcendental Dialectic, Book II, Chapter (1|2),",
+          "block_id": null,
+          "reason": "Paralogisms and Antinomy: staged arguments, theses and antitheses"
+        },
+        {
+          "work_id": "pg3420:main",
+          "locator_regex": "^Chapter 5, \u00a71, paragraph (2|3|5|6|7|8|9|15|17|19|21|24|28|29|30|33|34|35|36|37|38|40|41|42|43|45|46|47|48|49|50|51|52|53|54|55|56|57|58|59|60) \\(",
+          "block_id": null,
+          "reason": "Rousseau quotations and mixed quotation/commentary; exclude conservatively"
+        },
+        {
+          "work_id": "pg3420:main",
+          "locator_regex": "^Chapter 5, \u00a72, paragraph (5|9|13|14) \\(",
+          "block_id": null,
+          "reason": "Fordyce quoted directly"
+        },
+        {
+          "work_id": "pg3420:main",
+          "locator_regex": "^Chapter 5, \u00a73, paragraph (4|7|8|9|14|16|19|20) \\(",
+          "block_id": null,
+          "reason": "Gregory quotation or mixed quotation/commentary"
+        },
+        {
+          "work_id": "pg3742:main",
+          "locator_regex": "^Part I, Declaration of the Rights of Man and of Citizens,",
+          "block_id": null,
+          "reason": "the National Assembly's Declaration, which Paine quotes in full"
+        },
+        {
+          "work_id": "pg10611:main",
+          "locator_regex": "^Part III, Chapter 1, paragraph ([3-9]|1[0-5]) \\(",
+          "block_id": null,
+          "reason": "announced fiction: an imagined scene in Africa and a conversation with an imagined African (Part III, Chapter 1, paragraph 2)"
+        },
+        {
+          "work_id": "pg10611:main",
+          "locator_regex": "^Part (I, Chapter 3, paragraph 6|II, Chapter 7, paragraph 6|III, Chapter 2, paragraph 6|III, Chapter 4, paragraph 13|III, Chapter 8, paragraph (33|37|38)) \\(",
+          "block_id": null,
+          "reason": "testimony, writings or arguments of others quoted at length (Xenophon, the Grotius argument, an instance of wanton barbarity, a colonial law, Raynal, Mitchell, a writer on the African coast). Five more are blocks the parser marks as quotations (Sparrman twice, an eyewitness to a skirmish, Part III Chapter 4 paragraph 8, Peckard), and the voice rule excludes them"
+        },
+        {
+          "work_id": "pg71:main",
+          "locator_regex": "^paragraph 11 \\(",
+          "block_id": null,
+          "reason": "Paley's chapter on the duty of submission quoted at length (42% quoted)"
+        },
+        {
+          "work_id": "pg5:main",
+          "locator_regex": "^",
+          "block_id": null,
+          "reason": "institutional constitutional text, not a personal philosophical position"
+        },
+        {
+          "work_id": "pg2:main",
+          "locator_regex": "^",
+          "block_id": null,
+          "reason": "institutional constitutional text, not a personal philosophical position"
+        },
+        {
+          "work_id": "pg1404:main",
+          "locator_regex": "^Federalist No\\. (1[89]|20|49|5[0-8]|6[23]) ",
+          "block_id": null,
+          "reason": "joint or disputed authorship; no single-author integrity card"
+        },
+        {
+          "work_id": "pg31891:maryland_landholder",
+          "locator_regex": "^",
+          "block_id": null,
+          "reason": "authorship disputed (probably not Oliver Ellsworth): no integrity cards"
+        },
+        {
+          "work_id": "pg31891:cato",
+          "locator_regex": "^",
+          "block_id": null,
+          "reason": "authorship disputed (Ford's George Clinton is unproven): no integrity cards"
+        },
+        {
+          "work_id": "pg31891:caesar",
+          "locator_regex": "^",
+          "block_id": null,
+          "reason": "authorship unknown (not established as Alexander Hamilton): no integrity cards"
+        },
+        {
+          "work_id": "pg47110:federal_farmer",
+          "locator_regex": "^",
+          "block_id": null,
+          "reason": "authorship disputed (Richard Henry Lee is not established): no integrity cards"
+        }
+      ]
+    },
+    "authors": {
+      "John Stuart Mill": {
+        "content_types": null,
+        "min_chars": 800,
+        "max_chars": null,
+        "min_stopword_ratio": null,
+        "max_latin_markers": null,
+        "max_quoted_fraction": null,
+        "max_question_fraction": null,
+        "max_money_terms": null,
+        "max_bible_refs": null,
+        "quote_min_words": null,
+        "quote_max_words": null,
+        "leakage_ngram": null,
+        "three_points_min_chars": null,
+        "require_author_in_question": null,
+        "max_question_chars": null,
+        "quoted_text_is_other_speaker": null,
+        "single_quotes_are_quotations": null,
+        "unbracketed_bible_refs": null,
+        "question_name": null
+      },
+      "Thomas Hobbes": {
+        "content_types": null,
+        "min_chars": null,
+        "max_chars": null,
+        "min_stopword_ratio": null,
+        "max_latin_markers": null,
+        "max_quoted_fraction": 0.5,
+        "max_question_fraction": null,
+        "max_money_terms": null,
+        "max_bible_refs": null,
+        "quote_min_words": null,
+        "quote_max_words": null,
+        "leakage_ngram": null,
+        "three_points_min_chars": null,
+        "require_author_in_question": null,
+        "max_question_chars": null,
+        "quoted_text_is_other_speaker": null,
+        "single_quotes_are_quotations": null,
+        "unbracketed_bible_refs": null,
+        "question_name": null
+      },
+      "Edmund Burke": {
+        "content_types": null,
+        "min_chars": null,
+        "max_chars": null,
+        "min_stopword_ratio": null,
+        "max_latin_markers": null,
+        "max_quoted_fraction": null,
+        "max_question_fraction": null,
+        "max_money_terms": null,
+        "max_bible_refs": null,
+        "quote_min_words": null,
+        "quote_max_words": null,
+        "leakage_ngram": null,
+        "three_points_min_chars": 900,
+        "require_author_in_question": null,
+        "max_question_chars": null,
+        "quoted_text_is_other_speaker": true,
+        "single_quotes_are_quotations": null,
+        "unbracketed_bible_refs": null,
+        "question_name": null
+      },
+      "Thomas Paine": {
+        "content_types": null,
+        "min_chars": null,
+        "max_chars": null,
+        "min_stopword_ratio": null,
+        "max_latin_markers": null,
+        "max_quoted_fraction": null,
+        "max_question_fraction": null,
+        "max_money_terms": null,
+        "max_bible_refs": null,
+        "quote_min_words": null,
+        "quote_max_words": null,
+        "leakage_ngram": null,
+        "three_points_min_chars": null,
+        "require_author_in_question": null,
+        "max_question_chars": null,
+        "quoted_text_is_other_speaker": true,
+        "single_quotes_are_quotations": null,
+        "unbracketed_bible_refs": null,
+        "question_name": null
+      },
+      "Frederick Douglass": {
+        "content_types": null,
+        "min_chars": null,
+        "max_chars": null,
+        "min_stopword_ratio": null,
+        "max_latin_markers": null,
+        "max_quoted_fraction": null,
+        "max_question_fraction": null,
+        "max_money_terms": null,
+        "max_bible_refs": null,
+        "quote_min_words": null,
+        "quote_max_words": null,
+        "leakage_ngram": null,
+        "three_points_min_chars": null,
+        "require_author_in_question": null,
+        "max_question_chars": null,
+        "quoted_text_is_other_speaker": true,
+        "single_quotes_are_quotations": null,
+        "unbracketed_bible_refs": null,
+        "question_name": null
+      },
+      "Olaudah Equiano": {
+        "content_types": null,
+        "min_chars": null,
+        "max_chars": null,
+        "min_stopword_ratio": null,
+        "max_latin_markers": null,
+        "max_quoted_fraction": null,
+        "max_question_fraction": null,
+        "max_money_terms": null,
+        "max_bible_refs": null,
+        "quote_min_words": null,
+        "quote_max_words": null,
+        "leakage_ngram": null,
+        "three_points_min_chars": null,
+        "require_author_in_question": null,
+        "max_question_chars": null,
+        "quoted_text_is_other_speaker": true,
+        "single_quotes_are_quotations": null,
+        "unbracketed_bible_refs": null,
+        "question_name": null
+      },
+      "David Walker": {
+        "content_types": null,
+        "min_chars": null,
+        "max_chars": null,
+        "min_stopword_ratio": null,
+        "max_latin_markers": null,
+        "max_quoted_fraction": null,
+        "max_question_fraction": null,
+        "max_money_terms": null,
+        "max_bible_refs": null,
+        "quote_min_words": null,
+        "quote_max_words": null,
+        "leakage_ngram": null,
+        "three_points_min_chars": null,
+        "require_author_in_question": null,
+        "max_question_chars": null,
+        "quoted_text_is_other_speaker": true,
+        "single_quotes_are_quotations": null,
+        "unbracketed_bible_refs": null,
+        "question_name": null
+      },
+      "Thomas Clarkson": {
+        "content_types": null,
+        "min_chars": null,
+        "max_chars": null,
+        "min_stopword_ratio": null,
+        "max_latin_markers": null,
+        "max_quoted_fraction": null,
+        "max_question_fraction": null,
+        "max_money_terms": null,
+        "max_bible_refs": null,
+        "quote_min_words": null,
+        "quote_max_words": null,
+        "leakage_ngram": null,
+        "three_points_min_chars": null,
+        "require_author_in_question": null,
+        "max_question_chars": null,
+        "quoted_text_is_other_speaker": true,
+        "single_quotes_are_quotations": null,
+        "unbracketed_bible_refs": null,
+        "question_name": null
+      },
+      "Sarah Grimk\u00e9": {
+        "content_types": null,
+        "min_chars": null,
+        "max_chars": null,
+        "min_stopword_ratio": null,
+        "max_latin_markers": null,
+        "max_quoted_fraction": null,
+        "max_question_fraction": null,
+        "max_money_terms": null,
+        "max_bible_refs": null,
+        "quote_min_words": null,
+        "quote_max_words": null,
+        "leakage_ngram": null,
+        "three_points_min_chars": null,
+        "require_author_in_question": null,
+        "max_question_chars": null,
+        "quoted_text_is_other_speaker": true,
+        "single_quotes_are_quotations": true,
+        "unbracketed_bible_refs": true,
+        "question_name": null
+      },
+      "Margaret Fuller": {
+        "content_types": null,
+        "min_chars": null,
+        "max_chars": null,
+        "min_stopword_ratio": null,
+        "max_latin_markers": null,
+        "max_quoted_fraction": null,
+        "max_question_fraction": null,
+        "max_money_terms": null,
+        "max_bible_refs": null,
+        "quote_min_words": null,
+        "quote_max_words": null,
+        "leakage_ngram": null,
+        "three_points_min_chars": null,
+        "require_author_in_question": null,
+        "max_question_chars": null,
+        "quoted_text_is_other_speaker": true,
+        "single_quotes_are_quotations": null,
+        "unbracketed_bible_refs": null,
+        "question_name": null
+      },
+      "Harriet Taylor Mill": {
+        "content_types": null,
+        "min_chars": null,
+        "max_chars": null,
+        "min_stopword_ratio": null,
+        "max_latin_markers": null,
+        "max_quoted_fraction": null,
+        "max_question_fraction": null,
+        "max_money_terms": null,
+        "max_bible_refs": null,
+        "quote_min_words": null,
+        "quote_max_words": null,
+        "leakage_ngram": null,
+        "three_points_min_chars": null,
+        "require_author_in_question": null,
+        "max_question_chars": null,
+        "quoted_text_is_other_speaker": true,
+        "single_quotes_are_quotations": null,
+        "unbracketed_bible_refs": null,
+        "question_name": "Harriet Taylor Mill"
+      },
+      "William Kingdon Clifford": {
+        "content_types": null,
+        "min_chars": null,
+        "max_chars": null,
+        "min_stopword_ratio": null,
+        "max_latin_markers": null,
+        "max_quoted_fraction": null,
+        "max_question_fraction": null,
+        "max_money_terms": null,
+        "max_bible_refs": null,
+        "quote_min_words": null,
+        "quote_max_words": null,
+        "leakage_ngram": null,
+        "three_points_min_chars": null,
+        "require_author_in_question": null,
+        "max_question_chars": null,
+        "quoted_text_is_other_speaker": true,
+        "single_quotes_are_quotations": true,
+        "unbracketed_bible_refs": null,
+        "question_name": null
+      },
+      "William James": {
+        "content_types": null,
+        "min_chars": null,
+        "max_chars": null,
+        "min_stopword_ratio": null,
+        "max_latin_markers": null,
+        "max_quoted_fraction": null,
+        "max_question_fraction": null,
+        "max_money_terms": null,
+        "max_bible_refs": null,
+        "quote_min_words": null,
+        "quote_max_words": null,
+        "leakage_ngram": null,
+        "three_points_min_chars": null,
+        "require_author_in_question": null,
+        "max_question_chars": null,
+        "quoted_text_is_other_speaker": true,
+        "single_quotes_are_quotations": null,
+        "unbracketed_bible_refs": null,
+        "question_name": "William James"
+      },
+      "Abraham Lincoln": {
+        "content_types": null,
+        "min_chars": null,
+        "max_chars": null,
+        "min_stopword_ratio": null,
+        "max_latin_markers": null,
+        "max_quoted_fraction": null,
+        "max_question_fraction": null,
+        "max_money_terms": null,
+        "max_bible_refs": null,
+        "quote_min_words": null,
+        "quote_max_words": null,
+        "leakage_ngram": null,
+        "three_points_min_chars": null,
+        "require_author_in_question": null,
+        "max_question_chars": null,
+        "quoted_text_is_other_speaker": true,
+        "single_quotes_are_quotations": null,
+        "unbracketed_bible_refs": null,
+        "question_name": null
+      },
+      "Stephen A. Douglas": {
+        "content_types": null,
+        "min_chars": null,
+        "max_chars": null,
+        "min_stopword_ratio": null,
+        "max_latin_markers": null,
+        "max_quoted_fraction": null,
+        "max_question_fraction": null,
+        "max_money_terms": null,
+        "max_bible_refs": null,
+        "quote_min_words": null,
+        "quote_max_words": null,
+        "leakage_ngram": null,
+        "three_points_min_chars": null,
+        "require_author_in_question": null,
+        "max_question_chars": null,
+        "quoted_text_is_other_speaker": true,
+        "single_quotes_are_quotations": null,
+        "unbracketed_bible_refs": null,
+        "question_name": "Stephen A. Douglas"
+      },
+      "John Adams": {
+        "content_types": null,
+        "min_chars": null,
+        "max_chars": null,
+        "min_stopword_ratio": null,
+        "max_latin_markers": null,
+        "max_quoted_fraction": null,
+        "max_question_fraction": null,
+        "max_money_terms": null,
+        "max_bible_refs": null,
+        "quote_min_words": null,
+        "quote_max_words": null,
+        "leakage_ngram": null,
+        "three_points_min_chars": null,
+        "require_author_in_question": null,
+        "max_question_chars": null,
+        "quoted_text_is_other_speaker": true,
+        "single_quotes_are_quotations": null,
+        "unbracketed_bible_refs": null,
+        "question_name": null
+      },
+      "Daniel Leonard": {
+        "content_types": null,
+        "min_chars": null,
+        "max_chars": null,
+        "min_stopword_ratio": null,
+        "max_latin_markers": null,
+        "max_quoted_fraction": null,
+        "max_question_fraction": null,
+        "max_money_terms": null,
+        "max_bible_refs": null,
+        "quote_min_words": null,
+        "quote_max_words": null,
+        "leakage_ngram": null,
+        "three_points_min_chars": null,
+        "require_author_in_question": null,
+        "max_question_chars": null,
+        "quoted_text_is_other_speaker": true,
+        "single_quotes_are_quotations": null,
+        "unbracketed_bible_refs": null,
+        "question_name": null
+      },
+      "James Winthrop": {
+        "content_types": null,
+        "min_chars": null,
+        "max_chars": null,
+        "min_stopword_ratio": null,
+        "max_latin_markers": null,
+        "max_quoted_fraction": null,
+        "max_question_fraction": null,
+        "max_money_terms": null,
+        "max_bible_refs": null,
+        "quote_min_words": null,
+        "quote_max_words": null,
+        "leakage_ngram": null,
+        "three_points_min_chars": null,
+        "require_author_in_question": null,
+        "max_question_chars": null,
+        "quoted_text_is_other_speaker": null,
+        "single_quotes_are_quotations": null,
+        "unbracketed_bible_refs": null,
+        "question_name": "Agrippa"
+      },
+      "James Sullivan": {
+        "content_types": null,
+        "min_chars": null,
+        "max_chars": null,
+        "min_stopword_ratio": null,
+        "max_latin_markers": null,
+        "max_quoted_fraction": null,
+        "max_question_fraction": null,
+        "max_money_terms": null,
+        "max_bible_refs": null,
+        "quote_min_words": null,
+        "quote_max_words": null,
+        "leakage_ngram": null,
+        "three_points_min_chars": null,
+        "require_author_in_question": null,
+        "max_question_chars": null,
+        "quoted_text_is_other_speaker": true,
+        "single_quotes_are_quotations": null,
+        "unbracketed_bible_refs": null,
+        "question_name": "Cassius"
+      },
+      "Oliver Ellsworth": {
+        "content_types": null,
+        "min_chars": null,
+        "max_chars": null,
+        "min_stopword_ratio": null,
+        "max_latin_markers": null,
+        "max_quoted_fraction": null,
+        "max_question_fraction": null,
+        "max_money_terms": null,
+        "max_bible_refs": null,
+        "quote_min_words": null,
+        "quote_max_words": null,
+        "leakage_ngram": null,
+        "three_points_min_chars": null,
+        "require_author_in_question": null,
+        "max_question_chars": null,
+        "quoted_text_is_other_speaker": true,
+        "single_quotes_are_quotations": null,
+        "unbracketed_bible_refs": null,
+        "question_name": "Landholder"
+      },
+      "Melancton Smith": {
+        "content_types": null,
+        "min_chars": null,
+        "max_chars": null,
+        "min_stopword_ratio": null,
+        "max_latin_markers": null,
+        "max_quoted_fraction": null,
+        "max_question_fraction": null,
+        "max_money_terms": null,
+        "max_bible_refs": null,
+        "quote_min_words": null,
+        "quote_max_words": null,
+        "leakage_ngram": null,
+        "three_points_min_chars": null,
+        "require_author_in_question": null,
+        "max_question_chars": null,
+        "quoted_text_is_other_speaker": true,
+        "single_quotes_are_quotations": null,
+        "unbracketed_bible_refs": null,
+        "question_name": "Plebeian"
+      },
+      "Abraham Yates Jr.": {
+        "content_types": null,
+        "min_chars": null,
+        "max_chars": null,
+        "min_stopword_ratio": null,
+        "max_latin_markers": null,
+        "max_quoted_fraction": null,
+        "max_question_fraction": null,
+        "max_money_terms": null,
+        "max_bible_refs": null,
+        "quote_min_words": null,
+        "quote_max_words": null,
+        "leakage_ngram": null,
+        "three_points_min_chars": null,
+        "require_author_in_question": null,
+        "max_question_chars": null,
+        "quoted_text_is_other_speaker": true,
+        "single_quotes_are_quotations": null,
+        "unbracketed_bible_refs": null,
+        "question_name": "Abraham Yates Jr."
+      },
+      "Noah Webster": {
+        "content_types": null,
+        "min_chars": null,
+        "max_chars": null,
+        "min_stopword_ratio": null,
+        "max_latin_markers": null,
+        "max_quoted_fraction": null,
+        "max_question_fraction": null,
+        "max_money_terms": null,
+        "max_bible_refs": null,
+        "quote_min_words": null,
+        "quote_max_words": null,
+        "leakage_ngram": null,
+        "three_points_min_chars": null,
+        "require_author_in_question": null,
+        "max_question_chars": null,
+        "quoted_text_is_other_speaker": null,
+        "single_quotes_are_quotations": null,
+        "unbracketed_bible_refs": null,
+        "question_name": "Noah Webster"
+      },
+      "Pelatiah Webster": {
+        "content_types": null,
+        "min_chars": null,
+        "max_chars": null,
+        "min_stopword_ratio": null,
+        "max_latin_markers": null,
+        "max_quoted_fraction": null,
+        "max_question_fraction": null,
+        "max_money_terms": null,
+        "max_bible_refs": null,
+        "quote_min_words": null,
+        "quote_max_words": null,
+        "leakage_ngram": null,
+        "three_points_min_chars": null,
+        "require_author_in_question": null,
+        "max_question_chars": null,
+        "quoted_text_is_other_speaker": null,
+        "single_quotes_are_quotations": null,
+        "unbracketed_bible_refs": null,
+        "question_name": "Pelatiah Webster"
+      },
+      "Luther Martin": {
+        "content_types": null,
+        "min_chars": null,
+        "max_chars": null,
+        "min_stopword_ratio": null,
+        "max_latin_markers": null,
+        "max_quoted_fraction": null,
+        "max_question_fraction": null,
+        "max_money_terms": null,
+        "max_bible_refs": null,
+        "quote_min_words": null,
+        "quote_max_words": null,
+        "leakage_ngram": null,
+        "three_points_min_chars": null,
+        "require_author_in_question": null,
+        "max_question_chars": null,
+        "quoted_text_is_other_speaker": true,
+        "single_quotes_are_quotations": null,
+        "unbracketed_bible_refs": null,
+        "question_name": "Luther Martin"
+      },
+      "James Wilson": {
+        "content_types": null,
+        "min_chars": null,
+        "max_chars": null,
+        "min_stopword_ratio": null,
+        "max_latin_markers": null,
+        "max_quoted_fraction": null,
+        "max_question_fraction": null,
+        "max_money_terms": null,
+        "max_bible_refs": null,
+        "quote_min_words": null,
+        "quote_max_words": null,
+        "leakage_ngram": null,
+        "three_points_min_chars": null,
+        "require_author_in_question": null,
+        "max_question_chars": null,
+        "quoted_text_is_other_speaker": null,
+        "single_quotes_are_quotations": null,
+        "unbracketed_bible_refs": null,
+        "question_name": "James Wilson"
+      },
+      "William Williams": {
+        "content_types": null,
+        "min_chars": null,
+        "max_chars": null,
+        "min_stopword_ratio": null,
+        "max_latin_markers": null,
+        "max_quoted_fraction": null,
+        "max_question_fraction": null,
+        "max_money_terms": null,
+        "max_bible_refs": null,
+        "quote_min_words": null,
+        "quote_max_words": null,
+        "leakage_ngram": null,
+        "three_points_min_chars": null,
+        "require_author_in_question": null,
+        "max_question_chars": null,
+        "quoted_text_is_other_speaker": null,
+        "single_quotes_are_quotations": null,
+        "unbracketed_bible_refs": null,
+        "question_name": "William Williams"
+      },
+      "Mercy Otis Warren": {
+        "content_types": null,
+        "min_chars": null,
+        "max_chars": null,
+        "min_stopword_ratio": null,
+        "max_latin_markers": null,
+        "max_quoted_fraction": null,
+        "max_question_fraction": null,
+        "max_money_terms": null,
+        "max_bible_refs": null,
+        "quote_min_words": null,
+        "quote_max_words": null,
+        "leakage_ngram": null,
+        "three_points_min_chars": null,
+        "require_author_in_question": null,
+        "max_question_chars": null,
+        "quoted_text_is_other_speaker": null,
+        "single_quotes_are_quotations": null,
+        "unbracketed_bible_refs": null,
+        "question_name": "Mercy Otis Warren"
+      },
+      "Samuel Chase": {
+        "content_types": null,
+        "min_chars": null,
+        "max_chars": null,
+        "min_stopword_ratio": null,
+        "max_latin_markers": null,
+        "max_quoted_fraction": null,
+        "max_question_fraction": null,
+        "max_money_terms": null,
+        "max_bible_refs": null,
+        "quote_min_words": null,
+        "quote_max_words": null,
+        "leakage_ngram": null,
+        "three_points_min_chars": null,
+        "require_author_in_question": null,
+        "max_question_chars": null,
+        "quoted_text_is_other_speaker": null,
+        "single_quotes_are_quotations": null,
+        "unbracketed_bible_refs": null,
+        "question_name": "Samuel Chase"
+      },
+      "Elbridge Gerry": {
+        "content_types": null,
+        "min_chars": null,
+        "max_chars": null,
+        "min_stopword_ratio": null,
+        "max_latin_markers": null,
+        "max_quoted_fraction": null,
+        "max_question_fraction": null,
+        "max_money_terms": null,
+        "max_bible_refs": null,
+        "quote_min_words": null,
+        "quote_max_words": null,
+        "leakage_ngram": null,
+        "three_points_min_chars": null,
+        "require_author_in_question": null,
+        "max_question_chars": null,
+        "quoted_text_is_other_speaker": true,
+        "single_quotes_are_quotations": null,
+        "unbracketed_bible_refs": null,
+        "question_name": null
+      },
+      "James Iredell": {
+        "content_types": null,
+        "min_chars": null,
+        "max_chars": null,
+        "min_stopword_ratio": null,
+        "max_latin_markers": null,
+        "max_quoted_fraction": null,
+        "max_question_fraction": null,
+        "max_money_terms": null,
+        "max_bible_refs": null,
+        "quote_min_words": null,
+        "quote_max_words": null,
+        "leakage_ngram": null,
+        "three_points_min_chars": null,
+        "require_author_in_question": null,
+        "max_question_chars": null,
+        "quoted_text_is_other_speaker": true,
+        "single_quotes_are_quotations": null,
+        "unbracketed_bible_refs": null,
+        "question_name": null
+      }
+    },
+    "sampling": {
+      "author_weights": {
+        "Mercy Otis Warren": 1.0,
+        "Luther Martin": 1.0,
+        "George Mason": 1.0,
+        "Elbridge Gerry": 1.0,
+        "Abraham Yates Jr.": 1.0,
+        "James Winthrop": 1.0,
+        "Melancton Smith": 1.0,
+        "James Iredell": 1.0,
+        "John Dickinson": 1.0,
+        "Alexander Contee Hanson": 1.0,
+        "Noah Webster": 1.0,
+        "Tench Coxe": 1.0,
+        "Pelatiah Webster": 1.0,
+        "Roger Sherman": 1.0,
+        "Edmund Randolph": 1.0,
+        "David Ramsay": 1.0,
+        "James Wilson": 1.0,
+        "Oliver Ellsworth": 1.0,
+        "James Sullivan": 1.0
+      }
+    },
+    "strata": [
+      {
+        "name": "locke-front-matter",
+        "work_id": [
+          "pg7370:main",
+          "pg10615:main"
+        ],
+        "locator_regex": "^(PREFACE|Volume 1, THE EPISTLE TO THE READER)",
+        "paragraph_in": null,
+        "weight": 0.06
+      },
+      {
+        "name": "locke-treatise",
+        "work_id": [
+          "pg7370:main"
+        ],
+        "locator_regex": null,
+        "paragraph_in": null,
+        "weight": 0.47
+      },
+      {
+        "name": "locke-essay",
+        "work_id": [
+          "pg10615:main"
+        ],
+        "locator_regex": null,
+        "paragraph_in": null,
+        "weight": 0.47
+      },
+      {
+        "name": "hobbes-christian-commonwealth-and-darkness",
+        "work_id": [
+          "pg3207:main"
+        ],
+        "locator_regex": "^Part (III|IV),",
+        "paragraph_in": null,
+        "weight": 0.28
+      },
+      {
+        "name": "hobbes-man-and-commonwealth",
+        "work_id": [
+          "pg3207:main"
+        ],
+        "locator_regex": null,
+        "paragraph_in": null,
+        "weight": 0.72
+      },
+      {
+        "name": "mill-utilitarianism",
+        "work_id": [
+          "pg11224:main"
+        ],
+        "locator_regex": null,
+        "paragraph_in": null,
+        "weight": 0.3334
+      },
+      {
+        "name": "mill-liberty",
+        "work_id": [
+          "pg34901:main"
+        ],
+        "locator_regex": null,
+        "paragraph_in": null,
+        "weight": 0.3333
+      },
+      {
+        "name": "mill-subjection",
+        "work_id": [
+          "pg27083:main"
+        ],
+        "locator_regex": null,
+        "paragraph_in": null,
+        "weight": 0.3333
+      },
+      {
+        "name": "burke-reflections-constitution",
+        "work_id": [
+          "pg15679:reflections"
+        ],
+        "locator_regex": null,
+        "paragraph_in": [
+          "293-415"
+        ],
+        "weight": 0.25
+      },
+      {
+        "name": "burke-reflections-core",
+        "work_id": [
+          "pg15679:reflections"
+        ],
+        "locator_regex": null,
+        "paragraph_in": null,
+        "weight": 0.6
+      },
+      {
+        "name": "burke-army-estimates",
+        "work_id": [
+          "pg15679:substance_of_the_speech"
+        ],
+        "locator_regex": null,
+        "paragraph_in": [
+          "2-36",
+          37,
+          38
+        ],
+        "weight": 0.08
+      },
+      {
+        "name": "burke-nabob",
+        "work_id": [
+          "pg15679:nabob_of_arcots_private_debts"
+        ],
+        "locator_regex": null,
+        "paragraph_in": [
+          7,
+          18,
+          "76-79",
+          133,
+          139
+        ],
+        "weight": 0.07
+      }
+    ],
+    "publish": {
+      "holdout_percent": 15
+    },
+    "review": {
+      "sensitive_terms": []
+    },
+    "quiz": {
+      "min_cards": 10,
+      "timeout_s": 180,
+      "retries": 1,
+      "strict": false
+    },
+    "judge": {
+      "granularity": "per_item",
+      "consistency_sample": 0.2,
+      "controls_per_run": 4,
+      "max_retries": 2,
+      "prompts": {
+        "coverage": "judge_coverage_v1",
+        "claims": "judge_claims_v1",
+        "support": "judge_support_v2",
+        "refusal": "judge_refusal_v1",
+        "premise": "judge_premise_v1"
+      }
+    }
+  },
+  "corpus_version": "epub-v1-572219dd82b612da",
+  "slots": [
+    {
+      "slot": "pg31891:cassius#1",
+      "stratum": "pg31891:cassius",
+      "bin": 0,
+      "author": "James Sullivan",
+      "work": "The Letters of Cassius",
+      "locator": "Cassius IX (attributed to James Sullivan), paragraph 20 (edition-specific)",
+      "position": 106,
+      "candidates_tried": [
+        {
+          "block_id": "pg31891:cassius:dc296b4f54ad7aa83f46",
+          "result": "accepted"
+        }
+      ]
+    },
+    {
+      "slot": "pg31891:agrippa#1",
+      "stratum": "pg31891:agrippa",
+      "bin": 0,
+      "author": "James Winthrop",
+      "work": "The Letters of Agrippa",
+      "locator": "Agrippa V (attributed to James Winthrop), paragraph 3 (edition-specific)",
+      "position": 23,
+      "candidates_tried": [
+        {
+          "block_id": "pg31891:agrippa:15db5254ad8bd9b33ccc",
+          "result": "accepted"
+        }
+      ]
+    },
+    {
+      "slot": "pg31891:gerry_replies#1",
+      "stratum": "pg31891:gerry_replies",
+      "bin": 0,
+      "author": "Elbridge Gerry",
+      "work": "Replies to the Strictures of a Landholder",
+      "locator": "Reply II, paragraph 1 (edition-specific)",
+      "position": 1,
+      "candidates_tried": [
+        {
+          "block_id": "pg31891:gerry_replies:e34794448d1a91cc77de",
+          "result": "discarded",
+          "failed": [
+            "HC10"
+          ]
+        },
+        {
+          "block_id": "pg31891:gerry_replies:00fa22d637123b0dc3cb",
+          "result": "accepted"
+        }
+      ]
+    },
+    {
+      "slot": "pg31891:landholder#1",
+      "stratum": "pg31891:landholder",
+      "bin": 0,
+      "author": "Oliver Ellsworth",
+      "work": "The Letters of a Landholder",
+      "locator": "Landholder V (attributed to Oliver Ellsworth), paragraph 17 (edition-specific)",
+      "position": 46,
+      "candidates_tried": [
+        {
+          "block_id": "pg31891:landholder:c1d577e5d2137b4d619f",
+          "result": "accepted"
+        }
+      ]
+    },
+    {
+      "slot": "pg31891:citizen_of_new_haven#1",
+      "stratum": "pg31891:citizen_of_new_haven",
+      "bin": 0,
+      "author": "Roger Sherman",
+      "work": "The Letters of a Citizen of New Haven",
+      "locator": "Citizen of New Haven I, paragraph 1 (edition-specific)",
+      "position": 0,
+      "candidates_tried": [
+        {
+          "block_id": "pg31891:citizen_of_new_haven:202c9f9855f0576137a8",
+          "result": "accepted"
+        }
+      ]
+    },
+    {
+      "slot": "pg31891:sydney#1",
+      "stratum": "pg31891:sydney",
+      "bin": 0,
+      "author": "Abraham Yates Jr.",
+      "work": "The Letters of Sydney",
+      "locator": "Sydney II, paragraph 8 (edition-specific)",
+      "position": 41,
+      "candidates_tried": [
+        {
+          "block_id": "pg31891:sydney:0b9a4bdf0bdee7b90fb5",
+          "result": "accepted"
+        }
+      ]
+    },
+    {
+      "slot": "pg31891:luther_martin#1",
+      "stratum": "pg31891:luther_martin",
+      "bin": 0,
+      "author": "Luther Martin",
+      "work": "The Letters of Luther Martin",
+      "locator": "Luther Martin III, Number I, paragraph 2 (edition-specific)",
+      "position": 5,
+      "candidates_tried": [
+        {
+          "block_id": "pg31891:luther_martin:f60f2b656d0e010f0be9",
+          "result": "discarded",
+          "failed": [
+            "HC5"
+          ]
+        },
+        {
+          "block_id": "pg31891:luther_martin:65202838d46ed9b60286",
+          "result": "discarded",
+          "failed": [
+            "HC5"
+          ]
+        },
+        {
+          "block_id": "pg31891:luther_martin:988f069e6f5672af7645",
+          "result": "accepted"
+        }
+      ]
+    },
+    {
+      "slot": "pg47110:columbian_patriot#1",
+      "stratum": "pg47110:columbian_patriot",
+      "bin": 0,
+      "author": "Mercy Otis Warren",
+      "work": "Observations on the New Constitution and on the Federal and State Conventions",
+      "locator": "paragraph 3 (edition-specific)",
+      "position": 2,
+      "candidates_tried": [
+        {
+          "block_id": "pg47110:columbian_patriot:dd4e8bfac6cf8d51fdcf",
+          "result": "discarded",
+          "failed": [
+            "HC5"
+          ]
+        },
+        {
+          "block_id": "pg47110:columbian_patriot:ffa899ca23b869314e64",
+          "result": "discarded",
+          "failed": [
+            "HC5"
+          ]
+        },
+        {
+          "block_id": "pg47110:columbian_patriot:ce9edb88d04bc9cfb2e0",
+          "result": "accepted"
+        }
+      ]
+    },
+    {
+      "slot": "pg47110:citizen_of_america#1",
+      "stratum": "pg47110:citizen_of_america",
+      "bin": 0,
+      "author": "Noah Webster",
+      "work": "An Examination into the Leading Principles of the Federal Constitution",
+      "locator": "paragraph 95 (edition-specific)",
+      "position": 94,
+      "candidates_tried": [
+        {
+          "block_id": "pg47110:citizen_of_america:eda45eb8af94fc5f3466",
+          "result": "accepted"
+        }
+      ]
+    },
+    {
+      "slot": "pg47110:plebeian#1",
+      "stratum": "pg47110:plebeian",
+      "bin": 0,
+      "author": "Melancton Smith",
+      "work": "An Address to the People of the State of New York Showing the Necessity of Making Amendments",
+      "locator": "Address (attributed to Melancton Smith), paragraph 27 (edition-specific)",
+      "position": 26,
+      "candidates_tried": [
+        {
+          "block_id": "pg47110:plebeian:7d24e97e5facc560421c",
+          "result": "accepted"
+        }
+      ]
+    },
+    {
+      "slot": "pg47110:weakness_of_brutus#1",
+      "stratum": "pg47110:weakness_of_brutus",
+      "bin": 0,
+      "author": "Pelatiah Webster",
+      "work": "The Weakness of Brutus Exposed",
+      "locator": "paragraph 37 (edition-specific)",
+      "position": 36,
+      "candidates_tried": [
+        {
+          "block_id": "pg47110:weakness_of_brutus:833ae200665953efcd2c",
+          "result": "accepted"
+        }
+      ]
+    },
+    {
+      "slot": "pg47110:american_citizen#1",
+      "stratum": "pg47110:american_citizen",
+      "bin": 0,
+      "author": "Tench Coxe",
+      "work": "An Examination of the Constitution for the United States",
+      "locator": "Number I, paragraph 4 (edition-specific)",
+      "position": 4,
+      "candidates_tried": [
+        {
+          "block_id": "pg47110:american_citizen:b4a8368aa81078fb916e",
+          "result": "accepted"
+        }
+      ]
+    },
+    {
+      "slot": "pg47110:wilson_speech#1",
+      "stratum": "pg47110:wilson_speech",
+      "bin": 0,
+      "author": "James Wilson",
+      "work": "Speech on the Federal Constitution",
+      "locator": "paragraph 7 (edition-specific)",
+      "position": 6,
+      "candidates_tried": [
+        {
+          "block_id": "pg47110:wilson_speech:c50d865833cedb7b0a80",
+          "result": "accepted"
+        }
+      ]
+    },
+    {
+      "slot": "pg47110:fabius#1",
+      "stratum": "pg47110:fabius",
+      "bin": 0,
+      "author": "John Dickinson",
+      "work": "The Letters of Fabius",
+      "locator": "Letter I, paragraph 6 (edition-specific)",
+      "position": 5,
+      "candidates_tried": [
+        {
+          "block_id": "pg47110:fabius:71fc9291707d45577e4e",
+          "result": "discarded",
+          "failed": [
+            "HC5"
+          ]
+        },
+        {
+          "block_id": "pg47110:fabius:6f37e586d695222cb96b",
+          "result": "discarded",
+          "failed": [
+            "HC5"
+          ]
+        },
+        {
+          "block_id": "pg47110:fabius:62152f03bb4439946978",
+          "result": "discarded",
+          "failed": [
+            "HC5"
+          ]
+        }
+      ]
+    },
+    {
+      "slot": "pg47110:aristides#1",
+      "stratum": "pg47110:aristides",
+      "bin": 0,
+      "author": "Alexander Contee Hanson",
+      "work": "Remarks on the Proposed Plan of a Federal Government",
+      "locator": "paragraph 79 (edition-specific)",
+      "position": 78,
+      "candidates_tried": [
+        {
+          "block_id": "pg47110:aristides:1347855d9feb62af042a",
+          "result": "accepted"
+        }
+      ]
+    },
+    {
+      "slot": "pg47110:randolph_letter#1",
+      "stratum": "pg47110:randolph_letter",
+      "bin": 0,
+      "author": "Edmund Randolph",
+      "work": "Letter on the Federal Constitution",
+      "locator": "paragraph 45 (edition-specific)",
+      "position": 44,
+      "candidates_tried": [
+        {
+          "block_id": "pg47110:randolph_letter:6a356a7be1df441ff85e",
+          "result": "accepted"
+        }
+      ]
+    },
+    {
+      "slot": "pg47110:mason_objections#1",
+      "stratum": "pg47110:mason_objections",
+      "bin": 0,
+      "author": "George Mason",
+      "work": "Objections to the Proposed Federal Constitution",
+      "locator": "paragraph 5 (edition-specific)",
+      "position": 4,
+      "candidates_tried": [
+        {
+          "block_id": "pg47110:mason_objections:4c2995491cc25c1046d6",
+          "result": "accepted"
+        }
+      ]
+    },
+    {
+      "slot": "pg47110:marcus#1",
+      "stratum": "pg47110:marcus",
+      "bin": 0,
+      "author": "James Iredell",
+      "work": "Answers to the Objections of Mr. Mason",
+      "locator": "Objection VIII, paragraph 8 (edition-specific)",
+      "position": 26,
+      "candidates_tried": [
+        {
+          "block_id": "pg47110:marcus:b59734d60362f7106f97",
+          "result": "discarded",
+          "failed": [
+            "HC5"
+          ]
+        },
+        {
+          "block_id": "pg47110:marcus:589d3a941ed5279e3e02",
+          "result": "accepted"
+        }
+      ]
+    },
+    {
+      "slot": "pg47110:civis#1",
+      "stratum": "pg47110:civis",
+      "bin": 0,
+      "author": "David Ramsay",
+      "work": "An Address to the Freemen of South Carolina",
+      "locator": "paragraph 13 (edition-specific)",
+      "position": 12,
+      "candidates_tried": [
+        {
+          "block_id": "pg47110:civis:0d67fbf78e0e754db15e",
+          "result": "discarded",
+          "failed": [
+            "HC5"
+          ]
+        },
+        {
+          "block_id": "pg47110:civis:6a7f182f4342b86cb4fb",
+          "result": "accepted"
+        }
+      ]
+    }
+  ],
+  "drafter_model": "openai:gpt-4.1",
+  "attribution_model": "anthropic:claude-opus-5-5",
+  "prompt_hashes": {
+    "drafter_v2": "7551b08a88cddbabeecfdf87a76e5cd3726e1b02b8213447257dbf7bf0547d42",
+    "attribution_v1": "7c0c23fe1c304ec39cf99c63e511f8b74210253a9cca52848b94d71b280c7086"
+  },
+  "timings": {
+    "elapsed_s": 117.509
+  },
+  "discard_counts": {
+    "HC10": 1,
+    "HC5": 9
+  },
+  "status": "complete",
+  "filled": 19,
+  "unfilled": [],
+  "warnings": [],
+  "recovery": {
+    "method": "Owner-approved offline source-reviewed salvage",
+    "original_batch": "/Users/marscheung/SideProjects/agora/reports/g9-integration/failed-build-original",
+    "original_failed_build_unchanged_in_state": true
+  }
+}

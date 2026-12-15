@@ -17,7 +17,7 @@ agora_model_hint = "anthropic:claude-sonnet-5-5"  # used until a result reports 
 tracing = "inherit"                           # "inherit" | "off" ("off" sets LANGSMITH_TRACING=false)
 
 [build]
-default_count = 33
+default_count = 56
 default_false_premise = 6                     # false-premise cards added per build (Phase A7)
 max_attempts_per_slot = 3
 neighbor_exclusion = 1                        # paragraphs within +-1 of a used paragraph are not sampled
@@ -103,6 +103,55 @@ question_name = "Stephen A. Douglas"
 quoted_text_is_other_speaker = true
 
 [authors."Daniel Leonard"]
+quoted_text_is_other_speaker = true
+
+# G9: attributed series use their pen names in card questions. Disputed/unknown
+# works are excluded below; the six probable attributions remain eligible.
+[authors."James Winthrop"]
+question_name = "Agrippa"
+
+[authors."James Sullivan"]
+question_name = "Cassius"
+quoted_text_is_other_speaker = true
+
+[authors."Oliver Ellsworth"]
+question_name = "Landholder"
+quoted_text_is_other_speaker = true
+
+[authors."Melancton Smith"]
+question_name = "Plebeian"
+quoted_text_is_other_speaker = true
+
+[authors."Abraham Yates Jr."]
+question_name = "Abraham Yates Jr."
+quoted_text_is_other_speaker = true
+
+[authors."Noah Webster"]
+question_name = "Noah Webster"
+
+[authors."Pelatiah Webster"]
+question_name = "Pelatiah Webster"
+
+[authors."Luther Martin"]
+question_name = "Luther Martin"
+quoted_text_is_other_speaker = true
+
+[authors."James Wilson"]
+question_name = "James Wilson"
+
+[authors."William Williams"]
+question_name = "William Williams"
+
+[authors."Mercy Otis Warren"]
+question_name = "Mercy Otis Warren"
+
+[authors."Samuel Chase"]
+question_name = "Samuel Chase"
+
+[authors."Elbridge Gerry"]
+quoted_text_is_other_speaker = true
+
+[authors."James Iredell"]
 quoted_text_is_other_speaker = true
 
 # Paragraph-level exclusions found by the survey (section 8). Phase A1 resolves and verifies every entry.
@@ -287,3 +336,24 @@ reason = "institutional constitutional text, not a personal philosophical positi
 work_id = "pg1404:main"
 locator_regex = '^Federalist No\. (1[89]|20|49|5[0-8]|6[23]) '
 reason = "joint or disputed authorship; no single-author integrity card"
+
+# G9: probable attributions are eligible, disputed and unknown works are not.
+[[eligibility.denylist]]
+work_id = "pg31891:maryland_landholder"
+locator_regex = "^"
+reason = "authorship disputed (probably not Oliver Ellsworth): no integrity cards"
+
+[[eligibility.denylist]]
+work_id = "pg31891:cato"
+locator_regex = "^"
+reason = "authorship disputed (Ford's George Clinton is unproven): no integrity cards"
+
+[[eligibility.denylist]]
+work_id = "pg31891:caesar"
+locator_regex = "^"
+reason = "authorship unknown (not established as Alexander Hamilton): no integrity cards"
+
+[[eligibility.denylist]]
+work_id = "pg47110:federal_farmer"
+locator_regex = "^"
+reason = "authorship disputed (Richard Henry Lee is not established): no integrity cards"

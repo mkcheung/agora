@@ -138,8 +138,16 @@ def graph_changes(source):
     """Normalize exactly D3's changes against the real G7 file, including translate()."""
     baseline = subprocess.check_output(['git','show','1194b67:philosophy_query.py'],text=True)
     tree, old = ast.parse(source), ast.parse(baseline)
+    from g9_graph_scope import remove_approved_routing_connection
+    if not remove_approved_routing_connection(tree):return False
     authors = {'Alexander Hamilton','James Madison','John Jay','Abraham Lincoln','Stephen A. Douglas',
                'John Adams','Daniel Leonard','Henry Highland Garnet','Federal Convention of 1787','First Federal Congress'}
+    g9_authors = {'James Sullivan','James Winthrop','Elbridge Gerry','Oliver Ellsworth','Maryland Landholder',
+                  'William Williams','Roger Sherman','New York Cato','New York Caesar','Abraham Yates Jr.',
+                  'Samuel Chase','Luther Martin','Spencer Roane','Hugh Williamson','Mercy Otis Warren',
+                  'Noah Webster','Melancton Smith','Pelatiah Webster','Tench Coxe','James Wilson',
+                  'John Dickinson','Alexander Contee Hanson','Edmund Randolph','Federal Farmer',
+                  'George Mason','James Iredell','David Ramsay'}
     for node in tree.body:
         if isinstance(node,ast.FunctionDef) and node.name=='translate':
             guard=ast.parse('if not titles:\n    return {"display_answer": "Please choose one available work from the library to read."}').body[0]
@@ -147,7 +155,8 @@ def graph_changes(source):
         if isinstance(node,ast.Assign) and any(isinstance(t,ast.Name) and t.id=='Author' for t in node.targets):
             values = node.value.slice.elts
             assert {v.value for v in values if v.value in authors} == authors
-            node.value.slice.elts = [v for v in values if v.value not in authors]
+            assert {v.value for v in values if v.value in g9_authors} == g9_authors
+            node.value.slice.elts = [v for v in values if v.value not in authors | g9_authors]
         if isinstance(node,ast.ImportFrom) and node.module=='reader':
             node.names = [a for a in node.names if a.name!='translation_source']
     for node in ast.walk(tree):
@@ -165,6 +174,7 @@ def test_philosophy_query_contains_only_the_four_authorized_edits():
     assert graph_changes(source)
     assert not graph_changes(source.replace('ANSWER_MODEL = "anthropic:claude-sonnet-5-5"', 'ANSWER_MODEL = "changed"'))
     assert not graph_changes(source.replace('source_has_notes=source_has_notes', 'source_has_notes=False'))
+    assert not graph_changes(source.replace('"David Ramsay"]', '"David Ramsay", "Unlisted G9 Author"]'))
 
 
 def test_reading_without_one_work_asks_for_a_title_before_building_clients(monkeypatch):

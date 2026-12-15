@@ -16,3 +16,4 @@
 {"run_id":"r-20261212-061319","sheet_version":"v006","grader_version":"g-eaa3d7","headline":{"found":{"n":31,"d":34},"complete":{"n":75.5,"d":84},"faithful":{"n":430,"d":454},"fully_passing":{"n":14,"d":42},"errors":0,"trust":"TRUSTED"}}
 {"run_id":"r-20261213-074831","sheet_version":"v008","grader_version":"g-eaa3d7","headline":{"found":{"n":11,"d":11},"complete":{"n":22.0,"d":22},"faithful":{"n":96,"d":99},"fully_passing":{"n":6,"d":11},"errors":0,"trust":"UNTRUSTED"}}
 {"run_id":"r-20261213-174909","sheet_version":"v008","grader_version":"g-acd18d","headline":{"found":{"n":11,"d":11},"complete":{"n":22.0,"d":22},"faithful":{"n":98,"d":98},"fully_passing":{"n":8,"d":11},"errors":0,"trust":"TRUSTED"}}
+{"run_id":"r-20261215-053714","sheet_version":"v009","grader_version":"g-acd18d","headline":{"found":{"n":18,"d":19},"complete":{"n":36.5,"d":38},"faithful":{"n":205,"d":211},"fully_passing":{"n":8,"d":19},"errors":0,"trust":"TRUSTED"}}
