@@ -1,0 +1,27 @@
+{
+    "compilerOptions": {
+        "target": "ES2022",
+        "lib": [
+            "ES2022",
+            "DOM",
+            "DOM.Iterable"
+        ], // browser globals: document, fetch, crypto
+        "module": "ESNext",
+        "moduleResolution": "bundler", // resolve imports the way Vite does
+        "jsx": "react-jsx", // .tsx files need no `import React`
+        "types": [
+            "vite/client"
+        ], // import.meta.env, CSS imports
+        "strict": true, // includes strictNullChecks; non-negotiable
+        "noEmit": true, // Vite builds; tsc only checks
+        "verbatimModuleSyntax": true, // type-only imports must say `import type`
+        "erasableSyntaxOnly": true, // forbid TS features that generate code (enums)
+        "noFallthroughCasesInSwitch": true,
+        "skipLibCheck": true, // don't re-check node_modules' .d.ts files
+        "allowJs": true, // TEMPORARY: lets .ts import unconverted .js
+        "checkJs": false
+    },
+    "include": [
+        "src"
+    ]
+}

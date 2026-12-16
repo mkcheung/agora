@@ -1,11 +1,16 @@
+import type {
+    ErrorCode,
+    PlainError
+} from './types'
 export class ApiError extends Error {
-    constructor(code, message) {
+    readonly code: ErrorCode
+    constructor(code: ErrorCode, message: string) {
         super(message)
         this.name = 'ApiError'
         this.code = code
     }
 }
 
-export function toPlainError(err) {
+export function toPlainError(err: unknown) {
     return err instanceof ApiError ? { code: err.code, message: err.message } : { code: 'UNEXPECTED', message: 'Something went wrong in the browser' }
 }

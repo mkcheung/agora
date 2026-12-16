@@ -1,6 +1,19 @@
 import { createSlice } from '@reduxjs/toolkit'
+import type {
+    InquiryResult,
+    PlainError,
+    RequestStatus
+} from '../../api/types'
 
-const initialState = {
+export interface RequestState {
+    status: RequestStatus
+    requestId: string | null
+    submittedPrompt: string
+    result: InquiryResult | null
+    error: PlainError | null
+}
+
+const initialState: RequestState = {
     status: 'idle',
     requestId: null,
     submittedPrompt: '',
