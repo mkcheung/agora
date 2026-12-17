@@ -46,3 +46,72 @@ describe('validateResult', () => {
         expect(() => validateResult(body)).toThrow('could not read');
     });
 });
+
+describe('postInquiry', () => {
+    afterEach(() => vi.unstubAllGlobals());
+
+    it('returns the result on 200', async () => {
+        vi.stubGlobal(
+            'fetch',
+            vi.fn(async () =>
+                new Response(JSON.stringify({ kind: 'answer', text: 'Hi' }), {
+                    status: 200,
+                })
+            )
+        );
+
+        await expect(postInquiry('q')).resolves.toEqual({
+            kind: 'answer',
+            text: 'Hi',
+        });
+
+        expect(fetch).toHaveBeenCalledWith(
+            '/api/inquiry',
+            expect.objectContaining({ method: 'POST' })
+        );
+    });
+
+    it('maps an empty 502 to NETWORK_ERROR', async () => {
+        vi.stubGlobal(
+            'fetch',
+            vi.fn(async () => new Response('', { status: 502 }))
+        );
+
+        await expect(postInquiry('q')).rejects.toMatchObject({
+            code: 'NETWORK_ERROR',
+        });
+    });
+
+    it('maps a thrown fetch to NETWORK_ERROR', async () => {
+        vi.stubGlobal(
+            'fetch',
+            vi.fn(async () => {
+                throw new TypeError('Failed to fetch');
+            })
+        );
+
+        await expect(postInquiry('q')).rejects.toMatchObject({
+            code: 'NETWORK_ERROR',
+        });
+    });
+
+    it('times out', async () => {
+        // a fetch that never answers, except to reject when aborted, like the real one
+        vi.stubGlobal(
+            'fetch',
+            vi.fn(
+                (url, { signal }) =>
+                    new Promise((_, reject) => {
+                        signal.addEventListener('abort', () =>
+                            reject(new DOMException('aborted', 'AbortError'))
+                        );
+                    })
+            )
+        );
+
+        await expect(postInquiry('q', { timeoutMs: 10 })).rejects.toMatchObject({
+            code: 'TIMEOUT',
+        });
+    });
+
+});
