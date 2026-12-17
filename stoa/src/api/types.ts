@@ -1,6 +1,9 @@
-export type ResultKind = 'translation' | 'answer' | 'message'
-export type RequestStatus = 'idle' | 'loading' | 'suceeeded' | 'failed'
-export type ErrorCode = 'INVALID_REQUEST' | 'INTERNAL_ERROR' | 'UNEXPECTED'
+export const RESULT_KINDS = ['translation', 'answer', 'message'] as const
+export type ResultKind = (typeof RESULT_KINDS)[number]
+export type RequestStatus = 'idle' | 'loading' | 'succeeded' | 'failed'
+export const ERROR_CODES = ['NETWORK_ERROR', 'TIMEOUT', 'INVALID_REQUEST', 'INTERNAL_ERROR', 'UNEXPECTED'] as const
+
+export type ErrorCode = (typeof ERROR_CODES)[number]
 
 export type InquiryResult =
     | { kind: 'translation'; text: string }
@@ -10,4 +13,24 @@ export type InquiryResult =
 export type PlainError = {
     code: ErrorCode
     message: string
+}
+
+export function isErrorCode(value: unknown): value is ErrorCode {
+    return typeof value === 'string' && (ERROR_CODES as readonly string[]).includes(value)
+}
+
+export function isResultKind(value: unknown): value is ResultKind {
+    return typeof value === 'string' && (RESULT_KINDS as readonly string[]).includes(value)
+}
+
+export function isInquiryResult(value: unknown): value is InquiryResult {
+    return (
+        typeof value === 'object' &&
+        value !== null &&
+        'kind' in value &&
+        isResultKind(value.kind) &&
+        'text' in value &&
+        typeof value.text === 'string' &&
+        value.text.trim() !== ''
+    )
 }
