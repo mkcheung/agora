@@ -5,6 +5,7 @@ import createSagaMiddleware from 'redux-saga'
 import requestReducer from '../features/request/requestSlice'
 import rootSaga from './rootSaga'
 import { createFakeApi } from '../api/fakeApi'
+import { postInquiry } from '../api/httpApi'
 
 export function makeStore(api) {
     const sagaMiddleware = createSagaMiddleware()
@@ -16,4 +17,8 @@ export function makeStore(api) {
     return store
 }
 
-export const store = makeStore(createFakeApi())
+const api =
+    import.meta.env.VITE_API_MODE === 'fake'
+        ? createFakeApi()
+        : { postInquiry };
+export const store = makeStore(api)
