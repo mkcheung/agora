@@ -17,7 +17,7 @@ describe('errorFromResponse', () => {
             detail: [{ msg: 'too short' }, { msg: 'too long' }],
         });
 
-        expect(err.message).toBe('too short; too long');
+        expect(err.message).toBe('Please enter a question of 1 to 4,000 characters.');
     });
 
     it('treats an empty 502 as unreachable', () => {
