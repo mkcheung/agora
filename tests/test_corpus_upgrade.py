@@ -1,11 +1,12 @@
 """Corpus safety checks and deliberately versioned offline snapshots."""
-import hashlib
 import json
 from pathlib import Path
 
 import pytest
 
 import ingest
+import parsers
+from scripts.corpus_snapshot import record_hashes
 
 G6_SOURCES = ('pg989:', 'pg990:', 'pg991:', 'pg992:', 'pg46333:', 'pg49726:',
               'pg3742:', 'pg3743:', 'pg67363:', 'pg58700:')
@@ -17,14 +18,12 @@ G8_SOURCES = ('pg5:', 'pg2:', 'pg1404:', 'pg45205:', 'pg48364:', 'pg2653:', 'pg2
 G9_SOURCES = ('pg31891:', 'pg47110:')
 
 
-def record_hashes(chunks):
-    def digest(value):
-        return hashlib.sha256(value.encode()).hexdigest()[:20]
-    return {d.metadata['passage_id']: {
-        'text': digest(d.page_content),
-        'metadata': digest(json.dumps({k: v for k, v in d.metadata.items()
-                                      if k not in ('corpus_version', 'embedded_text_sha256')}, sort_keys=True)),
-    } for d in chunks}
+def test_works_profiles_agree_with_parser_profiles():
+    """Each Gutenberg WORKS entry passes the profile parsers.PROFILES names for its source; OLL is Montesquieu."""
+    gutenberg = [(w['file'].split('-')[0].removesuffix('.epub'), w['profile']) for w in ingest.WORKS
+                 if w['file'].startswith('pg')]
+    assert dict(gutenberg) == parsers.PROFILES and len(gutenberg) == len(parsers.PROFILES)
+    assert {w['profile'] for w in ingest.WORKS if not w['file'].startswith('pg')} == {'montesquieu'}
 
 
 def test_golden_corpus(require_epubs):

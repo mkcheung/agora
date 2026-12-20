@@ -29,10 +29,13 @@ def main():
     parser.add_argument('older'); parser.add_argument('newer')
     parser.add_argument('--report', type=Path, required=True)
     args = parser.parse_args()
-    stores = [get_vectorstore(args.older), get_vectorstore(args.newer)]
+    store = get_vectorstore(args.older)  # one client; the namespace is chosen per query
     result = []
     for author, question in FILTERED + [(None, q) for q in UNFILTERED]:
-        ids = [[d.metadata['passage_id'] for d in store.similarity_search(question, k=8, filter={'author': author} if author else None)] for store in stores]
+        # One query vector for both namespaces: two embeddings of a question differ slightly and can swap a near-tie at rank 8.
+        vector = store.embeddings.embed_query(question)
+        ids = [[d.metadata['passage_id'] for d, _ in store.similarity_search_by_vector_with_score(vector, k=8, filter={'author': author} if author else None, namespace=namespace)]
+               for namespace in (args.older, args.newer)]
         result.append({'author': author, 'question': question, 'older': ids[0], 'newer': ids[1], 'same_set': set(ids[0]) == set(ids[1])})
     save_report(args.report, {'older':args.older, 'newer':args.newer, 'probes':result})
     print('Filtered unchanged:', sum(r['same_set'] for r in result if r['author']), '/', len(FILTERED))

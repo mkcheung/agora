@@ -11,7 +11,7 @@ from langchain_core.documents import Document
 from chunking import chunk_paragraphs
 from config import ACTIVE_NAMESPACE
 from embedding_input import embedding_hash
-from reader import list_sections, place_notes, prep_cache_for_translation
+from reader import is_note, list_sections, place_notes, prep_cache_for_translation
 from translation_requests import resolve_section_request
 
 MAX_CHARS = 30_000
@@ -26,12 +26,23 @@ def _key(value: str) -> str:
     return " ".join(value.split()).casefold()
 
 
+_ALIASES = {"The Spirit of Laws": ("The Spirit of the Laws",)}
+
+
+def _names(title: str) -> list[str]:
+    return [title, *_ALIASES.get(title, ())]
+
+
+def _phrase(name: str) -> str:
+    return r"\s+".join(re.escape(word) for word in name.split())
+
+
+def _whole(name: str) -> str:
+    return r"(?<!\w)" + _phrase(name) + r"(?!\w)"
+
+
 def _title_in_question(title: str, question: str) -> bool:
-    names = [title]
-    if title == "The Spirit of Laws":
-        names.append("The Spirit of the Laws")
-    return any(re.search(r"(?<!\w)" + r"\s+".join(re.escape(word) for word in name.split())
-                         + r"(?!\w)", question, flags=re.IGNORECASE) for name in names)
+    return any(re.search(_whole(name), question, flags=re.IGNORECASE) for name in _names(title))
 
 
 _REFERENCE = r"\b(?:volumes?|books?|parts?|chapters?|sections?)\s+(?:\d+|[ivxlcdm]+)\b|\bfirst\s+chapter\b"
@@ -41,10 +52,8 @@ _REFERENCES = re.compile(rf"(?:{_REFERENCE})(?:\s*,?\s*(?:{_REFERENCE}))*", flag
 
 def _every_reference_is_of(question: str, author: str, title: str) -> bool:
     """Every numbered reference reads "<reference> of <title>", perhaps "of the <title>" or "of <author>'s <title>"."""
-    def phrase(name):
-        return r"\s+".join(re.escape(word) for word in name.split())
-    titles = "|".join(phrase(name) for name in [title] + (["The Spirit of the Laws"] if title == "The Spirit of Laws" else []))
-    owner = "|".join(phrase(name) for name in (author, author.split()[-1]))
+    titles = "|".join(_phrase(name) for name in _names(title))
+    owner = "|".join(_phrase(name) for name in (author, author.split()[-1]))
     of_work = re.compile(rf"\s+of\s+(?:the\s+)?(?:(?:{owner})['’]s\s+)?(?:{titles})(?!\w)", flags=re.IGNORECASE)
     references = list(_REFERENCES.finditer(question))
     return bool(references) and all(of_work.match(question, reference.end()) for reference in references)
@@ -57,18 +66,12 @@ def _work_scope_is_clear(question: str, author: str, title: str) -> bool:
     Mask known identities and numbered references, then check explicit work-name
     clauses instead of guessing what an unfamiliar title refers to.
     """
-    names = [title]
-    if title == "The Spirit of Laws":
-        names.append("The Spirit of the Laws")
     text = question
-    for name in names:
-        pattern = r"(?<!\w)" + r"\s+".join(re.escape(word) for word in name.split()) + r"(?!\w)"
-        text = re.sub(pattern, "WORK", text, flags=re.IGNORECASE)
+    for name in _names(title):
+        text = re.sub(_whole(name), "WORK", text, flags=re.IGNORECASE)
     for name in (author, author.split()[-1]):
-        pattern = r"(?<!\w)" + r"\s+".join(re.escape(word) for word in name.split()) + r"(?!\w)"
-        text = re.sub(pattern, "AUTHOR", text, flags=re.IGNORECASE)
-    text = re.sub(r"\b(?:volumes?|books?|parts?|chapters?|sections?)\s+(?:\d+|[ivxlcdm]+)\b"
-                  r"|\bfirst\s+chapter\b", "REF", text, flags=re.IGNORECASE)
+        text = re.sub(_whole(name), "AUTHOR", text, flags=re.IGNORECASE)
+    text = re.sub(_REFERENCE, "REF", text, flags=re.IGNORECASE)
     # Unknown possessive titles must not inherit the author's sole known work.
     for match in re.finditer(r"\b(\w+)['’]s\s+", text, flags=re.IGNORECASE):
         if match[1] != "AUTHOR" or re.match(r"(?:WORK|REF)\b", text[match.end():]) is None:
@@ -129,10 +132,10 @@ def retrieve_named_chapter(question: str, author: str) -> list[Document] | None:
         return None
     selected = next(section for section in sections if section.id == selection.section_ids[0])
     blocks = paragraphs[selected.start:selected.end]
-    prose = [doc for doc in blocks if doc.metadata.get("content_type") != "note"]
+    prose = [doc for doc in blocks if not is_note(doc)]
     if not prose or "chapter" not in prose[0].metadata:
         return None
-    if sum(len(doc.page_content) for doc in blocks) > MAX_CHARS:
+    if selected.chars > MAX_CHARS:
         return None
     chunks, ids = chunk_paragraphs(blocks)
     if not chunks or len(chunks) > MAX_CHUNKS:

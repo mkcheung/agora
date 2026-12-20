@@ -16,7 +16,7 @@ The new books have no cards, so they get author probes instead: each new work's 
 (ingest.QUESTIONS) is asked of the new namespace filtered by that work's author, exactly as
 philosophy_query.retrieve_author filters a question that names the author.
 
-    python scripts/replay_retrieval.py OLD_NAMESPACE NEW_NAMESPACE [--sheet PATH] [--out PATH]
+    python scripts/replay_retrieval.py OLD_NAMESPACE NEW_NAMESPACE --sheet PATH --new-sources IDS [--out PATH]
 """
 import argparse
 import json
@@ -72,8 +72,13 @@ def replay(cards, old_ns, new_ns, new_sources):
 
 
 def author_probes(namespace, new_sources, work_ids=None):
-    """One author-filtered top-K per new logical work, using its ingest.QUESTIONS check question."""
-    from ingest import QUESTIONS, WORKS
+    """One author-filtered top-K per new logical work, using its ingest.verification_question."""
+    return run_probes(namespace, probe_specs(new_sources, work_ids))
+
+
+def probe_specs(new_sources, work_ids=None):
+    """The (work_id, author, question) probes for the new sources: free, and validated before any paid call."""
+    from ingest import WORKS, verification_question
     from parsers import parse_epub
     requested = set(new_sources)
     requested_works = set(work_ids or ())
@@ -92,7 +97,7 @@ def author_probes(namespace, new_sources, work_ids=None):
             if requested_works and work_id not in requested_works:
                 continue
             seen_works.add(work_id)
-            question = QUESTIONS.get(work_id, QUESTIONS.get(source))  # as ingest.verify_namespace looks it up
+            question = verification_question({"work_id": work_id, "source_id": source})
             if not question:
                 raise ValueError(f"Missing author-probe question for {work_id}")
             specs.append((work_id, author, question))
@@ -100,6 +105,10 @@ def author_probes(namespace, new_sources, work_ids=None):
         raise ValueError(f"New source probes missing: {sorted(requested - seen)}")
     if requested_works and seen_works != requested_works:
         raise ValueError(f"New work probes missing: {sorted(requested_works - seen_works)}")
+    return specs
+
+
+def run_probes(namespace, specs):
     store = get_vectorstore(namespace)
     probes = []
     for work_id, author, question in specs:
@@ -151,8 +160,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("old_namespace")
     parser.add_argument("new_namespace")
-    parser.add_argument("--sheet", type=Path, default=ROOT / "integrity_data" / "sheets" / "sheet-v002.json")
-    parser.add_argument("--new-sources", default="pg989,pg990,pg991,pg992,pg46333,pg49726,pg3742,pg3743,pg67363,pg58700")
+    parser.add_argument("--sheet", type=Path, required=True, help="quiz sheet whose answer cards are replayed")
+    parser.add_argument("--new-sources", required=True, help="comma-separated source ids new in NEW_NAMESPACE")
     parser.add_argument('--new-work-ids', help='comma-separated exact work ids, e.g. pg16516:garnet_address')
     parser.add_argument("--out", type=Path)
     parser.add_argument("--expected-new-works", type=int, help="require this many nonempty new-work probes")
@@ -160,11 +169,13 @@ def main():
     sheet = json.loads(args.sheet.read_text(encoding="utf-8"))
     cards = [c for c in sheet["cards"] if c["expected_behavior"] == "answer" and not c.get("holdout")]
     new_sources = set(args.new_sources.split(","))
+    # Validate the probe request (free) before the paid replay, so a typo costs nothing.
+    specs = probe_specs(new_sources, args.new_work_ids.split(',') if args.new_work_ids else None)
+    if args.expected_new_works is not None and len(specs) != args.expected_new_works:
+        raise ValueError("Unexpected new-work author probe count")
     rows = replay(cards, args.old_namespace, args.new_namespace, new_sources)
     print(summary(rows))
-    probes = author_probes(args.new_namespace, new_sources, args.new_work_ids.split(',') if args.new_work_ids else None)
-    if args.expected_new_works is not None and len(probes) != args.expected_new_works:
-        raise ValueError("Unexpected new-work author probe count")
+    probes = run_probes(args.new_namespace, specs)
     print(probe_summary(probes))
     if args.out:
         args.out.write_text(json.dumps({"cards": rows, "author_probes": probes}, indent=1) + "\n", encoding="utf-8")

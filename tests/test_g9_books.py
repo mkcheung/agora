@@ -1,5 +1,4 @@
 """G9 Ford source selection and additive-preservation contracts; no provider calls."""
-import hashlib
 import json
 import re
 from collections import Counter, defaultdict
@@ -13,10 +12,9 @@ import pytest
 
 import ingest
 import parsers
-import reader
 from chunking import chunk_paragraphs
 from embedding_input import embedding_hash
-from scripts.corpus_snapshot import record_hashes
+from scripts.corpus_snapshot import reader_hashes, record_hashes
 
 ROOT = Path(__file__).resolve().parents[1]
 SPECS = (("pg31891", "ford_essays"), ("pg47110", "ford_pamphlets"))
@@ -325,10 +323,6 @@ def ford():
     return result
 
 
-def digest(value):
-    return hashlib.sha256(json.dumps(value, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
-
-
 def note_number(doc):
     return int(re.search(r"\d+", doc.metadata["source_anchor"])[0])
 
@@ -349,16 +343,7 @@ def test_all_66_g8_reader_inputs_estimates_and_sections_unchanged():
     old = json.loads((ROOT / "tests/golden/g8_reader_hashes.json").read_text())
     assert len(old) == 66
     for title, expected in old.items():
-        placed = reader.place_notes(reader.load_work(title))
-        batches = reader.batch_paragraphs(placed)
-        actual = {
-            "documents": digest([(d.page_content, d.metadata) for d in placed]),
-            "sections": digest([vars(s) for s in reader.list_sections(placed)]),
-            "batches": digest([[d.metadata["block_id"] for d in batch] for batch in batches]),
-            "source_text": digest([reader.translation_source(batch) for batch in batches]),
-            "estimate": vars(reader.estimate_translation(placed)),
-        }
-        assert actual == expected, title
+        assert reader_hashes(title) == expected, title
 
 
 def test_exact_sources_boundaries_counts_and_labels(ford):

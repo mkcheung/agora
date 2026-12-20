@@ -137,6 +137,15 @@ def _section_label(metadata: dict) -> str:
     return f"{label}: {title}" if title else label
 
 
+def _paragraph_range(span: list[Document]) -> tuple[int, int]:
+    numbers = [doc.metadata["paragraph"] for doc in span if not is_note(doc)]
+    return numbers[0], numbers[-1]
+
+
+def _paragraphs_label(low: int, high: int) -> str:
+    return f"paragraph {low}" if low == high else f"paragraphs {low}–{high}"
+
+
 def list_sections(paragraphs: list[Document]) -> list[Section]:
     """Split a placed work (the output of place_notes) into sections in reading order.
 
@@ -190,17 +199,14 @@ def list_sections(paragraphs: list[Document]) -> list[Section]:
             if number == 1 and unnumbered and not first.get("heading"):
                 # untitled paragraphs before the first division (James's and Clifford's essays):
                 # name the whole span, not just its first paragraph's locator
-                numbers = [doc.metadata["paragraph"] for doc in span if not is_note(doc)]
-                label = "Opening, " + (f"paragraph {numbers[0]}" if numbers[0] == numbers[-1]
-                                       else f"paragraphs {numbers[0]}–{numbers[-1]}")
+                label = "Opening, " + _paragraphs_label(*_paragraph_range(span))
         else:
-            numbers = [doc.metadata["paragraph"] for doc in span if not is_note(doc)]
-            label, unnumbered = f"Paragraphs {numbers[0]}–{numbers[-1]}", False
+            low, high = _paragraph_range(span)
+            label, unnumbered = f"Paragraphs {low}–{high}", False
             if restarts and first.get("heading"):
-                span_label = f"paragraph {numbers[0]}" if numbers[0] == numbers[-1] else f"paragraphs {numbers[0]}–{numbers[-1]}"
-                label = f"{first['heading']}, {span_label}"
+                label = f"{first['heading']}, {_paragraphs_label(low, high)}"
             if named:
-                label += ": " + named[numbers[0]][1]
+                label += ": " + named[low][1]
         # A division can come back after its chapters (Smith's Book IV appendix,
         # Kant's Analytic appendix); name the heading so the labels stay distinct.
         if label in used_labels and first.get("heading"):

@@ -1,5 +1,4 @@
 """G8 selection, attribution and immutable G7 contracts; entirely offline."""
-import hashlib
 import json
 import re
 from collections import Counter
@@ -11,7 +10,7 @@ import ingest
 import reader
 from embedding_input import embedding_hash
 from parsers import FEDERALIST_DISPUTED, G8_EXPECTED_PAIRS, G8_TITLES, parse_epub
-from scripts.corpus_snapshot import record_hashes
+from scripts.corpus_snapshot import reader_hashes, record_hashes
 
 ROOT = Path(__file__).resolve().parents[1]
 pytestmark = pytest.mark.usefixtures('require_epubs')
@@ -55,22 +54,11 @@ def test_g7_exclusions_change_only_the_named_garnet_window(prepared):
             assert len(current) == 107  # twenty selected, nine reclassified, 98 unchanged
 
 
-def digest(value):
-    return hashlib.sha256(json.dumps(value, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
-
-
 def test_every_g7_reader_model_input_and_estimate_is_unchanged():
     old = json.loads((ROOT / 'tests/golden/g7_reader_hashes.json').read_text())
     assert len(old) == 49
     for title, expected in old.items():
-        placed = reader.place_notes(reader.load_work(title))
-        batches = reader.batch_paragraphs(placed)
-        actual = {'documents': digest([(d.page_content, d.metadata) for d in placed]),
-                  'sections': digest([vars(s) for s in reader.list_sections(placed)]),
-                  'batches': digest([[d.metadata['block_id'] for d in b] for b in batches]),
-                  'source_text': digest([reader.translation_source(b) for b in batches]),
-                  'estimate': vars(reader.estimate_translation(placed))}
-        assert actual == expected, title
+        assert reader_hashes(title) == expected, title
 
 
 def test_declared_pairs_no_integer_chapters_and_note_ownership():

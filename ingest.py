@@ -6,6 +6,7 @@ import json
 import math
 import os
 import time
+import uuid
 from collections import Counter
 from pathlib import Path
 
@@ -19,8 +20,11 @@ from config import (
 )
 from embedding_input import embedding_hash, embedding_text
 from parsers import PARSER_VERSION, parse_epub
+from verification_questions import QUESTIONS
 
 ROOT = Path(__file__).resolve().parent
+# Pinecone caps an upsert request at 2 MB; the REST client sends each 1024-dim record as 23-27 KB of JSON.
+MAX_BATCH_SIZE = 64
 WORKS = [
     {"file": "pg7370.epub", "profile": "treatise", "works": 1},
     {"file": "pg11224-images-3.epub", "profile": "mill", "works": 1},
@@ -63,110 +67,6 @@ WORKS = [
 ]
 REQUIRED_METADATA = ("author", "work", "source_id", "work_id", "block_id",
                      "passage_id", "locator", "source_href", "source_block", "corpus_version")
-# One retrieval question per logical work (or per source when it holds a single work).
-QUESTIONS = {
-    "pg3300": "How does the division of labour increase the productive powers of labour?",
-    "pg3420": "Why does Wollstonecraft argue that women should be educated as rational beings rather than to please men?",
-    "pg4280": "How are synthetical judgements a priori possible?",
-    "pg5682": "What is the categorical imperative?",
-    "pg9662": "Is our belief in cause and effect founded on reasoning or on custom?",
-    "pg10616": "What is knowledge, according to Locke, and how far does it extend?",
-    "pg4320": "Why does utility please, and is justice founded on public utility?",
-    "pg5669": "Why is representative government the ideally best form of government?",
-    "pg7370": "How is political power different from paternal power?",
-    "pg10615": "Does Locke believe that people have innate principles?",
-    "pg11224": "What is the greatest happiness principle?",
-    "pg27083": "Why does Mill oppose the legal subordination of women?",
-    "pg3207": "Why do people authorize a sovereign to maintain peace?",
-    "pg34901": "When may society interfere with individual liberty?",
-    "pg15679:nabob_of_arcots_private_debts": "How do the Nabob of Arcot's debts affect the Carnatic?",
-    "pg15679:substance_of_the_speech": "What does Burke say about the French Revolution and the British constitution?",
-    "pg15679:reflections": "Why does Burke criticize the French Revolution?",
-    "pg989": "How did the prophets know that what they perceived came from God?",
-    "pg990": "Can a miracle contrary to the order of nature prove the existence of God?",
-    "pg991": "Is theology the handmaid of reason, or reason the handmaid of theology?",
-    "pg992": "Why should a free state let every man think what he likes and say what he thinks?",
-    "pg46333:social_contract": "How can a person unite with others and still obey only himself?",
-    "pg46333:arts_and_sciences": "Has the restoration of the arts and sciences purified morals?",
-    "pg46333:inequality": "What is the origin of inequality among men?",
-    "pg46333:political_economy": "How should public economy follow the general will?",
-    "pg49726": "Is intolerance a natural or a human right?",
-    "pg3742": "What natural rights does a man keep when he enters society?",
-    "pg3743": "Why does Paine reject revelation as a ground of religious belief?",
-    "pg67363": "How does sympathy shape our judgements of the conduct of others?",
-    "pg58700": "Why should punishments be certain and proportioned to crimes rather than severe?",
-    "oll837": "Why must legislative and executive power be separated to preserve political liberty?",
-    "oll838": "How does commerce encourage peace between nations?",
-    "pg202": "Why did Douglass come to see learning to read as the pathway from slavery to freedom?",
-    "pg15399": "What did Equiano feel when he was first carried on board the slave ship?",
-    "pg16516": "Why does Walker call the coloured people of the United States the most wretched people that ever lived?",
-    "pg10611": "Can the right of capture in war or the punishment of crimes justify selling men into slavery?",
-    "pg608": "Why should books not be licensed by the state before they are printed?",
-    "pg71": "Should a citizen ever resign his conscience to the legislator and obey an unjust law?",
-    "pg69485": "Why does Grimké argue that whatever is morally right for a man to do is morally right for a woman to do?",
-    "pg73404": "What does Harriet Taylor Mill say is the proper sphere for all human beings?",
-    "pg8642:woman_in_the_nineteenth_century": "Why does Fuller want every arbitrary barrier thrown down, so that woman can develop in self-dependence?",
-    "pg8642:kindred_papers": "Why does Fuller welcome the plan to send women teachers to the West?",
-    "pg50189:scientific_basis_of_morals": "How does the tribal self give rise to conscience and moral approbation?",
-    "pg50189:right_and_wrong": "Why does responsibility for an action require that conduct follow uniform laws?",
-    "pg50189:ethics_of_belief": "Is it wrong to believe anything upon insufficient evidence?",
-    "pg50189:ethics_of_religion": "What does morality have to say about religious doctrines and the influence of priesthoods?",
-    "pg26659:preface": "Why does James call his philosophical attitude radical empiricism?",
-    "pg26659:will_to_believe": "When may we lawfully believe a hypothesis that the evidence cannot settle?",
-    "pg26659:is_life_worth_living": "Can religious faith answer the pessimist who asks whether life is worth living?",
-    "pg26659:sentiment_of_rationality": "What marks the feeling of rationality that philosophers seek?",
-    "pg26659:reflex_action_and_theism": "How does the physiology of reflex action bear on belief in God?",
-    "pg26659:dilemma_of_determinism": "Does regret show that we cannot consistently be determinists?",
-    "pg26659:moral_philosopher": "Can ethics be settled in advance, or do obligations arise from the demands of sentient beings?",
-    "pg5:main": "What powers does Article I Section 8 give Congress?",
-    "pg2:main": "What does the Second Amendment say?",
-    "pg1404:main": "Why must ambition counteract ambition in Federalist No. 51?",
-    "pg45205:novanglus": "Why does Adams deny that Parliament has unlimited authority over the colonies?",
-    "pg45205:massachusettensis": "Why does Leonard defend Parliament's authority over the colonies?",
-    "pg16516:garnet_address": "Why does Garnet urge the enslaved to resist their oppression?",
-    "pg2653:lyceum": "Why does Lincoln warn against mob rule?",
-    "pg2654:peoria": "Why does Lincoln oppose the spread of slavery into new territories?",
-    "pg2655:house_divided": "Why does Lincoln say a house divided against itself cannot stand?",
-    "pg2655:debates": "What does Lincoln argue about slavery in the Ottawa debate?",
-    "pg2656:debates": "What does Lincoln say about the Declaration of Independence and equality?",
-    "pg48364:debates": "What does Douglas mean by popular sovereignty in his Ottawa opening?",
-    "pg48364:cooper_union": "What does Lincoln argue about the founders and federal control of slavery?",
-    "pg48364:first_inaugural": "Why does Lincoln deny that a state can leave the Union unilaterally?",
-    "pg2658:proclamation": "Which places does the Emancipation Proclamation except from its declaration?",
-    "pg2658:greeley": "What does Lincoln call his paramount object in his letter to Horace Greeley?",
-    "pg2659:gettysburg": "What does Lincoln mean by a new birth of freedom?",
-    "pg2659:hodges": "How does Lincoln distinguish his personal judgment of slavery from his official duty?",
-    "pg2659:second_inaugural": "What does Lincoln say about slavery as the cause of the war?",
-    "pg31891:cassius": "How does Cassius, attributed to James Sullivan, defend the proposed federal Constitution?",
-    "pg31891:agrippa": "Why does Agrippa, attributed to James Winthrop, doubt that a large republic can preserve liberty?",
-    "pg31891:gerry_replies": "How does Elbridge Gerry reply to the Landholder's account of his conduct at the Convention?",
-    "pg31891:landholder": "How does the Landholder, attributed to Oliver Ellsworth, defend the Constitution against Gerry's objections?",
-    "pg31891:maryland_landholder": "How does the Maryland Landholder answer Luther Martin's account of the Convention?",
-    "pg31891:williams_letter": "Why does William Williams object to the absence of religious tests in the proposed Constitution?",
-    "pg31891:countryman": "How does Roger Sherman's Countryman defend the division of powers under the proposed Constitution?",
-    "pg31891:citizen_of_new_haven": "What does Roger Sherman's Citizen of New Haven say about proposed constitutional amendments?",
-    "pg31891:cato": "Why does New York Cato question whether a large republic can protect liberty?",
-    "pg31891:caesar": "How does New York Caesar answer Cato's attacks on the proposed Constitution?",
-    "pg31891:sydney": "Why does Abraham Yates Jr., writing as Sydney, oppose the proposed Constitution?",
-    "pg31891:caution": "Why does Caution, attributed to Samuel Chase, urge readers to consider objections before endorsing the Constitution?",
-    "pg31891:luther_martin": "How does Luther Martin answer the Landholder's account of the Convention?",
-    "pg31891:plain_dealer": "How does the Plain Dealer, attributed to Spencer Roane, challenge Edmund Randolph's position?",
-    "pg31891:williamson_remarks": "Why does Hugh Williamson support the new plan of government?",
-    "pg47110:columbian_patriot": "What dangers does Mercy Otis Warren, the Columbian Patriot, see in the proposed Constitution?",
-    "pg47110:citizen_of_america": "Why does Noah Webster's Citizen of America defend the leading principles of the federal Constitution?",
-    "pg47110:jay_address": "Why does John Jay's Address to the People of the State of New York urge ratification rather than delay?",
-    "pg47110:plebeian": "Why does the Plebeian, attributed to Melancton Smith, insist on constitutional amendments?",
-    "pg47110:weakness_of_brutus": "How does Pelatiah Webster answer Brutus's objections to the proposed Constitution?",
-    "pg47110:american_citizen": "How does Tench Coxe compare the proposed American presidency with the British monarchy?",
-    "pg47110:wilson_speech": "How does James Wilson answer objections that the Constitution lacks a bill of rights?",
-    "pg47110:fabius": "Why does John Dickinson, writing as Fabius, defend the proposed federal government?",
-    "pg47110:aristides": "How does Alexander Contee Hanson, writing as Aristides, defend the proposed federal government?",
-    "pg47110:randolph_letter": "How does Edmund Randolph explain his refusal to sign the proposed Constitution?",
-    "pg47110:federal_farmer": "Why does the Federal Farmer call for amendments and safeguards for liberty?",
-    "pg47110:mason_objections": "What objections does George Mason raise to the proposed federal Constitution?",
-    "pg47110:marcus": "How does James Iredell answer Mason's objections to the Senate?",
-    "pg47110:civis": "Why does David Ramsay, writing as Civis, urge South Carolina to adopt the Constitution?",
-}
 
 
 def verification_question(metadata):
@@ -200,7 +100,8 @@ def validate_records(chunks, ids):
             raise ValueError(f"Embedded text hash mismatch: {ident}")
 
 
-def prepare_records(sources=None):
+def prepare_records(sources=None, *, parsed=None):
+    """Chunk and validate the selected sources; a `parsed` list also receives every parsed paragraph."""
     selected = set(sources or [w["file"] for w in WORKS])
     unknown = selected - {w["file"] for w in WORKS}
     if unknown:
@@ -222,6 +123,8 @@ def prepare_records(sources=None):
             continue
         details = {"file": work["file"]}
         paragraphs = parse_epub(ROOT / work["file"], work["profile"], details)
+        if parsed is not None:
+            parsed.extend(paragraphs)
         # Logical works are identified by work_id (as in QUESTIONS and logical_works), not by title.
         if len({d.metadata["work_id"] for d in paragraphs}) != work["works"]:
             raise ValueError(f"Unexpected logical-work coverage in {work['file']}")
@@ -253,14 +156,26 @@ def _write_temp(path, data):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     content = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
-    temp = path.with_suffix(path.suffix + ".tmp")
-    temp.write_text(content, encoding="utf-8")
+    # A new file each time ("x"): an interrupted save_report can leave its temp hard-linked to the
+    # published report, and rewriting that temp in place would change the report.
+    temp = path.with_name(f"{path.name}.{uuid.uuid4().hex}.tmp")
+    out = temp.open("x", encoding="utf-8")
+    try:
+        with out:
+            out.write(content)
+    except BaseException:
+        temp.unlink(missing_ok=True)
+        raise
     return path, temp, content
 
 
 def save_json(path, data):
     path, temp, _ = _write_temp(path, data)
-    temp.replace(path)
+    try:
+        temp.replace(path)
+    except BaseException:
+        temp.unlink(missing_ok=True)
+        raise
 
 
 def save_report(path, data):
@@ -299,8 +214,8 @@ def upload_records(chunks, ids, report, namespace, batch_size=50, progress_path=
         raise ValueError("Upload target must equal the prepared corpus's staging namespace")
     if namespace in {DEFAULT_NAMESPACE, ACTIVE_NAMESPACE}:
         raise ValueError("Refusing upload to the default or active namespace")
-    if not 1 <= batch_size <= 100:
-        raise ValueError("Batch size must be between 1 and 100")
+    if not 1 <= batch_size <= MAX_BATCH_SIZE:
+        raise ValueError(f"Batch size must be between 1 and {MAX_BATCH_SIZE}")
     validate_records(chunks, ids)
     index = remote_index()  # verify index/dimension before constructing embeddings
     progress_path = Path(progress_path or ROOT / "reports" / f"{namespace}-progress.json")
@@ -341,24 +256,20 @@ def upload_records(chunks, ids, report, namespace, batch_size=50, progress_path=
     return progress
 
 
-def verify_namespace(chunks, ids, report, namespace, attempts=12, interval=5):
-    if namespace != report["corpus_version"]:
-        raise ValueError("Verification target does not match the prepared corpus")
-    if len(report["selected_sources"]) != len(WORKS):
-        raise ValueError("Verify the full corpus before activation")
-    if attempts < 1:
-        raise ValueError("Verification needs at least one count attempt")
-    index = remote_index()
+def _wait_for_count(index, namespace, expected, attempts, interval):
     for attempt in range(attempts):
         stats = index.describe_index_stats()
         entry = stats.namespaces.get(namespace)
         count = entry.vector_count if entry else 0
-        if count == len(ids):
-            break
+        if count == expected:
+            return
         # Extra vectors never go away by waiting; only a short count can still be indexing.
-        if count > len(ids) or attempt == attempts - 1:
-            raise ValueError(f"Staged count {count} != prepared count {len(ids)}")
+        if count > expected or attempt == attempts - 1:
+            raise ValueError(f"Staged count {count} != prepared count {expected}")
         time.sleep(interval)
+
+
+def _check_round_trip(index, namespace, chunks, ids):
     # Fetch every record's ID. Compare complete text and metadata for each record,
     # not just count/samples: this detects a successful count with wrong contents.
     for start in range(0, len(ids), 100):
@@ -370,6 +281,9 @@ def verify_namespace(chunks, ids, report, namespace, attempts=12, interval=5):
             metadata = dict(fetched[ident].metadata)
             if metadata.pop("text", None) != doc.page_content or metadata != doc.metadata:
                 raise ValueError(f"Round-trip metadata/text mismatch: {ident}")
+
+
+def _sample_retrieval(chunks, namespace):
     from retrieval import get_vectorstore
 
     store = get_vectorstore(namespace)
@@ -391,6 +305,20 @@ def verify_namespace(chunks, ids, report, namespace, attempts=12, interval=5):
         results.append({"work_id": work_id, "question": question,
                         "passages": [{"id": d.metadata["passage_id"], "locator": d.metadata["locator"],
                                       "text": d.page_content} for d in docs]})
+    return results
+
+
+def verify_namespace(chunks, ids, report, namespace, attempts=12, interval=5):
+    if namespace != report["corpus_version"]:
+        raise ValueError("Verification target does not match the prepared corpus")
+    if len(report["selected_sources"]) != len(WORKS):
+        raise ValueError("Verify the full corpus before activation")
+    if attempts < 1:
+        raise ValueError("Verification needs at least one count attempt")
+    index = remote_index()
+    _wait_for_count(index, namespace, len(ids), attempts, interval)
+    _check_round_trip(index, namespace, chunks, ids)
+    results = _sample_retrieval(chunks, namespace)
     return {"namespace": namespace, "verified_records": len(ids), "retrieval": results}
 
 
@@ -406,10 +334,12 @@ def main():
     args = parser.parse_args()
     if (args.upload or args.verify) and not args.namespace:
         parser.error("--upload/--verify require an explicit --namespace")
+    if args.namespace and not (args.upload or args.verify):
+        parser.error("--namespace is only used with --upload or --verify")
     if args.verify and args.source:
         parser.error("--verify requires the complete corpus")
-    if not 1 <= args.batch_size <= 100:
-        parser.error("--batch-size must be between 1 and 100")
+    if not 1 <= args.batch_size <= MAX_BATCH_SIZE:
+        parser.error(f"--batch-size must be between 1 and {MAX_BATCH_SIZE}")
     chunks, ids, report = prepare_records(args.source)
     print(f"Prepared {len(chunks)} chunks from {len(report['sources'])} sources / {report['logical_works']} works")
     for source in report["sources"]:
@@ -417,9 +347,9 @@ def main():
     print(f"Staging namespace: {report['corpus_version']}", flush=True)
     if args.report:
         save_report(args.report, report)
-    elif args.upload:
-        save_report(report_path(report), report)
     if args.upload:
+        # The namespace's own receipt, even when --report also wrote a copy elsewhere.
+        save_report(report_path(report), report)
         upload_records(chunks, ids, report, args.namespace, args.batch_size)
     if args.verify:
         verification = verify_namespace(chunks, ids, report, args.namespace)

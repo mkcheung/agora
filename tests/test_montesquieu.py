@@ -1,5 +1,4 @@
 """Edition extraction and exact G6 preservation, with no network/model calls."""
-import hashlib
 import json
 import re
 import socket
@@ -14,7 +13,7 @@ import ingest
 import reader
 from embedding_input import embedding_hash
 from parsers import MONTESQUIEU_TITLE, parse_epub
-from scripts.corpus_snapshot import record_hashes
+from scripts.corpus_snapshot import reader_hashes, record_hashes
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -37,10 +36,6 @@ def prepared(require_epubs):
     return ingest.prepare_records()
 
 
-def digest(value):
-    return hashlib.sha256(json.dumps(value, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
-
-
 def test_every_g6_record_and_embedding_is_unchanged(prepared):
     chunks, _, _ = prepared
     old = json.loads((ROOT / "tests/golden/g6_hashes.json").read_text())
@@ -57,12 +52,8 @@ def test_every_g6_record_and_embedding_is_unchanged(prepared):
 def test_every_g6_reader_input_and_batch_is_unchanged():
     old = json.loads((ROOT / "tests/golden/g6_reader_hashes.json").read_text())
     for title, expected in old.items():
-        placed = reader.place_notes(reader.load_work(title))
-        actual = {"documents": digest([(d.page_content, d.metadata) for d in placed]),
-                      "sections": digest([vars(s) for s in reader.list_sections(placed)]),
-                      "batches": digest([[d.metadata['block_id'] for d in batch] for batch in reader.batch_paragraphs(placed)]),
-                      "estimate": vars(reader.estimate_translation(placed))}
-        assert actual == expected, title
+        actual = reader_hashes(title)
+        assert {key: actual[key] for key in expected} == expected, title  # G6 goldens predate source_text
 
 
 def test_translation_prompt_preserves_note_and_source_rules_with_quantifier_guard():

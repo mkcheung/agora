@@ -84,7 +84,8 @@ def lines(path):
     if not path.exists():
         return []
     try:
-        return [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+        # Split on '\n' only: canonical() keeps U+2028/U+2029/U+0085 raw, and splitlines() breaks on them.
+        return [json.loads(line) for line in path.read_text(encoding='utf-8').split('\n') if line.strip()]
     except (ValueError, OSError) as exc:
         raise EditionError(f'Invalid append-only store: {path}') from exc
 
@@ -123,24 +124,35 @@ def drift(spec):
 
 
 def corpus():
-    from ingest import ROOT as source_root
-    from ingest import WORKS, prepare_records
-    from parsers import parse_epub
-    _, _, report = prepare_records()
-    return [d for w in WORKS for d in parse_epub(source_root / w['file'], w['profile'])], report
+    from ingest import prepare_records
+    docs = []
+    _, _, report = prepare_records(parsed=docs)  # one parse pass; docs keep WORKS order
+    return docs, report
+
+
+WORK_ID = re.compile(r'(?:pg|oll)\d+:[a-z0-9_]+')
 
 
 def work_path(folder, work_id):
-    if not re.fullmatch(r'pg\d+:[a-z0-9_]+', work_id):
+    if not WORK_ID.fullmatch(work_id):
         raise EditionError(f'Invalid work ID: {work_id}')
     path = folder / (work_id.replace(':', '__') + '.jsonl')
     ensure_draft_store(path)
     return path
 
 
+def check_work_ids(folder, docs):
+    # Name every journal before paying: a rendering that cannot be stored would be bought again on each rerun.
+    for work_id in dict.fromkeys(d.metadata['work_id'] for d in docs):
+        work_path(folder, work_id)
+
+
 def records(folder):
     result = {}
-    for path in sorted(folder.glob('pg*__*.jsonl')):
+    for path in sorted(folder.glob('*__*.jsonl')):
+        # Read only journals work_path can name (not, e.g., a copied '._pg1__main.jsonl').
+        if not WORK_ID.fullmatch(path.stem.replace('__', ':', 1)):
+            continue
         for row in lines(path):
             result[row['block_id']] = row
     return result
@@ -405,6 +417,7 @@ def build(docs, folder, spec, client, limit=None, retry_ids=None):
     pending = [d for d in docs if d.metadata['block_id'] in retry_ids] if retry_ids is not None else [d for d in docs if d.metadata['block_id'] not in saved or saved[d.metadata['block_id']]['source_sha256'] != sha(d.page_content)]
     if limit is not None:
         pending = pending[:limit]
+    check_work_ids(folder, pending)
     previous = {}
     for doc in docs:
         owner = by_id.get(doc.metadata.get('reference_block_id'))
@@ -497,6 +510,7 @@ def judge(docs, folder, spec, client, limit=None, retry_ids=None):
         if any(by_id[i].metadata['content_type'] == 'table' for i in retry_ids):
             raise EditionError('Tables are verbatim and must never be sent to a judge')
     selected = [d for d in docs if d.metadata['block_id'] in retry_ids and d.metadata['block_id'] in saved] if retry_ids is not None else [d for d in judge_sample(docs, saved) if not judge_valid(saved[d.metadata['block_id']], d.page_content)]
+    check_work_ids(folder, selected[:limit])
     from concurrent.futures import ThreadPoolExecutor, as_completed
     def review(doc):
         row = saved[doc.metadata['block_id']]
@@ -558,12 +572,13 @@ def read(docs, saved, work, chapter=None, division=None):
         console.print(table)
         if valid and row['notes']:
             console.print('Edition notes: ' + row['notes'], markup=False)
+    def show_with_notes(d):
+        show(d)
+        for note in notes[d.metadata['block_id']]:
+            show_with_notes(note)  # a note on a note follows that note, as in reader.place_notes
     for doc in selected:
-        if doc.metadata['content_type'] == 'note':
-            continue
-        show(doc)
-        for note in notes[doc.metadata['block_id']]:
-            show(note)
+        if doc.metadata['content_type'] != 'note':
+            show_with_notes(doc)
 
 
 def check_state(docs, saved):
