@@ -129,3 +129,29 @@ def test_changed_local_selection_fails_closed(monkeypatch, installed):
     monkeypatch.setattr(evidence,'load_work',lambda title:docs[:-1])
     with pytest.raises(chapter.ChapterEvidenceError,match='source selection'):
         evidence.retrieve_gettysburg('What does Lincoln mean by a new birth of freedom?',filters=LINCOLN)
+
+
+@pytest.mark.parametrize('max_chunks', [0, 1, 2, -1])
+def test_a_bound_below_three_defers_before_the_corpus_is_parsed(monkeypatch, max_chunks):
+    monkeypatch.setattr(evidence, 'load_work', lambda title: pytest.fail('parsed the corpus for a request that must defer'))
+    assert evidence.retrieve_gettysburg('What does Lincoln say in the Gettysburg Address?', max_chunks, LINCOLN) is None
+
+
+def test_a_bound_below_three_defers_even_when_the_selection_has_changed(monkeypatch):
+    docs = place_notes(load_work('The Gettysburg Address'))
+    monkeypatch.setattr(evidence, 'load_work', lambda title: docs[:-1])
+    assert evidence.retrieve_gettysburg('What does Lincoln say in the Gettysburg Address?', 2, LINCOLN) is None
+    with pytest.raises(chapter.ChapterEvidenceError, match='selection has changed'):
+        evidence.retrieve_gettysburg('What does Lincoln say in the Gettysburg Address?', 3, LINCOLN)
+
+
+def test_three_chunks_is_the_smallest_bound_that_reads_the_corpus(monkeypatch):
+    assert evidence.CHUNKS == 3
+    seen = []
+    def load(title):
+        seen.append(title)
+        raise RuntimeError('stop after the corpus read')
+    monkeypatch.setattr(evidence, 'load_work', load)
+    with pytest.raises(RuntimeError, match='stop after'):
+        evidence.retrieve_gettysburg('What does Lincoln say in the Gettysburg Address?', 3, LINCOLN)
+    assert seen == [evidence.TITLE]

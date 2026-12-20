@@ -335,3 +335,108 @@ def test_empty_explicit_retry_selection_is_a_paid_noop(tmp_path):
     d=doc();spec=E.definition()
     assert E.build([d],tmp_path,spec,Client(),retry_ids=[])==0
     assert E.judge([d],tmp_path,spec,Client(),retry_ids=[])==0
+
+
+def oll_doc(ident='oll837:main:a', work_id='oll837:main'):
+    d = doc(ident)
+    d.metadata['work_id'] = work_id
+    return d
+
+
+class RenderingClient:
+    calls = 0
+    def spent(self): return 0
+    def call(self, model, system, user, schema, max_tokens):
+        import json
+        self.calls += 1
+        return E.Renderings(blocks=[E.Rendering(block_id=p['block_id'], modern_text=p['text'], notes='') for p in json.loads(user)]), {}
+
+
+@pytest.mark.parametrize('work_id', ['oll837:main', 'oll838:main', 'pg1:main', 'pg2659:gettysburg'])
+def test_work_path_names_every_parser_work_id(tmp_path, work_id):
+    assert E.work_path(tmp_path, work_id).name == work_id.replace(':', '__') + '.jsonl'
+
+
+@pytest.mark.parametrize('work_id', ['Pg1:main', 'pg1:Main', 'xx1:main', 'pg1:', 'pg:main', 'oll:main', 'pg1', '../pg1:main', 'pg1:main/x'])
+def test_work_path_rejects_ids_the_parser_never_emits(tmp_path, work_id):
+    with pytest.raises(E.EditionError, match='Invalid work ID'):
+        E.work_path(tmp_path, work_id)
+
+
+def test_oll_rendering_is_stored_and_a_rerun_makes_no_paid_call(tmp_path):
+    d, spec, client = oll_doc(), E.definition(), RenderingClient()
+    assert E.build([d], tmp_path, spec, client) == 1
+    assert E.records(tmp_path)[d.metadata['block_id']]['modern_text'] == d.page_content
+    assert (tmp_path / 'oll837__main.jsonl').is_file()
+    assert E.build([d], tmp_path, spec, client) == 0
+    assert client.calls == 1
+
+
+def test_a_bad_work_id_stops_the_build_before_any_paid_call(tmp_path):
+    good, bad = doc(), oll_doc('xx9:main:a', 'xx9:main')
+    client = RenderingClient()
+    with pytest.raises(E.EditionError, match='Invalid work ID: xx9:main'):
+        E.build([good, bad], tmp_path, E.definition(), client)
+    assert client.calls == 0
+    assert E.records(tmp_path) == {}
+    assert not (tmp_path / 'pg1__main.jsonl').exists()  # the valid work's journal was not started either
+
+
+def test_a_bad_work_id_stops_the_judge_before_any_paid_call(tmp_path):
+    bad = oll_doc('xx9:main:a', 'xx9:main')
+    # A rendering for the bad block can only sit in some valid journal; the judge must still refuse before paying.
+    E.append(E.work_path(tmp_path, 'pg1:main'), {'block_id': bad.metadata['block_id'], 'source_sha256': E.sha(bad.page_content),
+                                                 'modern_text': bad.page_content, 'notes': '', 'checks': [], 'judge': None, 'status': 'checked'})
+    calls = []
+    class Client:
+        def call(self, *args):
+            calls.append(args)
+            return E.Judgement(faithful=True, findings=[]), {}
+    with pytest.raises(E.EditionError, match='Invalid work ID: xx9:main'):
+        E.judge([bad], tmp_path, E.definition(), Client(), retry_ids=[bad.metadata['block_id']])
+    assert calls == []
+
+
+def test_oll_rendering_can_be_judged(tmp_path):
+    d, spec = oll_doc(), E.definition()
+    E.build([d], tmp_path, spec, RenderingClient())
+    calls = []
+    class Judge:
+        def call(self, *args):
+            calls.append(args)
+            return E.Judgement(faithful=True, findings=[]), {}
+    E.judge([d], tmp_path, spec, Judge(), retry_ids=[d.metadata['block_id']])
+    assert len(calls) == 1
+    assert E.records(tmp_path)[d.metadata['block_id']]['judge'] is not None
+
+
+def test_records_reads_oll_journals_and_ignores_copied_or_foreign_files(tmp_path):
+    d = oll_doc('oll838:main:a', 'oll838:main')
+    E.append(E.work_path(tmp_path, 'oll838:main'), {'block_id': d.metadata['block_id'], 'modern_text': 'x'})
+    for name in ('._pg1__main.jsonl', 'xx__y.jsonl', 'pgfoo__bar.jsonl', 'pg1__Main.jsonl'):
+        (tmp_path / name).write_bytes(b'\x00\x05\x16\x07 not json at all\n')
+    assert set(E.records(tmp_path)) == {'oll838:main:a'}
+
+
+@pytest.mark.parametrize('separator', [' ', ' ', '\u0085', '\x0b', '\x0c', '\x1c', '\r'])
+def test_a_line_separator_inside_a_rendering_does_not_corrupt_the_journal(tmp_path, separator):
+    path = E.work_path(tmp_path, 'pg1:main')
+    first = {'block_id': 'pg1:main:a', 'modern_text': f'before{separator}after'}
+    second = {'block_id': 'pg1:main:b', 'modern_text': 'plain'}
+    E.append(path, first)
+    E.append(path, second)
+    assert E.lines(path) == [first, second]
+    assert set(E.records(tmp_path)) == {'pg1:main:a', 'pg1:main:b'}
+
+
+def test_a_separator_in_model_output_survives_build_and_rerun(tmp_path):
+    d, spec = doc(text='A paragraph.'), E.definition()
+    class Client(RenderingClient):
+        def call(self, model, system, user, schema, max_tokens):
+            self.calls += 1
+            return E.Renderings(blocks=[E.Rendering(block_id=d.metadata['block_id'], modern_text='A paragraph.', notes='n\u0085ote')]), {}
+    client = Client()
+    assert E.build([d], tmp_path, spec, client) == 1
+    row = E.records(tmp_path)[d.metadata['block_id']]
+    assert row['modern_text'] == 'A paragraph.' and row['notes'] == 'n\u0085ote'
+    assert E.build([d], tmp_path, spec, client) == 0 and client.calls == 1
