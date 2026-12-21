@@ -3,12 +3,128 @@
 The model still classifies scope and the general request. These rules correct
 known name collisions using the user's words, without loading the corpus.
 """
-from copy import deepcopy
 import re
+from copy import deepcopy
+from functools import cache
+from pathlib import Path
+
+PROMPT = Path(__file__).resolve().parent / "system_prompts" / "classify_request.md"
 
 
 def _has(text: str, phrase: str) -> bool:
     return bool(re.search(r"(?<!\w)" + re.escape(phrase) + r"(?!\w)", text))
+
+
+def _fold(text: str) -> str:
+    return re.sub(r"\s+", " ", text.casefold().replace("’", "'").replace("æ", "ae")).strip()
+
+
+@cache
+def listed_works() -> tuple[tuple[str, str], ...]:
+    """(author line, exact title) for each readable work in the classifier prompt's list.
+
+    tests/test_query_lists.py keeps that list equal to the corpus, titles and authors alike.
+    """
+    lines = PROMPT.read_text(encoding="utf-8").split("Only these works can be read.", 1)[1].splitlines()
+    works = []
+    for line in lines[2:]:  # the rest of the header sentence
+        line = line.strip()
+        if not line.startswith("- "):
+            break
+        author, title = line[2:].split(": ", 1)
+        works.append((author, title.split(" (", 1)[0]))
+    if not works:
+        raise ValueError(f"No readable works listed in {PROMPT}")
+    return tuple(works)
+
+
+# A plain read request and nothing else: the whole message must be
+#   [please] read|translate [SECTION [, its title] of|from|in] [AUTHOR's] TITLE [by AUTHOR] [, SECTION] [in modern English]
+# where AUTHOR, if given, is one of the work's own authors, by full name or surname. The whole-message match,
+# not the author, is what keeps out titles inside other requests. Two adversarial reviews shaped the SECTION
+# slot: a numbered or ordinal section only, no free words before it ("the lost chapters of"), no "no" as a
+# keyword ("Rights of Man, no, the age of reason"), and no free text after the title ("…, chapter 1, but
+# from the first treatise instead"). A section's own title is allowed only before "of" ("chapter 10, Life
+# in Baltimore, of …"), has no apostrophe, and refuses words that reject or redirect the request.
+# Anything else is left to the model.
+_PLEASE = r"(?:(?:please|could you|would you|can you|i want to|i'd like to)\s+)*"
+_VERB = r"(?:read|translate|modernize|modernise)"
+_ROMAN = r"(?=[ivxl])(?:xc|xl|l?x{0,3})(?:ix|iv|v?i{0,3})"  # 1 to 99: "chapter mix" and "number di" are words
+_NUM = rf"(?:[0-9]+|{_ROMAN})(?![\w])"
+_RANGE = rf"{_NUM}(?:\s*(?:-|–|to|and)\s*{_NUM})?"
+_ORDINAL = (r"(?:first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth|thirteenth"
+            r"|fourteenth|fifteenth|sixteenth|seventeenth|eighteenth|nineteenth|twentieth|last)")
+_KEY = r"(?:chapters?|parts?|books?|sections?|letters?|articles?)"
+_SECTION = (rf"(?:(?:the\s+)?{_ORDINAL}\s+{_KEY}|{_KEY}\s+{_RANGE}|(?:no\.?|numbers?)\s*{_RANGE}"
+            r"|(?:the\s+)?(?:appendix|preface|introduction))")
+_REDIRECT = (r"not|no|but|instead|mean|meant|actually|rather|other|another|edition|version|translation|reply"
+             r"|response|answer|same|different|wrong|lost|missing|forged|unpublished")
+_SECTION_TITLE = r",\s+(?P<section_title>[a-z][a-z \-]{0,60}?),?"
+_TAIL = r"(?:\s+(?:in|into)\s+modern\s+(?:english|prose))?(?:,?\s+please)?[.!?]*"
+# Titles that, alone, could as well mean another writer's work (Jefferson's First Inaugural Address, the
+# Roman Caesar's letters, Mallock's Is Life Worth Living?): these fill only with their author named.
+NEEDS_AUTHOR = frozenset({
+    "The First Inaugural Address", "The Second Inaugural Address", "Is Life Worth Living?",
+    "The Letters of Caesar", "The Letters of Cassius", "The Letters of Agrippa", "The Letters of Sydney",
+    "The Letters of Fabius", "The Letters of a Countryman", "The Letters of a Citizen of New Haven",
+    "The Letters of a Landholder", "The Letters of Cato to the Citizens of New York",
+    "The Letter of a Plain Dealer", "A Letter of Caution", "Speech on the Federal Constitution",
+    "Letter on the Federal Constitution", "Objections to the Proposed Federal Constitution",
+})
+
+
+def _surname(name: str) -> str | None:
+    """The last word of a name that is a word ("Yates" for "Abraham Yates Jr."); none for "Federal Convention of 1787"."""
+    words = [w for w in _fold(name).replace(",", " ").split() if w.rstrip(".") not in {"jr", "sr"}]
+    return words[-1] if words and words[-1].isalpha() else None
+
+
+def _plain_read_of(text: str, title: str, writers: list[str], *, needs_author: bool = False,
+                   inside_longer: bool = False) -> bool:
+    names = {_fold(name) for name in writers} | {s for s in map(_surname, writers) if s}
+    author = "(?:" + "|".join(re.escape(n) for n in sorted(names, key=len, reverse=True)) + ")"
+    article = "" if title.startswith("the ") else r"(?:the\s+)?"
+    lead = rf"(?:(?P<lead>{_SECTION})(?:{_SECTION_TITLE})?,?\s+(?:of|from|in)\s+)?"
+    match = re.fullmatch(
+        rf"{_PLEASE}{_VERB}\s+{lead}(?:(?P<owner>{author})(?:'s|')\s+)?"
+        rf"{article}{re.escape(title)}(?:\s+by\s+(?P<by>{author}))?(?:,?\s+(?P<trail>{_SECTION}))?{_TAIL}", text)
+    if not match:
+        return False
+    if needs_author and not (match["owner"] or match["by"]):
+        return False
+    # "the preface of The Will to Believe": a part of the longer listed title (the volume), not the essay
+    if inside_longer and (match["lead"] or match["trail"]):
+        return False
+    return not re.search(rf"\b(?:{_REDIRECT})\b", match["section_title"] or "")
+
+
+def named_listed_work(question: str, corpus_authors: tuple[str, ...]) -> tuple[str, list[str]] | None:
+    """The one listed work that a plain read request names by its exact title, with or without its author.
+
+    "Translate chapter 10 of Frederick Douglass's My Bondage and My Freedom", "…of Douglass's My Bondage and
+    My Freedom" and "…of My Bondage and My Freedom" qualify; a title merely found in the message does not
+    ("Wollstonecraft's reply to Edmund Burke's Reflections…", "the Declaration of the Rights of Man",
+    "Brutus, answered … in The Weakness of Brutus Exposed"). A named author must be the work's own: "Henry
+    James's The Will to Believe" is left to the model. Anything else, including two works that both
+    qualify, is left to the model, as the prompt's own rule (identify the work from its title) intends.
+    """
+    text = _fold(question)
+    found = {}
+    titles = [_fold(t) for _, t in listed_works()]
+    for author_line, title in listed_works():
+        writers = [name for name in corpus_authors if name in author_line]
+        longer = any(other != _fold(title) and other.startswith(_fold(title)) for other in titles)
+        if writers and _plain_read_of(text, _fold(title), writers, needs_author=title in NEEDS_AUTHOR,
+                                      inside_longer=longer):
+            found[title] = writers
+    if len(found) != 1:
+        return None
+    return next(iter(found.items()))
+
+
+def _names_only(decision: dict, writers: list[str]) -> bool:
+    """True when the decision names no thinker other than these writers."""
+    return set(decision.get("authors") or ()) <= set(writers) and not decision.get("other_thinkers")
 
 
 def normalize_g9_routes(question: str, decision: dict, *, corpus_authors: tuple[str, ...]) -> dict:
@@ -16,8 +132,24 @@ def normalize_g9_routes(question: str, decision: dict, *, corpus_authors: tuple[
 
     Corpus membership and authorship are different: retaining Hamilton as a
     named search target says nothing about who wrote the Caesar letters.
+
+    One exception to preserving scope denials: a plain read request for a listed work by its exact title.
+    The prompt says every listed work counts as philosophical and "Read <work>" is a request to read; the
+    model denied either only because it took the work for an unavailable one.
     """
     result = deepcopy(decision)
+    # A plain read request whose work the model left out although the message gives a listed work's exact
+    # title (it has read My Bondage and My Freedom as Douglass's unavailable Narrative, sometimes also
+    # calling it out of scope or not a request to read). The whole message must be the request, so a
+    # question that mentions a title is never matched. This runs first, so the unavailable-work rules
+    # below still override it. When the model also said it is not a request to read, it is corrected only
+    # if it named no thinker besides the work's writers: naming someone else is a different decision.
+    if not result.get("work_to_translate"):
+        named_work = named_listed_work(question, corpus_authors)
+        if named_work and (result.get("is_translation_job") or _names_only(result, named_work[1])):
+            title, writers = named_work
+            result.update(is_philosophical=True, is_translation_job=True, work_to_translate=[title], authors=writers,
+                          reason=f"A request to read {title}, named by its exact title.")
     if not result.get("is_philosophical"):
         return result
     text = re.sub(r"\s+", " ", question.casefold().replace("’", "'").replace("æ", "ae")).strip()
