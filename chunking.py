@@ -6,7 +6,7 @@ CHUNK_OVERLAP = 200
 splitter = RecursiveCharacterTextSplitter(chunk_size=CHUNK_SIZE, chunk_overlap=CHUNK_OVERLAP)
 
 
-def make_id(work: str, metadata: dict) -> str:
+def make_id(metadata: dict) -> str:
     # Blocks already identify the source, logical work, XHTML file and position.
     return f"{metadata['block_id']}:c{metadata['chunk']}"
 
@@ -22,7 +22,7 @@ def chunk_paragraphs(paragraphs: list[Document]) -> tuple[list[Document], list[s
         for index, piece in enumerate(pieces):
             piece.metadata["chunk"] = index
             piece.metadata["chunk_count"] = len(pieces)
-            passage_id = make_id(piece.metadata["work"], piece.metadata)
+            passage_id = make_id(piece.metadata)
             piece.metadata["passage_id"] = passage_id
             piece.id = passage_id
             chunks.append(piece)
