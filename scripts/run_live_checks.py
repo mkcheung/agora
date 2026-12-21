@@ -20,6 +20,11 @@ def smoke_identity(namespace, model, code_sha256):
     return identity, hashlib.sha256(json.dumps(identity,sort_keys=True).encode()).hexdigest()[:16]
 
 
+def checks_as_json(checks):
+    """ask.verify_citations keeps each Citation object; evidence stores it as plain fields."""
+    return [{**r, 'citation': None if r.get('citation') is None else r['citation'].model_dump()} for r in checks]
+
+
 def run(namespace, model, report_dir):
     from langchain.chat_models import init_chat_model
 
@@ -53,7 +58,7 @@ def run(namespace, model, report_dir):
         passed=bool(response.Answer.strip() and response.Citations and all(r['status']=='ok' for r in checks))
         if name=='cross_author':
             passed=passed and {'John Locke','John Stuart Mill'} <= {c.author for c in response.Citations}
-        row={'case':name,'passed':passed,'question':question,'response':response.model_dump(),'checks':checks,
+        row={'case':name,'passed':passed,'question':question,'response':response.model_dump(),'checks':checks_as_json(checks),
              'inline_locators':[normalize(c.locator) in normalize(response.Answer) for c in response.Citations],
              'retrieved_ids':[d.metadata['passage_id'] for d in docs]}
         report['qa']=[r for r in report['qa'] if r['case']!=name]+[row]
