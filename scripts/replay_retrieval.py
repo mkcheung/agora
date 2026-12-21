@@ -17,6 +17,7 @@ The new books have no cards, so they get author probes instead: each new work's 
 philosophy_query.retrieve_author filters a question that names the author.
 
     python scripts/replay_retrieval.py OLD_NAMESPACE NEW_NAMESPACE --sheet PATH --new-sources IDS [--out PATH]
+    python scripts/replay_retrieval.py OLD_NAMESPACE NEW_NAMESPACE --sheet PATH --no-new-sources [--out PATH]
 """
 import argparse
 import json
@@ -138,7 +139,8 @@ def probe_summary(probes):
     return "\n".join(lines)
 
 
-def summary(rows):
+def summary(rows, new_books=True):
+    """new_books=False (--no-new-sources): nothing was asked to count as a new book, so say n/a, not 0."""
     lines = []
     for route in ("all", "author"):
         old = sum(r[f"old_{route}"] is not None for r in rows)
@@ -149,7 +151,7 @@ def summary(rows):
         worse = [r["card_id"] for r in rows if r[o] and r[n] and r[n] > r[o]]
         version_only = [r["card_id"] for r in rows
                         if r[f"old_{route}"] and not r[f"new_{route}"] and r["card_id"] not in lost]
-        crowd = sum(r[f"new_{route}_new_books"] for r in rows)
+        crowd = sum(r[f"new_{route}_new_books"] for r in rows) if new_books else "n/a (--no-new-sources)"
         lines.append(f"{route:>6}: found {old}/{len(rows)} -> {new}/{len(rows)} (quiz rule); lost {lost}; gained {gained}; "
                      f"lower rank {len(worse)}; lost to the quiz's version rule only {version_only}; "
                      f"new-book chunks in these top-{K}s: {crowd}")
@@ -161,13 +163,31 @@ def main():
     parser.add_argument("old_namespace")
     parser.add_argument("new_namespace")
     parser.add_argument("--sheet", type=Path, required=True, help="quiz sheet whose answer cards are replayed")
-    parser.add_argument("--new-sources", required=True, help="comma-separated source ids new in NEW_NAMESPACE")
+    sources = parser.add_mutually_exclusive_group(required=True)
+    sources.add_argument("--new-sources", help="comma-separated source ids new in NEW_NAMESPACE")
+    sources.add_argument("--no-new-sources", action="store_true",
+                         help="NEW_NAMESPACE adds no books (a re-upload of the same sources): skip the author probes")
     parser.add_argument('--new-work-ids', help='comma-separated exact work ids, e.g. pg16516:garnet_address')
     parser.add_argument("--out", type=Path)
     parser.add_argument("--expected-new-works", type=int, help="require this many nonempty new-work probes")
     args = parser.parse_args()
+    if args.no_new_sources and args.new_work_ids is not None:
+        parser.error("--new-work-ids needs --new-sources, not --no-new-sources")
+    if args.no_new_sources and args.expected_new_works not in (None, 0):
+        parser.error("--expected-new-works must be 0 or absent with --no-new-sources")
     sheet = json.loads(args.sheet.read_text(encoding="utf-8"))
     cards = [c for c in sheet["cards"] if c["expected_behavior"] == "answer" and not c.get("holdout")]
+    if args.no_new_sources:
+        # With no probes, the cards are the only evidence: an empty replay must not pass as "nothing lost".
+        if not cards:
+            raise ValueError("No non-holdout answer cards in the sheet to replay")
+        rows = replay(cards, args.old_namespace, args.new_namespace, set())
+        print(summary(rows, new_books=False))
+        print("author probes: skipped (--no-new-sources)")
+        if args.out:
+            report = {"no_new_sources": True, "cards": rows, "author_probes": []}
+            args.out.write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8")
+        return
     new_sources = set(args.new_sources.split(","))
     # Validate the probe request (free) before the paid replay, so a typo costs nothing.
     specs = probe_specs(new_sources, args.new_work_ids.split(',') if args.new_work_ids else None)
