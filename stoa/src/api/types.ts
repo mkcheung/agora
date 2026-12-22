@@ -12,6 +12,62 @@ export const ERROR_CODES = [
     'JOB_NOT_FOUND',
 ] as const
 export type ErrorCode = (typeof ERROR_CODES)[number]
+export type UnfinishedJobStatus = 'queued' | 'running'
+
+export type JobSnapshot =
+    | {
+        job_id: string;
+        status: UnfinishedJobStatus;
+        result: null;
+        error: null;
+    }
+    | {
+        job_id: string;
+        status: 'succeeded';
+        result: InquiryResult;
+        error: null;
+    }
+    | {
+        job_id: string;
+        status: 'failed';
+        result: null;
+        error: PlainError;
+    }
+
+export function isPlainError(value: unknown): value is PlainError {
+    return (
+        typeof value === 'object' &&
+        value !== null &&
+        'code' in value &&
+        isErrorCode(value.code) &&
+        'message' in value &&
+        typeof value.message === 'string'
+    );
+}
+
+export function isJobSnapshot(value: unknown): value is JobSnapshot {
+    if (typeof value !== 'object' || value === null) return false;
+    if (!('job_id' in value) || typeof value.job_id !== 'string') return false;
+    if (!('status' in value) || !('result' in value) || !('error' in value)) {
+        return false;
+    }
+
+    const { status, result, error } = value;
+
+    if (status === 'queued' || status === 'running') {
+        return result === null && error === null;
+    }
+
+    if (status === 'succeeded') {
+        return isInquiryResult(result) && error === null;
+    }
+
+    if (status === 'failed') {
+        return result === null && isPlainError(error);
+    }
+
+    return false;
+}
 
 export type InquiryResult =
     | { kind: 'translation'; text: string }

@@ -1,5 +1,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { errorFromResponse, postInquiry, validateResult } from './httpApi';
+import {
+    createJob,
+    errorFromResponse,
+    getJob,
+    postInquiry,
+    validateJob,
+    validateResult
+} from './httpApi'
+
 
 describe('errorFromResponse', () => {
     it('uses the server envelope', () => {
@@ -114,4 +122,37 @@ describe('postInquiry', () => {
         });
     });
 
+});
+
+const ID = '11111111-1111-4111-8111-111111111111';
+
+describe('validateJob', () => {
+    it.each([
+        { job_id: ID, status: 'queued', result: null, error: null },
+        { job_id: ID, status: 'running', result: null, error: null },
+        {
+            job_id: ID,
+            status: 'succeeded',
+            result: { kind: 'translation', text: 'Hi' },
+            error: null,
+        },
+        {
+            job_id: ID,
+            status: 'failed',
+            result: null,
+            error: { code: 'INTERNAL_ERROR', message: 'Boom' },
+        },
+    ])('accepts a $status job', (body) => {
+        expect(validateJob(body, ID)).toEqual(body);
+    });
+
+    it.each([
+        null,
+        { job_id: ID, status: 'paused', result: null, error: null },
+        { job_id: ID, status: 'succeeded', result: null, error: null },
+        { job_id: ID, status: 'failed', result: null, error: null },
+        { job_id: 'someone-else', status: 'queued', result: null, error: null },
+    ])('rejects %j', (body) => {
+        expect(() => validateJob(body, ID)).toThrow('could not read');
+    });
 });

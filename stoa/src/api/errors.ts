@@ -11,6 +11,6 @@ export class ApiError extends Error {
     }
 }
 
-export function toPlainError(err: unknown) {
+export function toPlainError(err: unknown): PlainError {
     return err instanceof ApiError ? { code: err.code, message: err.message } : { code: 'UNEXPECTED', message: 'Something went wrong in the browser' }
 }

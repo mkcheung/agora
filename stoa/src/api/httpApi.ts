@@ -1,11 +1,15 @@
 import { ApiError } from "./errors"
 import {
     isErrorCode,
-    isInquiryResult
+    isInquiryResult,
+    isJobSnapshot
 } from './types'
 import type {
-    InquiryResult
+    InquiryResult,
+    JobSnapshot
 } from './types'
+
+const JOB_TIMEOUT_MS = 10_000
 
 export function errorFromResponse(status: number, body: unknown): ApiError {
     if (status === 502 && body === null) {
@@ -33,27 +37,39 @@ export function validateResult(body: unknown): InquiryResult {
     throw new ApiError('INTERNAL_ERROR', 'Agora sent a reply the page could not read.')
 }
 
-export async function postInquiry(
-    prompt: string,
-    { timeoutMs = 180_000 }: { timeoutMs?: number } = {}
-): Promise<InquiryResult> {
-    const controller = new AbortController()
-    const timer = setTimeout(() => controller.abort(), timeoutMs)
-    try {
-        const response = await fetch('/api/inquiry', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ prompt }),
-            signal: controller.signal
-        })
-        const body: unknown = await response.json().catch(() => null)
-        if (!response.ok) {
-            throw errorFromResponse(response.status, body)
-        }
-        return validateResult(body)
-    } catch (err) {
+export function validateJob(body: unknown, requestId: string): JobSnapshot {
+    if (isJobSnapshot(body) && body.job_id === requestId) {
+        return body;
+    }
 
-        // check first: an abort while reading the body is hidden by .catch
+    throw new ApiError(
+        'INTERNAL_ERROR',
+        'Agora sent a job reply the page could not read.',
+    );
+}
+
+async function fetchJson(
+    url: string,
+    init: RequestInit,
+    timeoutMs: number,
+): Promise<unknown> {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+
+    try {
+        const response = await fetch(url, {
+            ...init,
+            signal: controller.signal,
+        });
+        const body: unknown = await response.json().catch(() => null);
+
+        if (!response.ok) {
+            throw errorFromResponse(response.status, body);
+        }
+
+        return body;
+    } catch (err) {
+        // already readable: the server's own error, passed on unchanged
         if (err instanceof ApiError) {
             throw err;
         }
@@ -62,15 +78,61 @@ export async function postInquiry(
             throw new ApiError('TIMEOUT', 'Agora took too long to reply.');
         }
 
-        if (
-            err instanceof DOMException &&
-            err.name === 'AbortError'
-        ) {
+        if (err instanceof DOMException && err.name === 'AbortError') {
             throw new ApiError('TIMEOUT', 'Agora took too long to reply.');
         }
 
         throw new ApiError('NETWORK_ERROR', 'Could not reach Agora.');
     } finally {
-        clearTimeout(timer)
+        clearTimeout(timer);
     }
+}
+
+export async function postInquiry(
+    prompt: string,
+    { timeoutMs = 180_000 }: { timeoutMs?: number } = {},
+): Promise<InquiryResult> {
+    const body = await fetchJson(
+        '/api/inquiry',
+        {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ prompt }),
+        },
+        timeoutMs,
+    );
+
+    return validateResult(body);
+}
+
+export async function createJob(
+    requestId: string,
+    prompt: string,
+    { timeoutMs = JOB_TIMEOUT_MS }: { timeoutMs?: number } = {},
+): Promise<JobSnapshot> {
+    const body = await fetchJson(
+        '/api/jobs',
+        {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ request_id: requestId, prompt }),
+        },
+        timeoutMs,
+    );
+
+    return validateJob(body, requestId);
+}
+
+export async function getJob(
+    requestId: string,
+    { timeoutMs = JOB_TIMEOUT_MS }: { timeoutMs?: number } = {},
+): Promise<JobSnapshot> {
+    const url = `/api/jobs/${encodeURIComponent(requestId)}`;
+    const body = await fetchJson(url, { method: 'GET' }, timeoutMs);
+
+    return validateJob(body, requestId);
 }
