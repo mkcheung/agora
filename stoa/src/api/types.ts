@@ -1,8 +1,16 @@
 export const RESULT_KINDS = ['translation', 'answer', 'message'] as const
 export type ResultKind = (typeof RESULT_KINDS)[number]
 export type RequestStatus = 'idle' | 'loading' | 'succeeded' | 'failed'
-export const ERROR_CODES = ['NETWORK_ERROR', 'TIMEOUT', 'INVALID_REQUEST', 'INTERNAL_ERROR', 'UNEXPECTED'] as const
-
+export const ERROR_CODES = [
+    'NETWORK_ERROR',
+    'TIMEOUT',
+    'INVALID_REQUEST',
+    'INTERNAL_ERROR',
+    'UNEXPECTED',
+    'REQUEST_ID_CONFLICT',
+    'BUSY',
+    'JOB_NOT_FOUND',
+] as const
 export type ErrorCode = (typeof ERROR_CODES)[number]
 
 export type InquiryResult =

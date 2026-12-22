@@ -96,3 +96,30 @@ class JobManager:
                     404
                 )
             return self._snapshot(record)
+
+    def _run(self, job_id:str, runner:Runner)->None:
+        with self._lock:
+            record = self._jobs[job_id]
+            record.status = "running"
+            prompt = record.prompt
+
+        result = None
+        error = {
+            "code": INTERNAL_ERROR,
+            "message": "Agora hit an unexpected error.",
+        }
+        try:
+            result = run_request(prompt, runner)
+            error = None
+        except AgoraServiceError as exc:
+            error = {"code": exc.code, "message": exc.message}
+        except Exception:
+            logger.exception("Job %s failed", job_id)
+        finally:
+            with self._lock:
+                record.result = result if error is None else None
+                record.error = error
+                record.status = "succeeded" if error is None else "failed"
+
+    def shutdown(self)->None:
+        self._executor.shutdown(wait=True)
