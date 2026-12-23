@@ -56,10 +56,19 @@ def cmd_sheet_check(args: argparse.Namespace, settings: Settings) -> int:
         rep = maintain.run_check(settings)
         print(maintain.format_report(rep))
         counts = rep.counts()
+        applying = getattr(args, "apply", False)
+        # without --apply these never change the exit code; with --apply, the re-anchoring result decides it
+        still_0 = "" if applying else "; the exit code is still 0"
         if counts["missing"] or counts["ambiguous"]:
             print(f"ATTENTION: {counts['missing']} missing and {counts['ambiguous']} ambiguous cards need a human "
-                  "decision (retire, or fix the corpus); the exit code is still 0.")
-        if not getattr(args, "apply", False):
+                  f"decision (retire, or fix the corpus){still_0}.")
+        if rep.not_unique():
+            n = len(rep.not_unique())
+            print(f"ATTENTION: {n} {'card has a quote that does' if n == 1 else 'cards have a quote that does'} "
+                  "not occur exactly once in its work (HC11), so the quiz could count a citation of the wrong "
+                  f"paragraph as Found. Retire {'it' if n == 1 else 'them'} (--apply leaves unchanged cards as "
+                  f"they are){still_0}.")
+        if not applying:
             return 0
         res = maintain.apply_reanchoring(settings, rep)
     except maintain.MaintainError as e:

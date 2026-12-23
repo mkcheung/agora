@@ -293,7 +293,9 @@ def publish_with_replacements(
 
     Same path as ``publish``; the replaced ids are recorded in ``reanchored`` and keep their holdout flag.
     By default new approved cards and staged retirements are NOT swept in (sheet check --apply only
-    re-anchors); pass include_new / apply_retirements to combine.
+    re-anchors); pass include_new / apply_retirements to combine. Publish has no corpus, so it cannot run
+    HC11: the caller must have checked each replacement against the corpus it was re-anchored to, as
+    maintain.apply_reanchoring does.
     """
     return publish(
         settings, note=note if note is not None else f"re-anchored {len(replacements)} cards",

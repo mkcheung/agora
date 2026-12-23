@@ -269,7 +269,7 @@ def load_corpus(settings: Settings, sources: list[str] | None = None) -> Corpus:
 
 
 class QuoteIndex:
-    """Per-work skeleton index used by HC11 (a quote must occur in exactly one paragraph of its work).
+    """Per-work skeleton index used by HC11 (a quote must occur exactly once in its work).
 
     Skeletons are computed once per paragraph; a quote is looked up by a skeleton substring prefilter and
     confirmed with textnorm.count_matches (the same matcher the quiz uses)."""

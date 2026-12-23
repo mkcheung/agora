@@ -1,9 +1,10 @@
 """Hard checks HC1-HC11 (discard) and soft flags SF1-SF10 (plan section 7.6).
 
-HC11 (added after validation): every key-point quote must occur in exactly ONE paragraph of the corpus
-within its work_id (quiz matching is by text containment, so a quote that also occurs elsewhere could
-produce a false "Found"). It needs the corpus, so it runs at build time only (QuoteIndex, built once per
-build); review-edit and publish re-validate from the stored anchor and rely on the build-time check.
+HC11 (added after validation): every key-point quote must occur exactly ONCE in its work_id (QuoteIndex
+counts matches, so a quote printed twice in one paragraph fails too; quiz matching is by text containment,
+so a quote that also occurs elsewhere could produce a false "Found"). It needs the corpus (a QuoteIndex), so it runs where one is loaded: here at build
+time (built once per build), on review edits, and when sheet check --apply re-anchors a card. Publish has
+no corpus and relies on those checks.
 
 SF10 duplicate_question: the question (textnorm.skeleton) equals another card's question in the same
 batch or in a published sheet. Soft flag only.
@@ -114,7 +115,7 @@ def run_hard_checks(
             fail("HC5", f"{kid}: quote has {wc} words (allowed {rules['quote_min_words']}-{rules['quote_max_words']})"
                  + ("; contains an ellipsis" if textnorm.has_ellipsis(kp.quote) else ""))
         if index is not None and index.count(p.work_id, src) != 1:
-            fail("HC11", f"{kid}: quote does not occur in exactly one paragraph of the work "
+            fail("HC11", f"{kid}: quote does not occur exactly once in the work "
                  f"({index.count(p.work_id, src)} matches): {src!r}")
         chunk_ids = [pid for pid, ct in p.chunks if textnorm.find_span(src, ct) is not None]
         if not chunk_ids:
@@ -167,7 +168,8 @@ def soft_flags(
     question: str, key_points: list[KeyPoint], p: Paragraph, settings: Settings,
     seen_questions: set[str] | None = None,
 ) -> list[str]:
-    """SF1-SF7, SF9 and SF10 (SF8 comes from the attribution advisory and is added by the build).
+    """SF1-SF7, SF9 and SF10 (SF8 comes from the attribution advisory and is added by the build, as is
+    attribution_unchecked when the advisory failed or gave no verdict for a key point).
     ``seen_questions`` holds the skeletons of questions already in the batch or published sheets."""
     rules = settings.author_rules(p.author)
     flags: list[str] = []

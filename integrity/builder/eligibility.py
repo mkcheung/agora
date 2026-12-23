@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Any
 
 from integrity.builder.corpus import Paragraph
-from integrity.common import sheets, storage
+from integrity.common import sheets, storage, textnorm
 from integrity.common.schema import skeleton_sha256
 from integrity.common.settings import Settings
 
@@ -157,14 +157,72 @@ class UsedIndex:
             self.skeleton_hashes.add(skel)
 
 
+def _raw_sheet_anchors(path: Path) -> tuple[int, list[tuple[str | None, str | None, str | None]]] | None:
+    """(number of cards, [(block_id, skeleton_sha256, hash of the anchor text)] for each card with a usable
+    anchor) from a sheet file, read with no verification at all; None unless it is a regular file holding
+    JSON with a cards list. For EL-used only: a sheet that fails to load still records which paragraphs
+    were used."""
+    if not path.is_file():  # a FIFO or device would block or never end; sheets.resolve rejects these too
+        return None
+    try:
+        raw = storage.read_json(path)
+    except (OSError, ValueError):
+        return None
+    cards = raw.get("cards") if isinstance(raw, dict) else None
+    if not isinstance(cards, list):
+        return None
+    out: list[tuple[str | None, str | None, str | None]] = []
+    for c in cards:
+        a = c.get("anchor") if isinstance(c, dict) else None
+        if not isinstance(a, dict):
+            continue
+        bid, sk, text = a.get("block_id"), a.get("skeleton_sha256"), a.get("text")
+        row = (bid if isinstance(bid, str) and bid.strip() else None,
+               sk if isinstance(sk, str) and sk.strip() else None,
+               # text with no letters or digits ("* * *") has an empty skeleton: its hash identifies nothing
+               skeleton_sha256(text) if isinstance(text, str) and textnorm.skeleton(text) else None)
+        if any(row):
+            out.append(row)
+    return len(cards), out
+
+
+def _fallback_warning(v: str, why: str, n_cards: int, n_anchors: int) -> str:
+    if n_anchors == 0:
+        detail = ("it lists no cards" if n_cards == 0 else
+                  "its only card has no readable anchor" if n_cards == 1 else
+                  f"none of its {n_cards} cards has a readable anchor")
+        return f"sheet {v} skipped: {why} ({detail}); its paragraphs are NOT excluded (EL-used)"
+    head = f"sheet {v} failed to load ({why}); EL-used still counts "
+    if n_anchors == n_cards:
+        return head + ("the anchor of its only card" if n_cards == 1 else f"the anchors of all {n_cards} of its cards")
+    rest = n_cards - n_anchors
+    return head + (f"the anchors of {n_anchors} of its {n_cards} cards; "
+                   + ("1 card without a readable anchor is" if rest == 1 else
+                      f"{rest} cards without a readable anchor are") + " NOT excluded")
+
+
 def collect_used(data_dir: Path, exclude_batch: str | None = None) -> UsedIndex:
-    """Scan every published sheet (retired cards stay in older versions) and every pending/approved draft."""
+    """Scan every published sheet (retired cards stay in older versions) and every pending/approved draft.
+
+    A sheet that fails strict loading (an edit, a later schema) still excludes its paragraphs: its anchors
+    are read straight from the JSON, with a warning. Only a sheet that cannot be read at all, or has no
+    readable anchor, is skipped (the warning says its paragraphs are NOT excluded); publish refuses to run
+    while a sheet that cannot be read exists."""
     used = UsedIndex()
     for v in sheets.list_versions(data_dir):
         try:
             sheet = sheets.load_sheet(data_dir, v)
         except sheets.SheetError as e:
-            used.warnings.append(f"sheet {v} skipped: {e}")
+            why = str(e).splitlines()[0] if str(e) else type(e).__name__
+            found = _raw_sheet_anchors(sheets.sheet_path(data_dir, v))
+            if found is None:
+                used.warnings.append(f"sheet {v} skipped: {why}; its paragraphs are NOT excluded (EL-used)")
+                continue
+            n_cards, anchors = found
+            for bid, sk, text_sk in anchors:
+                used.add(bid, sk)
+                used.add(None, text_sk)
+            used.warnings.append(_fallback_warning(v, why, n_cards, len(anchors)))
             continue
         for c in sheet.cards:
             used.add(c.anchor.block_id, c.anchor.skeleton_sha256)

@@ -38,6 +38,7 @@ from integrity.common.settings import Settings
 
 CREDENTIAL_ENV = {"openai": "OPENAI_API_KEY", "anthropic": "ANTHROPIC_API_KEY"}
 MAX_CONSECUTIVE_CALL_ERRORS = 3
+MAX_CONSECUTIVE_ADVISORY_ERRORS = 3  # the speaker check is down: stop paying for drafts it cannot check
 
 
 class BuildError(Exception):
@@ -75,6 +76,9 @@ class BatchSummary:
                 f"{r['slot'][:44]:<44} {r['author'][:17]:<17} {r['work'][:30]:<30} {r['position']:>4}  {r['locator']}"
             )
         if self.dry_run:
+            # shown here too, so a damaged sheet or batch is seen before any model call is paid for
+            for w in self.warnings:
+                lines.append(f"warning: {w}")
             lines.append(f"{len(self.plan)} slots planned; {len(self.prompts)} prompts rendered; no files written.")
             return "\n".join(lines)
         lines.append("")
@@ -229,6 +233,7 @@ def run_build(
     accepted_positions: dict[str, set[int]] = {}  # work_id -> positions of accepted paragraphs (neighbour rule)
     nb = settings.build.neighbor_exclusion
     call_errors = 0
+    advisory_errors = 0  # consecutive cards whose speaker check raised
     quote_index = QuoteIndex(corpus.paragraphs)  # HC11, built once per build
     seen_questions = _published_question_skeletons(settings)  # SF10
 
@@ -249,7 +254,7 @@ def run_build(
 
     write("in_progress")
     try:
-        for slot in slots:
+        for slot_no, slot in enumerate(slots, start=1):
             entry = SlotPlanEntry(
                 slot=slot.slot, stratum=slot.stratum, bin=slot.bin, author=slot.author,
                 work=slot.planned.work, locator=slot.planned.locator, position=slot.planned.position,
@@ -297,7 +302,7 @@ def run_build(
                         raise BuildError(
                             f"{call_errors} consecutive model call failures; last: {outcome.error}", 5)
                     continue
-                card = _make_card(
+                card, advisory_error = _make_card(
                     outcome.draft, hard.key_points, cand, kind, slot, attempt, batch_id, seed, settings,
                     pr, attribution_client, summary, now, seen_questions,
                 )
@@ -309,6 +314,13 @@ def run_build(
                 accepted_positions.setdefault(cand.work_id, set()).add(cand.position)
                 entry.candidates_tried.append({"block_id": cand.block_id, "result": "accepted"})
                 done = True
+                advisory_errors = advisory_errors + 1 if advisory_error else 0
+                if advisory_errors >= MAX_CONSECUTIVE_ADVISORY_ERRORS and slot_no < len(slots):
+                    # the card just made is kept (flagged attribution_unchecked); stop before paying for more
+                    # (after the last slot nothing more would be paid for, so the batch completes as usual)
+                    raise BuildError(
+                        f"{advisory_errors} consecutive attribution advisory failures; last: {advisory_error}; "
+                        f"the cards made so far are kept in {bdir}", 5)
                 break
             if not done:
                 summary.unfilled.append(slot.slot)
@@ -336,10 +348,12 @@ def _make_card(
     draft: drafter.DraftCard, key_points: list, p: Paragraph, kind: str, slot: sampler.Slot, attempt: int,
     batch_id: str, seed: int, settings: Settings, prompt, attribution_client: ModelClient | None,
     summary: BatchSummary, now: datetime | None, seen_questions: set[str] | None = None,
-) -> Card:
+) -> tuple[Card, str | None]:
+    """Build the card. The second value is the advisory's error when the speaker check raised, else None."""
     question = draft.question.strip()
     flags = checks.soft_flags(question, key_points, p, settings, seen_questions)
     advice = []
+    advisory_error: str | None = None
     if attribution_client is not None and settings.build.attribution_advisory:
         try:
             advice, _ = attribution.run_advisory(
@@ -348,9 +362,16 @@ def _make_card(
             raise BuildError(f"the attribution model rejected its API key; stopping so no card is stored "
                              f"without the speaker check ({e})", 4) from e
         except Exception as e:  # noqa: BLE001  the advisory never discards a card
-            summary.warnings.append(f"attribution advisory failed for {slot.slot}: {e}")
+            advisory_error = f"{type(e).__name__}: {e}"
+            summary.warnings.append(
+                f"attribution advisory failed for {slot.slot}: {e}; the card is flagged attribution_unchecked")
         if any(a.speaker not in (None, "author_sincere") for a in advice):
             flags.append("attribution_advice")
+        covered = {a.key_point_id for a in advice}
+        if any(k.id not in covered for k in key_points):
+            # the speaker check failed, or gave no verdict for a key point: say so on the card itself,
+            # because review shows the card and never the batch warnings
+            flags.append("attribution_unchecked")
     # de-duplicate, keeping order
     flags = list(dict.fromkeys(flags))
     return Card(
@@ -369,4 +390,4 @@ def _make_card(
             attribution_advice=advice, drafted_at=_now_iso(now),
         ),
         review=Review(status="pending"),
-    )
+    ), advisory_error

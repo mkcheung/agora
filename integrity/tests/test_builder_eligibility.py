@@ -2,6 +2,8 @@
 
 import json
 
+import pytest
+
 from integrity.builder import eligibility as E
 from integrity.common.settings import load_settings
 from integrity.tests.builder_helpers import mkpara, prose
@@ -173,3 +175,103 @@ def test_all_reasons_recorded_not_only_the_first():
 
 def test_normalize_reason():
     assert E.normalize_reason("len") == "EL-len" and E.normalize_reason("el-quote-led") == "EL-quote-led"
+
+
+# --------------------------------------------------------------------------- EL-used and a sheet that fails to load
+
+
+def _publish_then_break(data_dir, how):
+    """Publish v001 with one card anchored at w1:main:b1, then break the file the way an edit or a later
+    schema change would."""
+    from integrity.common import sheets
+    from integrity.tests.helpers import make_card, make_sheet_dict
+
+    card = make_card()
+    card["anchor"]["block_id"] = "w1:main:b1"
+    card["anchor"]["skeleton_sha256"] = "zz"
+    card["card_id"] = "c-1"
+    if how == "not_approved":  # hash and schema fine; load_sheet refuses a card that is not approved
+        card["review"]["status"] = "pending"
+    path = sheets.write_sheet(data_dir, make_sheet_dict(cards=[card]))
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    if how == "tampered":  # the content hash no longer matches
+        raw["cards"][0]["question"] = "A different question?"
+    elif how == "schema":  # re-sealed, but holding a value the current schema rejects
+        raw["cards"][0]["type"] = "a type from a later schema"
+        sheets.seal_sheet(raw)
+    else:
+        return path
+    path.chmod(0o644)
+    path.write_text(json.dumps(raw), encoding="utf-8")
+    return path
+
+
+@pytest.mark.parametrize("how", ["tampered", "not_approved", "schema"])
+def test_el_used_still_counts_a_published_sheet_that_fails_strict_loading(data_dir, how):
+    from integrity.common import sheets
+
+    _publish_then_break(data_dir, how)
+    with pytest.raises(sheets.SheetError):
+        sheets.load_sheet(data_dir, "v001")
+    used = E.collect_used(data_dir)
+    assert "w1:main:b1" in used.block_ids and "zz" in used.skeleton_hashes
+    assert len(used.warnings) == 1 and "sheet v001" in used.warnings[0] and "still count" in used.warnings[0]
+    paras = [mkpara(prose(10 + i), position=i, block_id=f"w1:main:b{i}") for i in range(6)]
+    r = reasons(paras, load_settings(), used)
+    assert [i for i in range(6) if "EL-used" in r[f"w1:main:b{i}"]] == [0, 1, 2]
+
+
+@pytest.mark.parametrize("content", ["{not json", "[]", '{"cards": "none"}'])
+def test_el_used_warns_that_an_unreadable_sheet_excludes_nothing(data_dir, content):
+    from integrity.common import sheets
+
+    sheets.sheet_path(data_dir, 1).write_text(content, encoding="utf-8")
+    used = E.collect_used(data_dir)
+    assert not used.block_ids and not used.skeleton_hashes
+    assert len(used.warnings) == 1 and "NOT excluded" in used.warnings[0]
+
+
+def test_el_used_fallback_skips_malformed_anchor_fields(data_dir):
+    from integrity.common import sheets
+    from integrity.common.schema import skeleton_sha256
+
+    cards = [{"anchor": {"block_id": ["w1:main:b0"], "skeleton_sha256": 5}}, "junk", {"anchor": None},
+             {"anchor": {"block_id": "w1:main:b2", "text": "Some anchor text."}}]
+    sheets.sheet_path(data_dir, 1).write_text(json.dumps({"cards": cards}), encoding="utf-8")
+    used = E.collect_used(data_dir)
+    assert used.block_ids == {"w1:main:b2"} and used.skeleton_hashes == {skeleton_sha256("Some anchor text.")}
+    assert len(used.warnings) == 1
+    assert "still counts the anchors of 1 of its 4 cards" in used.warnings[0]
+    assert "3 cards without a readable anchor are NOT excluded" in used.warnings[0]
+
+
+@pytest.mark.parametrize("cards", [
+    [],
+    [{"question": "renamed anchor field?"}],
+    [{"anchor": {"block_id": ""}}],
+    [{"anchor": {"block_id": " ", "skeleton_sha256": " ", "text": "* * *"}}],  # nothing that identifies a paragraph
+    [{"anchor": {}}, {"anchor": {"text": "   "}}],
+])
+def test_el_used_says_not_excluded_when_no_card_has_a_readable_anchor(data_dir, cards):
+    from integrity.common import sheets
+
+    sheets.sheet_path(data_dir, 1).write_text(json.dumps({"cards": cards}), encoding="utf-8")
+    used = E.collect_used(data_dir)
+    assert not used.block_ids and not used.skeleton_hashes
+    assert len(used.warnings) == 1 and "NOT excluded" in used.warnings[0] and "still count" not in used.warnings[0]
+
+
+@pytest.mark.skipif(not hasattr(__import__("os"), "mkfifo"), reason="needs os.mkfifo")
+def test_el_used_does_not_hang_on_a_sheet_path_that_is_not_a_regular_file(data_dir):
+    import os
+    import threading
+
+    from integrity.common import sheets
+
+    os.mkfifo(sheets.sheet_path(data_dir, 1))  # reading a FIFO with no writer blocks forever
+    out = {}
+    t = threading.Thread(target=lambda: out.setdefault("used", E.collect_used(data_dir)), daemon=True)
+    t.start()
+    t.join(10)
+    assert not t.is_alive(), "collect_used blocked on a FIFO named like a sheet"
+    assert not out["used"].block_ids and "NOT excluded" in out["used"].warnings[0]

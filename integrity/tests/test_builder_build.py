@@ -242,3 +242,106 @@ def test_builder_api_does_not_import_quiz():
             "assert not [m for m in sys.modules if m.startswith('integrity.quiz')], 'quiz imported'")
     r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=False)
     assert r.returncode == 0, r.stderr
+
+
+# --------------------------------------------------------------------------- a speaker check that did not happen
+
+
+def batch_cards(data_dir, batch_id):
+    return [Card.model_validate(r) for r in storage.read_jsonl(storage.batch_dir(data_dir, batch_id) / "cards.jsonl")]
+
+
+@pytest.mark.parametrize("failure", [ModelCallError("advisory down"), ModelOutputError("not JSON"), RuntimeError("bug")])
+def test_a_failed_advisory_marks_the_card_attribution_unchecked(settings, corpus, data_dir, failure):
+    """Review shows the card, not the batch warnings, so the card itself must say it missed the speaker check."""
+    adv = H.ScriptedClient(lambda c, i: failure if i == 0 else H.advisory_ok(c, i))
+    s = build(settings, corpus, H.ScriptedClient(H.good_draft), adv, count=2)
+    cards = batch_cards(data_dir, s.batch_id)
+    assert s.filled == 2 and ["attribution_unchecked" in c.flags for c in cards] == [True, False]
+    assert cards[0].provenance.attribution_advice == []
+    assert s.flags.get("attribution_unchecked") == 1
+    assert any("advisory failed" in w and "attribution_unchecked" in w for w in s.warnings)
+
+
+def test_an_advisory_that_misses_a_key_point_marks_the_card_attribution_unchecked(settings, corpus, data_dir):
+    def adv(call, i):
+        ids = re.findall(r"^(kp\d+):", call["user"], re.MULTILINE)
+        if i == 0:  # a verdict for the first key point only
+            return {"items": [{"key_point_id": ids[0], "speaker": "author_sincere", "explanation": "e"}]}
+        if i == 1:  # verdicts under ids the card does not have
+            return {"items": [{"key_point_id": f"#{k}", "speaker": "author_sincere", "explanation": "e"} for k in ids]}
+        if i == 2:  # no verdicts at all
+            return {"items": []}
+        return H.advisory_ok(call, i)
+
+    s = build(settings, corpus, H.ScriptedClient(H.good_draft), H.ScriptedClient(adv), count=4)
+    cards = batch_cards(data_dir, s.batch_id)
+    assert ["attribution_unchecked" in c.flags for c in cards] == [True, True, True, False]
+    assert s.flags.get("attribution_unchecked") == 3
+
+
+def test_no_attribution_unchecked_flag_when_the_advisory_is_switched_off(corpus, data_dir):
+    st = load_settings({"build": {"attribution_advisory": False}})
+    s = run_build(st, count=2, seed=1, corpus=corpus, drafter_client=H.ScriptedClient(H.good_draft),
+                  attribution_client=H.ScriptedClient(never))
+    assert s.filled == 2 and not any("attribution_unchecked" in c.flags for c in batch_cards(data_dir, s.batch_id))
+
+
+def test_consecutive_advisory_failures_stop_the_build_with_exit_5_and_keep_the_cards(settings, corpus, data_dir):
+    """A speaker check that keeps failing would leave a whole batch unchecked: stop paying for drafts."""
+    adv = H.ScriptedClient(lambda c, i: ModelCallError("advisory down"))
+    drafter = H.ScriptedClient(H.good_draft)
+    with pytest.raises(BuildError) as e:
+        build(settings, corpus, drafter, adv, count=8)
+    assert e.value.exit_code == 5 and "3 consecutive attribution advisory failures" in str(e.value)
+    assert "ModelCallError: advisory down" in str(e.value)
+    assert len(drafter.calls) == 3 and len(adv.calls) == 3  # no draft is paid for after the third failure
+    bdir = next((data_dir / "drafts").iterdir())
+    batch = storage.read_json(bdir / "batch.json")
+    cards = [Card.model_validate(r) for r in storage.read_jsonl(bdir / "cards.jsonl")]
+    assert batch["status"] == "aborted" and batch["filled"] == 3
+    assert len(cards) == 3 and all("attribution_unchecked" in c.flags for c in cards)
+
+
+def test_advisory_failures_that_are_not_consecutive_do_not_stop_the_build(settings, corpus, data_dir):
+    # two failures, an answer, two failures, an answer...: the counter starts again at every answer
+    adv = H.ScriptedClient(lambda c, i: H.advisory_ok(c, i) if i % 3 == 2 else ModelOutputError("not JSON"))
+    s = build(settings, corpus, H.ScriptedClient(H.good_draft), adv, count=8)
+    assert s.filled == 8 and s.aborted is None
+    assert s.flags.get("attribution_unchecked") == 6
+
+
+def test_an_advisory_answer_that_misses_key_points_does_not_count_towards_the_stop(settings, corpus):
+    # an answer with no verdicts flags the card, but the speaker check is up, so the build goes on
+    adv = H.ScriptedClient(lambda c, i: {"items": []})
+    s = build(settings, corpus, H.ScriptedClient(H.good_draft), adv, count=6)
+    assert s.filled == 6 and s.flags.get("attribution_unchecked") == 6
+
+
+def test_dry_run_shows_the_eligibility_warnings(settings, corpus, data_dir):
+    """A damaged sheet or batch must be seen at the dry run, before a paid build."""
+    bad = data_dir / "drafts" / "b-broken"
+    bad.mkdir(parents=True)
+    (bad / "cards.jsonl").write_text("{not json\n")
+    s = run_build(settings, count=4, seed=7, dry_run=True, corpus=corpus)
+    out = s.format()
+    assert s.warnings and all(f"warning: {w}" in out for w in s.warnings)
+    assert "draft batch b-broken skipped" in out
+    assert out.index("warning:") < out.index("slots planned")
+
+
+def test_advisory_failures_on_the_last_slots_complete_the_batch(settings, corpus, data_dir):
+    """Nothing more would be paid for after the last slot, so a full batch is not marked aborted."""
+    adv = H.ScriptedClient(lambda c, i: ModelCallError("advisory down"))
+    s = build(settings, corpus, H.ScriptedClient(H.good_draft), adv, count=3)
+    batch = storage.read_json(storage.batch_dir(data_dir, s.batch_id) / "batch.json")
+    assert s.aborted is None and s.filled == 3 and batch["status"] == "complete"
+    assert s.flags.get("attribution_unchecked") == 3
+
+
+def test_three_advisory_failures_before_the_last_slot_still_stop(settings, corpus, data_dir):
+    adv = H.ScriptedClient(lambda c, i: ModelCallError("advisory down"))
+    drafter = H.ScriptedClient(H.good_draft)
+    with pytest.raises(BuildError) as e:
+        build(settings, corpus, drafter, adv, count=4)
+    assert e.value.exit_code == 5 and len(drafter.calls) == 3

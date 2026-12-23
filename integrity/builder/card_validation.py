@@ -1,7 +1,8 @@
 """Card-only re-validation (hard checks that need nothing but the stored card and common/textnorm).
 
-Used by review (after an edit) and publish (every card). Covers HC2, HC3, HC4, HC5, HC6, HC7, HC9,
-HC10 and (only when a QuoteIndex is passed, i.e. never at review/publish) HC11. HC1 (draft status) and HC8 (drafter speaker label) are not stored on a Card and cannot be
+Used by review (after an edit), publish (new and re-anchored cards) and sheet check --apply. Covers HC2,
+HC3, HC4, HC5, HC6, HC7, HC9, HC10 and, only when a QuoteIndex is passed, HC11. Review edits and sheet
+check --apply add HC11 with ``uniqueness_failures``; publish has no corpus and never runs it. HC1 (draft status) and HC8 (drafter speaker label) are not stored on a Card and cannot be
 re-checked here. Parity with builder/checks.py on these checks is enforced by test_builder_review_parity (quoted ranges come from eligibility.quoted_ranges).
 """
 
@@ -20,12 +21,15 @@ ValidateCard = Callable[[Card], list[CheckFailure]]
 
 
 def uniqueness_failures(card: Card, corpus: QuoteIndex) -> list[CheckFailure]:
-    """HC11: every key-point quote must occur in exactly one paragraph of the card's work."""
-    return [
-        CheckFailure(check="HC11", detail=f"{kp.id}: quote does not occur in exactly one paragraph of the work")
-        for kp in card.key_points
-        if corpus.count(card.anchor.work_id, kp.quote) != 1
-    ]
+    """HC11: every key-point quote must occur exactly once in the card's work (QuoteIndex counts matches,
+    so a quote printed twice in one paragraph fails too)."""
+    out = []
+    for kp in card.key_points:
+        n = corpus.count(card.anchor.work_id, kp.quote)
+        if n != 1:
+            out.append(CheckFailure(check="HC11", detail=f"{kp.id}: quote does not occur exactly once in the work "
+                                                         f"({n} matches)"))
+    return out
 
 
 def validate_card(card: Card, rules: dict, corpus: QuoteIndex | None = None) -> list[CheckFailure]:

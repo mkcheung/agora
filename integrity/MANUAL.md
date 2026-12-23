@@ -92,6 +92,8 @@ To see examples of excluded paragraphs, for example ones rejected for being too 
 
 **What happens:** code picks paragraphs at random, spread evenly across authors and across each book. Nothing is sent to any model and nothing is saved. The seed number makes the pick repeatable: the same seed with the same books always gives the same paragraphs.
 
+Any `warning:` lines are shown here too, for example a published sheet or draft batch that could not be read. Fix those before a paid build: a sheet that can't be read may let a new card reuse a paragraph that is already on it.
+
 ### Step A3: Build the cards
 
 Start small the first time:
@@ -111,6 +113,8 @@ Then the full build, which drafts 56 normal cards plus 6 trick cards by default:
 1. A model (OpenAI) drafts a question, 2 or 3 key points, and an exact quote for each key point.
 2. Code checks every quote letter by letter against the book. A draft that fails any check is thrown away, and another paragraph from the same part of the book is tried, up to 3 times.
 3. A second model (Anthropic) checks that each key point is really the author's own view, not someone the author is quoting or arguing against.
+
+If this speaker check fails, the card is kept and flagged `attribution_unchecked`. If it fails for 3 cards in a row, the build stops with exit code 5, so you don't pay for more cards nobody has checked. The cards made so far are kept in the batch.
 
 **What you see at the end:**
 
@@ -385,6 +389,10 @@ Passage IDs can shift when parsing changes. Check every card can still find its 
 
 Cards reported as `missing` or `ambiguous` need retiring (see section 3, "Removing a bad card"). Then run a new baseline quiz.
 
+`--apply` will not re-attach a card that now fails a check, for example HC11 when one of its quotes now appears more than once in the same work (some books hold several works). It prints `could not re-anchor <card>` with the reason, leaves the card as it was, and exits with code 1. Retire those cards too.
+
+The check also runs HC11 on every card that still has its paragraph, changed or not. A card whose quote now appears more than once in its work is listed as `NOT_UNIQUE`, with an ATTENTION line: the quiz could count a citation of the wrong paragraph as Found. `--apply` leaves an unchanged card alone, so retire these yourself. Without `--apply` the exit code is still 0.
+
 ### 6.4 After changing the judge's model or prompts
 
 Re-grade your baseline with the new grader, so old and new runs are graded the same way:
@@ -479,11 +487,12 @@ Each build skips paragraphs already used, so you won't get duplicates.
 | HC8 | A key point isn't the author's own view |
 | HC9 | The question doesn't name the author |
 | HC10 | A Burke quote sits inside quotation marks (someone else's words) |
-| HC11 | A quote appears in more than one paragraph |
+| HC11 | A quote appears more than once in its work |
 | `attribution_cue` (flag) | Phrases like "it may be objected", or an opponent's name. Check who is speaking |
 | `rebuttal_next` (flag) | The next paragraph may argue against this one |
 | `leakage` (flag) | The question copies words from the paragraph and may be too easy |
 | `attribution_advice` (flag) | The speaker check thinks a key point may not be the author's view |
+| `attribution_unchecked` (flag) | The speaker check failed or gave no answer for a key point. Check who is speaking yourself |
 | `split_paragraph` (flag) | Information only |
 
 ### 8.5 Settings you may want to change (`integrity/integrity.toml`)

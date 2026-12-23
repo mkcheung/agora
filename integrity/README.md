@@ -48,7 +48,7 @@ check failed. Holdout ("sealed") cards are in every run but their details are hi
 - **After adding a book to the main program:** `integrity corpus --source NEW.epub`,
   `integrity build --source NEW.epub --count 6`, `review`, `publish`, then `quiz` for a new baseline.
 - **After changing the parser or chunker:** `integrity sheet check`, then `sheet check --apply`, retire any
-  missing or ambiguous cards, `publish`, then `quiz` for a new baseline.
+  missing, ambiguous or `NOT_UNIQUE` cards and any card `--apply` could not re-anchor, `publish`, then `quiz` for a new baseline.
 - **After changing the judge model or prompts:** `integrity regrade <baseline run>` so old and new runs share a grader.
 
 ## Where things live

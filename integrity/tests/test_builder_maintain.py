@@ -266,3 +266,146 @@ def test_ok_cards_refresh_labels_and_version_only_when_applied(settings, publish
     assert refreshed.question == cards[0].question
     assert refreshed.key_points == cards[0].key_points
     assert maintain.apply_reanchoring(settings, maintain.run_check(settings,corpus_of(paras))).version is None
+
+
+# --------------------------------------------------------------------------- HC11 when re-anchoring
+
+
+def echo_of(quote, position=7):
+    """A later paragraph of the same work that repeats ``quote`` (an epigraph, or a sentence the new
+    corpus generation now prints twice)."""
+    return mkpara(prose(777) + " " + quote + ".", work_id=WID, position=position, block_id=f"{WID}:echo")
+
+
+def test_apply_does_not_reanchor_a_card_whose_quote_is_no_longer_unique(settings, published, monkeypatch, capsys):
+    """HC11 on re-anchoring: the quiz matches quotes by text, so a quote that now occurs in two paragraphs
+    of the work would let a citation of the wrong paragraph count as Found."""
+    paras, cards = published
+    corpus = new_corpus(paras)
+    corpus.paragraphs.append(echo_of(cards[1].key_points[0].quote))  # card 1 is text_changed
+    assert run(settings, monkeypatch, corpus, apply=True) == 1
+    err = capsys.readouterr().err
+    assert f"could not re-anchor {cards[1].card_id}" in err and "HC11" in err
+    v1, v2 = sheets.load_sheet(settings.data_dir, "v001"), sheets.load_sheet(settings.data_dir, "v002")
+    assert sorted(v2.reanchored) == sorted([cards[2].card_id, cards[6].card_id])
+    carried = next(c for c in v2.cards if c.card_id == cards[1].card_id)
+    assert carried == next(c for c in v1.cards if c.card_id == cards[1].card_id)  # left as it was
+
+
+def test_hc11_on_reanchoring_runs_even_with_an_injected_validator(settings, published):
+    paras, cards = published
+    corpus = new_corpus(paras)
+    corpus.paragraphs.append(echo_of(cards[2].key_points[0].quote))  # card 2 is moved
+    rep = maintain.run_check(settings, corpus)
+    assert {r.card_id: r.status for r in rep.results}[cards[2].card_id] == "moved"
+    res = maintain.apply_reanchoring(settings, rep, validate_card=lambda c: [])
+    failed = dict(res.failed)
+    assert cards[2].card_id in failed and "HC11" in failed[cards[2].card_id]
+    assert cards[2].card_id not in res.reanchored
+    assert sorted(res.reanchored) == sorted([cards[1].card_id, cards[6].card_id]) and res.version == "v002"
+
+
+def test_hc11_on_reanchoring_also_covers_ok_cards_whose_labels_are_refreshed(settings, published):
+    paras, cards = published
+    paras[0].locator = "Corrected printed locator"
+    rep = maintain.run_check(settings, corpus_of(paras + [echo_of(cards[0].key_points[1].quote, position=8)]))
+    assert {r.card_id: r.status for r in rep.results}[cards[0].card_id] == "ok"
+    res = maintain.apply_reanchoring(settings, rep)
+    assert res.reanchored == [] and res.version is None
+    assert [cid for cid, _ in res.failed] == [cards[0].card_id] and "HC11" in res.failed[0][1]
+
+
+# --------------------------------------------------------------------------- HC11 in the plain check
+
+
+def test_sheet_check_reports_an_unchanged_card_whose_quote_is_no_longer_unique(settings, published, monkeypatch, capsys):
+    """A new corpus can repeat an ok card's quote elsewhere in its work. --apply has nothing to do for that
+    card, so only the plain check can say it should be retired."""
+    _paras, cards = published
+    corpus = corpus_of(old_paras() + [echo_of(cards[0].key_points[0].quote, position=8)])
+    rep = maintain.run_check(settings, corpus)
+    st = {r.card_id: r for r in rep.results}
+    assert st[cards[0].card_id].status == "ok" and rep.counts()["ok"] == 6
+    assert [r.card_id for r in rep.not_unique()] == [cards[0].card_id]
+    assert "kp1" in st[cards[0].card_id].not_unique[0] and "2 matches" in st[cards[0].card_id].not_unique[0]
+    out = maintain.format_report(rep)
+    assert f"NOT_UNIQUE   {cards[0].card_id}  HC11: kp1" in out
+    assert f'retire {cards[0].card_id} --reason "quote not unique in its work"' in out
+    assert run(settings, monkeypatch, corpus) == 0
+    out = capsys.readouterr().out
+    assert "ATTENTION: 1 card has a quote that does not occur exactly once in its work (HC11)" in out
+    assert "Retire it (--apply leaves unchanged cards as they are); the exit code is still 0." in out
+    assert f"NOT_UNIQUE   {cards[0].card_id}" in out
+
+
+def test_sheet_check_without_repeated_quotes_has_no_not_unique_lines(settings, published, monkeypatch, capsys):
+    paras, _cards = published
+    rep = maintain.run_check(settings, new_corpus(paras))
+    assert rep.not_unique() == [] and "NOT_UNIQUE" not in maintain.format_report(rep)
+    assert run(settings, monkeypatch, corpus_of(old_paras())) == 0
+    assert "NOT_UNIQUE" not in capsys.readouterr().out
+
+
+def test_a_quote_repeated_in_another_work_is_not_reported(settings, published):
+    """HC11 is about the card's own work; some books hold several works."""
+    _paras, cards = published
+    other = mkpara(prose(555) + " " + cards[0].key_points[0].quote + ".", work_id="other_work", position=0,
+                   block_id="other_work:p0")
+    rep = maintain.run_check(settings, corpus_of(old_paras() + [other]))
+    assert rep.not_unique() == []
+
+
+def test_missing_and_ambiguous_cards_get_no_hc11_line(settings, published):
+    # they already have their own advice (retire, or pick a candidate)
+    paras, cards = published
+    rep = maintain.run_check(settings, new_corpus(paras))
+    st = {r.card_id: r for r in rep.results}
+    assert st[cards[3].card_id].status == "ambiguous" and st[cards[3].card_id].not_unique == []
+    assert st[cards[5].card_id].status == "missing" and st[cards[5].card_id].not_unique == []
+
+
+def test_attention_lines_do_not_promise_exit_0_under_apply(settings, published, monkeypatch, capsys):
+    """With --apply the exit code comes from the re-anchoring, which can be 1."""
+    paras, cards = published
+    corpus = new_corpus(paras)
+    corpus.paragraphs.append(echo_of(cards[1].key_points[0].quote))  # card 1 is text_changed
+    assert run(settings, monkeypatch, corpus, apply=True) == 1
+    out = capsys.readouterr().out
+    assert "ATTENTION: 1 missing and 1 ambiguous" in out and "ATTENTION: 1 card has a quote" in out
+    assert "exit code is still 0" not in out
+
+
+def test_two_not_unique_cards_are_counted_in_the_plural(settings, published, monkeypatch, capsys):
+    _paras, cards = published
+    corpus = corpus_of(old_paras() + [echo_of(cards[0].key_points[0].quote, position=8),
+                                      mkpara(prose(888) + " " + cards[2].key_points[0].quote + ".", work_id=WID,
+                                             position=9, block_id=f"{WID}:echo2")])
+    assert run(settings, monkeypatch, corpus) == 0
+    out = capsys.readouterr().out
+    assert "ATTENTION: 2 cards have a quote that does not occur exactly once in its work (HC11)" in out
+    assert "Retire them" in out
+
+
+def test_sheet_check_apply_builds_the_quote_index_once(settings, published, monkeypatch, capsys):
+    paras, _cards = published
+    built = []
+    real = maintain.QuoteIndex
+
+    def counting(paragraphs):
+        built.append(1)
+        return real(paragraphs)
+
+    monkeypatch.setattr(maintain, "QuoteIndex", counting)
+    assert run(settings, monkeypatch, new_corpus(paras), apply=True) == 0
+    assert len(built) == 1
+    assert sheets.load_sheet(settings.data_dir, "latest").version == "v002"  # it did re-anchor
+
+
+def test_apply_reanchoring_without_an_index_on_the_report_still_runs_hc11(settings, published):
+    paras, cards = published
+    corpus = new_corpus(paras)
+    corpus.paragraphs.append(echo_of(cards[2].key_points[0].quote))  # card 2 is moved
+    rep = maintain.run_check(settings, corpus)
+    rep.index = None  # a report built by hand, as older callers did
+    res = maintain.apply_reanchoring(settings, rep)
+    assert cards[2].card_id in dict(res.failed) and "HC11" in dict(res.failed)[cards[2].card_id]
