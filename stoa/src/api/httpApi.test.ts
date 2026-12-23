@@ -156,3 +156,74 @@ describe('validateJob', () => {
         expect(() => validateJob(body, ID)).toThrow('could not read');
     });
 });
+
+describe('createJob and getJob', () => {
+    afterEach(() => vi.unstubAllGlobals());
+
+    const reply = (body: unknown, status: number) =>
+        vi.fn(async () => new Response(JSON.stringify(body), { status }));
+
+    it('posts the ticket and prompt, and accepts a 202', async () => {
+        const queued = {
+            job_id: ID,
+            status: 'queued',
+            result: null,
+            error: null,
+        };
+
+        vi.stubGlobal('fetch', reply(queued, 202));
+
+        await expect(createJob(ID, 'q')).resolves.toEqual(queued);
+        expect(fetch).toHaveBeenCalledWith(
+            '/api/jobs',
+            expect.objectContaining({
+                method: 'POST',
+                body: JSON.stringify({ request_id: ID, prompt: 'q' }),
+            })
+        );
+    });
+
+    it('turns a 409 BUSY into an ApiError with that code', async () => {
+        vi.stubGlobal(
+            'fetch',
+            reply({ code: 'BUSY', message: 'Another job is still active.' }, 409)
+        );
+
+        await expect(createJob(ID, 'q')).rejects.toMatchObject({
+            code: 'BUSY',
+            message: 'Another job is still active.',
+        });
+    });
+
+    it('reads one ticket with GET', async () => {
+        const running = {
+            job_id: ID,
+            status: 'running',
+            result: null,
+            error: null,
+        };
+
+        vi.stubGlobal('fetch', reply(running, 200));
+
+        await expect(getJob(ID)).resolves.toEqual(running);
+        expect(fetch).toHaveBeenCalledWith(
+            `/api/jobs/${ID}`,
+            expect.objectContaining({ method: 'GET' })
+        );
+    });
+
+    it('turns a 404 into JOB_NOT_FOUND', async () => {
+        vi.stubGlobal(
+            'fetch',
+            reply(
+                {
+                    code: 'JOB_NOT_FOUND',
+                    message: 'This server has no record of that job.',
+                },
+                404
+            )
+        );
+
+        await expect(getJob(ID)).rejects.toMatchObject({ code: 'JOB_NOT_FOUND' });
+    });
+});
