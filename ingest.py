@@ -77,6 +77,21 @@ def fingerprint(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
+def parser_fingerprint(directory=ROOT / "parsers"):
+    """Every .py file of the parser package, in sorted relative-path order (__pycache__ ignored).
+    Each path and its bytes are length-prefixed, so no two different file sets hash alike."""
+    directory = Path(directory)
+    files = sorted((p.relative_to(directory).as_posix(), p) for p in directory.rglob("*.py")
+                   if "__pycache__" not in p.relative_to(directory).parts)
+    if not files:
+        raise ValueError(f"No parser source files under {directory}")
+    digest = hashlib.sha256()
+    for name, path in files:
+        for part in (name.encode(), path.read_bytes()):
+            digest.update(len(part).to_bytes(8, "big") + part)
+    return digest.hexdigest()
+
+
 def validate_records(chunks, ids):
     if not chunks or len(chunks) != len(ids) or len(set(ids)) != len(ids):
         raise ValueError("Prepared records must be nonempty with one unique ID per chunk")
@@ -107,7 +122,7 @@ def prepare_records(sources=None, *, parsed=None):
     if unknown:
         raise ValueError(f"Unknown sources: {sorted(unknown)}")
     manifest = {
-        "parser_version": PARSER_VERSION, "parser_sha256": fingerprint(ROOT / "parsers.py"),
+        "parser_version": PARSER_VERSION, "parser_sha256": parser_fingerprint(),
         "chunker_sha256": fingerprint(ROOT / "chunking.py"),
         "embedding_input_sha256": fingerprint(ROOT / "embedding_input.py"),
         "chunk_size": CHUNK_SIZE, "chunk_overlap": CHUNK_OVERLAP,
