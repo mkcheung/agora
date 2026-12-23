@@ -1,6 +1,13 @@
 export const RESULT_KINDS = ['translation', 'answer', 'message'] as const
 export type ResultKind = (typeof RESULT_KINDS)[number]
-export type RequestStatus = 'idle' | 'loading' | 'succeeded' | 'failed'
+export type Phase =
+    | 'idle'
+    | 'submitting'
+    | 'observing'
+    | 'succeeded'
+    | 'failed'
+    | 'observationError'
+
 export const ERROR_CODES = [
     'NETWORK_ERROR',
     'TIMEOUT',
