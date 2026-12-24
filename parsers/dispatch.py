@@ -628,15 +628,6 @@ def profile_heading(profile, element, state, context, text):
             pass
         else:
             raise ValueError(f'Unrecognised Milton heading: {text}')
-    elif profile == 'thoreau':
-        if upper == 'ON THE DUTY OF CIVIL DISOBEDIENCE':
-            division()
-        elif not context['active']:
-            return
-        elif upper == 'BY HENRY DAVID THOREAU' or upper.startswith('1849, ORIGINAL TITLE'):
-            pass  # byline, and a note added by Gutenberg
-        else:
-            raise ValueError(f'Unrecognised Thoreau heading: {text}')
     elif profile == 'grimke':
         # Fifteen letters to Mary S. Parker; each heading is "LETTER N. TITLE." and a dateline follows.
         if match := GRIMKE_LETTER_RE.match(text):
