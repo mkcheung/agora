@@ -71,6 +71,7 @@ from .dispatch import (
 )
 from .metadata import BLOCK_ONLY_METADATA, block_metadata, locator
 from .montesquieu import OLL_EDITIONS, _parse_montesquieu
+from .run import ParseRun
 from .text import clean, inline_text
 from .works import LOCATOR_FORMATS, g8_work
 
@@ -113,8 +114,7 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
     paragraph = 0
     last_doc = None
     note_owner = None
-    hume_note_open = False
-    spinoza_markers, spinoza_last_note_owner = {}, None
+    spinoza_markers = {}
     federalist_markers, federalist_note_labels = {}, {}
 
     def exclude(reason, href, position, text, owner_metadata=None):
@@ -182,6 +182,12 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
             return re.search(r'\d+', next(i for i in ids if re.search(r'(?:note|Footnote)_\d+', i)))[0]
         return next((ident for ident in ids if "footnote" in ident.lower()), f"block {position}")
 
+    run = ParseRun(profile=profile, source_id=source_id, state=state, context=context, documents=documents,
+                   notes=notes, anchor_docs=anchor_docs, references=references, locations=locations,
+                   pending_headings=pending_headings, run_ins=run_ins, spinoza_markers=spinoza_markers,
+                   federalist_markers=federalist_markers, federalist_note_labels=federalist_note_labels,
+                   exclude=exclude, reset=reset, referencing_doc=referencing_doc, register=register,
+                   make_doc=make_doc, drop_run_ins=drop_run_ins)
     for ident, linear in book.spine:
         if linear == "no":
             continue
@@ -523,15 +529,15 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
                 if number := SPINOZA_NOTE_RE.match(raw):
                     owner = spinoza_markers.get(int(number[1]))  # None leaves the note unresolved: loud
                     notes.append((element, href, position, owner))
-                    spinoza_last_note_owner = owner
-                elif re.match(r'^\((?:\d+:)?\d+\)', raw) and spinoza_last_note_owner is not None:
-                    notes.append((element, href, position, spinoza_last_note_owner))  # a note's next paragraph
+                    run.spinoza_last_note_owner = owner
+                elif re.match(r'^\((?:\d+:)?\d+\)', raw) and run.spinoza_last_note_owner is not None:
+                    notes.append((element, href, position, run.spinoza_last_note_owner))  # a note's next paragraph
                 else:
                     exclude('endnote area label', href, position, raw)
                 continue
-            if profile == 'hume' and source_id == 'pg4320' and (hume_note_open or HUME_NOTE_OPEN.match(raw)):
+            if profile == 'hume' and source_id == 'pg4320' and (run.hume_note_open or HUME_NOTE_OPEN.match(raw)):
                 notes.append((element, href, position, last_doc))
-                hume_note_open = not raw.rstrip().endswith((']', '].'))
+                run.hume_note_open = not raw.rstrip().endswith((']', '].'))
                 continue
             if profile == 'critique' and element.name == 'p':
                 if section_mark := re.fullmatch(r'§\s*(\d+)\.?', raw):
