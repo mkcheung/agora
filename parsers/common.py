@@ -143,7 +143,6 @@ FORD_AUTHORIAL_NOTES = {"pg31891": {"note_5", "note_12", "note_45", "note_49", "
 FORD_NOTE_49_ED_RE = re.compile(r"\s*\(This note is by the Landholder[^()]*—Ed\.\)")
 
 
-GRIMKE_LETTER_RE = re.compile(r"^LETTER\s+([IVXL]+)\.\s*(.*?)\.?$")
 # The 1855 volume: Fuller's own preface and essay (with its Appendix A-H) form the first work. Of
 # Part II's Tribune papers, five on woman's condition form the second; the rest, Part III's letters,
 # the editor's preface and Greeley's introduction are not selected.
@@ -561,13 +560,6 @@ def set_chapter(state, match):
         state['chapter_title'] = match[2]
 
 
-def set_critique_section(state, number):
-    """A § number replaces a 'Section N' heading as the finer locator."""
-    state['section'] = number
-    if state.get('heading', '').startswith('Section '):
-        state.pop('heading')
-
-
 def ford_prepare(soup, context, profile):
     """Give the two Ford volumes the structure the parser reads, in place (cf. clarkson_prepare)."""
     if profile == 'ford_essays':
@@ -836,12 +828,6 @@ def g9_note(profile, element, source_id, references, href, raw):
     if text.startswith('The candid Reader will suppose Mr. Wilson'):
         return "editor note (1787 printer)"
     return 'keep'
-
-
-def is_run_in(element, raw):
-    classes = set(element.get('class', []))
-    return element.name == 'p' and not classes & {'poem', 'letter', 'noindent', 'footnote'} and (
-        'center' in classes or raw.isupper() and len(raw.split()) <= 12)
 
 
 def fuller_quotation(element: Tag, text: str, context: dict) -> bool:

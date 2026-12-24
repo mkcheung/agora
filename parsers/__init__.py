@@ -81,7 +81,6 @@ from .common import G9_OUTSIDE_SCOPE as G9_OUTSIDE_SCOPE
 from .common import G9_PROFILES as G9_PROFILES
 from .common import G9_TITLES as G9_TITLES
 from .common import G9_WORKS as G9_WORKS
-from .common import GRIMKE_LETTER_RE as GRIMKE_LETTER_RE
 from .common import HUME_NOTE_OPEN as HUME_NOTE_OPEN
 from .common import JAMES_UNSELECTED as JAMES_UNSELECTED
 from .common import JAMES_WORKS as JAMES_WORKS
@@ -124,10 +123,8 @@ from .common import g9_main as g9_main
 from .common import g9_note as g9_note
 from .common import g9_text as g9_text
 from .common import gutenberg_id as gutenberg_id
-from .common import is_run_in as is_run_in
 from .common import is_wollstonecraft_verse as is_wollstonecraft_verse
 from .common import set_chapter as set_chapter
-from .common import set_critique_section as set_critique_section
 from .core import parse_epub
 from .dispatch import attribution_locator_note as attribution_locator_note
 from .dispatch import block_voice as block_voice
@@ -147,6 +144,9 @@ from .montesquieu import OLL_BOOK_RE as OLL_BOOK_RE
 from .montesquieu import OLL_CHAPTER_RE as OLL_CHAPTER_RE
 from .montesquieu import OLL_EDITIONS as OLL_EDITIONS
 from .montesquieu import _parse_montesquieu as _parse_montesquieu
+from .profiles.critique import is_run_in as is_run_in
+from .profiles.critique import set_critique_section as set_critique_section
+from .profiles.grimke import GRIMKE_LETTER_RE as GRIMKE_LETTER_RE
 from .text import NAV_LINK_PREFIXES as NAV_LINK_PREFIXES
 from .text import NOISE_SELECTOR as NOISE_SELECTOR
 from .text import NOTE_LINK_PREFIXES as NOTE_LINK_PREFIXES

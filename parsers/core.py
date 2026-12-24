@@ -53,9 +53,7 @@ from .common import (
     g9_body,
     g9_note,
     gutenberg_id,
-    is_run_in,
     is_wollstonecraft_verse,
-    set_critique_section,
 )
 from .dispatch import (
     attribution_locator_note,
@@ -334,9 +332,6 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
             if profile == 'james' and context['active'] and upper.startswith('HARVARD UNIVERSITY, CAMBRIDGE'):
                 exclude('place and date line', href, position, raw)  # under the Preface
                 continue
-            if profile == 'milton' and element.name == 'pre' and 'EURIPID' in upper:
-                exclude('epigraph', href, position, raw)  # Milton's English for Euripides on the title page
-                continue
             if profile == 'novanglus' and kind == 'note':
                 if referencing_doc(element, href) is not None:
                     if 'NOTE BY THE PUBLISHERS' in upper:
@@ -420,22 +415,6 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
                 if raw == 'PART II.':
                     exclude('structural heading (quoted hymn)', href, position, raw)
                     continue
-            if profile == 'grimke' and kind == 'body' and element.find_parent(class_='blockquot') is None:
-                classes = set(element.get('class', []))
-                if context.pop('await_dateline', False) and 'right' in classes:
-                    state['dateline'] = raw  # where and when the letter was written; metadata only
-                    exclude('dateline', href, position, raw)
-                    continue
-                if 'center' in classes and raw.startswith('Thine') or 'right' in classes and raw.startswith('Sarah M. Grimk'):
-                    exclude('letter closing/signature', href, position, raw)
-                    continue
-            if profile == 'taylor_mill' and kind == 'body':
-                if element.find_parent(class_='titlepage') is not None:
-                    exclude('title page', href, position, raw)  # "BY MRS. JOHN STUART MILL." and the imprint
-                    continue
-                if context.get('notes'):
-                    notes.append((element, href, position, last_doc))
-                    continue
             if profile == 'fuller':
                 if kind == 'title':
                     if state['work_id'].endswith(FULLER_WOMAN[0]) and 'heading' not in state and element.find('pre'):
@@ -474,9 +453,6 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
                 if WOLLSTONECRAFT_NOTE_RE.match(raw):
                     notes.append((element, href, position, last_doc))
                     continue
-            if profile == 'groundwork' and element.name == 'pre' and raw.startswith('*'):
-                notes.append((element, href, position, last_doc))
-                continue
             # shared: mill, paine
             if profile in ('mill', 'paine') and 'foot' in element.get('class', []):
                 notes.append((element, href, position, last_doc))
@@ -533,13 +509,6 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
                 notes.append((element, href, position, last_doc))
                 run.hume_note_open = not raw.rstrip().endswith((']', '].'))
                 continue
-            if profile == 'critique' and element.name == 'p':
-                if section_mark := re.fullmatch(r'§\s*(\d+)\.?', raw):
-                    set_critique_section(state, int(section_mark[1]))
-                    continue
-                if is_run_in(element, raw):
-                    run_ins.append((element, href, position))
-                    continue
             if profile == 'hume' and (number := element.select_one('.mnum')):
                 if not (digits := re.search(r'\d+', number.get_text())):
                     raise ValueError(f'Hume section marker without a number at {href}:{position}: {raw[:60]}')
