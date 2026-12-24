@@ -18,9 +18,6 @@ from .common import (
     DOUGLASS_OCCASION_TAILS,
     DOUGLASS_PREFACE_LETTER,
     DOUGLASS_SIGNATURES,
-    EQUIANO_LINES,
-    EQUIANO_PAUSES,
-    EQUIANO_SIGNATURES,
     ESSAY_VOLUMES,
     EXCLUDED_NOTES,
     EXPECTED_PAIRS,
@@ -101,8 +98,6 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
         state["volume"] = ESSAY_VOLUMES[source_id]
     if profile == "burke":
         state.update(collection=collection, volume="Volume III")
-    if profile == "equiano":
-        state["volume"] = "Volume I"  # "VOLUME II" (bare text) switches it
     paragraph = 0
     last_doc = None
     note_owner = None
@@ -223,12 +218,6 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
                 context['active'] = state.get('heading') == DOUGLASS_PREFACE_LETTER
                 exclude('letter dateline', href, position, raw)
                 continue
-            if kind == 'body' and profile == 'equiano' and upper.startswith('TO THE LORDS SPIRITUAL AND TEMPORAL'):
-                reset('chapter', 'chapter_title', 'heading')
-                state['heading'] = 'Dedication to the Parliament of Great Britain'
-                context['active'] = True
-                exclude('dedication address', href, position, raw)
-                continue
             if kind == 'body' and profile == 'walker' and context['active'] and upper == 'AN ADDRESS':
                 g8_work(state, context, 'garnet_address', 'Henry Highland Garnet')
                 context['active'] = False
@@ -251,17 +240,6 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
                 exclude("navigation/license/formatting", href, position, raw)
                 continue
             if (hook := hooks.text_line) is not None and hook(run, kind, element, raw, upper, href, position, last_doc):
-                continue
-            if kind == "text" and profile == 'equiano' and raw in EQUIANO_LINES:
-                if raw in EQUIANO_PAUSES:
-                    context['active'] = False
-                    context['skip_reason'] = EQUIANO_PAUSES[raw]
-                elif raw == 'VOLUME II':
-                    state['volume'] = 'Volume II'
-                elif raw == 'MISCELLANEOUS VERSES,':
-                    state['heading'] = 'Miscellaneous Verses'  # its "or" and subtitle follow
-                    context['verse_title'] = True
-                exclude(EQUIANO_LINES[raw], href, position, raw)
                 continue
             if kind == 'text' and profile == 'briggs' and raw == '*':
                 exclude('omission marker (abridged by the editor)', href, position, raw)
@@ -345,17 +323,6 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
                     continue
                 if outcome is not None:
                     element, kind = outcome
-            if profile == 'equiano' and kind == 'body':
-                if raw in EQUIANO_SIGNATURES:
-                    exclude('author signature', href, position, raw)
-                    continue
-                if context.pop('verse_title', False):
-                    if not raw.startswith('Reflections on the State of my mind'):
-                        raise ValueError(f'Expected the subtitle of the Miscellaneous Verses: {raw[:60]}')
-                    exclude('structural heading', href, position, raw)
-                    continue
-                if context.pop('await_argument', False):
-                    state['chapter_title'] = raw.split('—', 1)[0].rstrip('.')  # the argument stays as text
             if profile == 'walker' and kind == 'body':
                 if 'returnTOC' in element.get('class', []):
                     exclude('navigation (transcriber)', href, position, raw)

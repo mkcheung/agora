@@ -251,29 +251,6 @@ QUOTED_OPENINGS = {
               '"A difficulty is solved, a mystery unriddled',  # Bain
               '"Little inconveniences, exertions, pains'),  # James Hinton
 }
-# Equiano's arguments head each chapter in his own (third-person) words; their first clause titles it.
-EQUIANO_CHAPTER_RE = re.compile(r'^CHAP(?:TER)?\.?\s+([IVXL]+)\.?$')
-# The six papers by other hands that Equiano prints in full, each in its own div.blockquot;
-# a marker found in the container's text labels all of its blocks.
-EQUIANO_OTHER_HANDS = ("I Robert King, of the parish of St. Anthony",   # deed of manumission, 1766
-                       "The bearer hereof, Gustavus Vassa, was my slave",  # Robert King's certificate, 1767
-                       "The bearer, Gustavus Vassa, has served me",  # Charles Irving's certificate, 1776
-                       "I have resided near seven years on the coast of Africa",  # Matthew Macnamara, 1779
-                       "I have resided near five years on Senegambia",  # Thomas Wallace, 1779
-                       "Whereas you were directed, by our warrant")  # the Navy Board's warrant, 1787
-# Bare text lines (no element) and the exclusion reason recorded for each.
-EQUIANO_LINES = {"LIST of SUBSCRIBERS.": "subscriber list", "END OF THE FIRST VOLUME.": "end marker",
-                 "VOLUME II": "structural heading", "MISCELLANEOUS VERSES,": "structural heading",
-                 "or": "structural heading", ".": "stray punctuation",
-                 "THE END.": "end marker",  # stays selected: Chapter XII's notes follow
-                 "Transcriber’s Notes": "transcriber note"}
-# The lines after which selection pauses, and the reason recorded for what is skipped.
-EQUIANO_PAUSES = {"LIST of SUBSCRIBERS.": "subscriber list",
-                  "END OF THE FIRST VOLUME.": "Volume II title-page epigraphs (scripture)",
-                  "Transcriber’s Notes": "transcriber note"}
-EQUIANO_SIGNATURES = {"I am, My Lords and Gentlemen, Your most obedient, And devoted humble servant, "
-                      "Olaudah Equiano, or Gustavus Vassa.", "GUSTAVUS VASSA.",
-                      "Gustavus Vassa, The Oppressed Ethiopean."}
 # Walker's Article subtitles are set in small capitals from lower-case text.
 WALKER_ARTICLE_TITLES = {
     "our wretchedness in consequence of slavery.": "Our Wretchedness in Consequence of Slavery",

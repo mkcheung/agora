@@ -13,8 +13,6 @@ from .common import (
     DOUGLASS_OWN_VERSE,
     DOUGLASS_PARTS,
     DOUGLASS_PREFACE_LETTER,
-    EQUIANO_CHAPTER_RE,
-    EQUIANO_OTHER_HANDS,
     FEDERALIST_AUTHORS,
     FEDERALIST_DISPUTED,
     FEDERALIST_JOINT,
@@ -389,22 +387,6 @@ def profile_heading(profile, element, state, context, text):
             return
         else:
             raise ValueError(f'Unrecognised Douglass heading: {text}')
-    elif profile == 'equiano':
-        # The dedication, subscriber list, volume and verse markers are body blocks or bare text;
-        # parse_epub handles them. Headings mark only chapters and note areas.
-        if match := EQUIANO_CHAPTER_RE.match(upper):
-            clear('chapter', 'chapter_title', 'heading')
-            state['chapter'] = roman_to_int(match[1])
-            context['active'] = True
-            context['await_argument'] = True  # the chapter's argument paragraph comes next
-        elif upper == 'FOOTNOTES:':
-            pass
-        elif not context['active']:
-            if upper == 'CONTENTS':
-                context['skip_reason'] = 'contents'
-            return  # title page, contents, "THE LIFE, &c."
-        else:
-            raise ValueError(f'Unrecognised Equiano heading: {text}')
     elif profile == 'walker':
         if upper == 'PREAMBLE.':
             division('Preamble')
@@ -494,12 +476,6 @@ def block_voice(profile: str, element: Tag, state: dict, text: str, context: dic
             return 'quotation'
         if is_verse(element) and not inline_text(element).startswith(WALKER_OWN_VERSE):
             return 'quotation'
-    if profile == 'equiano':
-        if is_verse(element):  # every verse but his own "Miscellaneous Verses" is quoted
-            return None if state.get('heading') == 'Miscellaneous Verses' else 'quotation'
-        box = element.find_parent(class_='blockquot')
-        if box is not None and any(marker in inline_text(box) for marker in EQUIANO_OTHER_HANDS):
-            return 'document'
     if text.lstrip().startswith(QUOTED_OPENINGS.get(profile, ())):
         return 'quotation'
     if (hook := hooks.voice_late) is not None and (voice := hook(profile, element, state, text, context)) is not PASS:

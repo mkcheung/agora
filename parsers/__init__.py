@@ -29,11 +29,6 @@ from .common import DOUGLASS_PREFACE_LETTER as DOUGLASS_PREFACE_LETTER
 from .common import DOUGLASS_REPORTER_LEAD as DOUGLASS_REPORTER_LEAD
 from .common import DOUGLASS_SIGNATURES as DOUGLASS_SIGNATURES
 from .common import DOUGLASS_TRANSCRIBER_MARKS as DOUGLASS_TRANSCRIBER_MARKS
-from .common import EQUIANO_CHAPTER_RE as EQUIANO_CHAPTER_RE
-from .common import EQUIANO_LINES as EQUIANO_LINES
-from .common import EQUIANO_OTHER_HANDS as EQUIANO_OTHER_HANDS
-from .common import EQUIANO_PAUSES as EQUIANO_PAUSES
-from .common import EQUIANO_SIGNATURES as EQUIANO_SIGNATURES
 from .common import ESSAY_VOLUMES as ESSAY_VOLUMES
 from .common import EXCLUDED_NOTES as EXCLUDED_NOTES
 from .common import EXPECTED_PAIRS as EXPECTED_PAIRS
@@ -131,6 +126,11 @@ from .profiles.clifford import CLIFFORD_RUN_INS as CLIFFORD_RUN_INS
 from .profiles.clifford import CLIFFORD_WORKS as CLIFFORD_WORKS
 from .profiles.critique import is_run_in as is_run_in
 from .profiles.critique import set_critique_section as set_critique_section
+from .profiles.equiano import EQUIANO_CHAPTER_RE as EQUIANO_CHAPTER_RE
+from .profiles.equiano import EQUIANO_LINES as EQUIANO_LINES
+from .profiles.equiano import EQUIANO_OTHER_HANDS as EQUIANO_OTHER_HANDS
+from .profiles.equiano import EQUIANO_PAUSES as EQUIANO_PAUSES
+from .profiles.equiano import EQUIANO_SIGNATURES as EQUIANO_SIGNATURES
 from .profiles.grimke import GRIMKE_LETTER_RE as GRIMKE_LETTER_RE
 from .profiles.hume import HUME_NOTE_OPEN as HUME_NOTE_OPEN
 from .profiles.james import JAMES_UNSELECTED as JAMES_UNSELECTED
