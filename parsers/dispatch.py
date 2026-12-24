@@ -667,17 +667,6 @@ def profile_heading(profile, element, state, context, text):
             pass  # captions inside the essay and Appendix G and H, not divisions
         else:
             raise ValueError(f'Unrecognised Fuller heading: {text}')
-    elif profile == 'taylor_mill':
-        if upper == 'ENFRANCHISEMENT OF WOMEN':
-            division()
-        elif not context['active']:
-            return
-        elif upper == 'FOOTNOTES':
-            context['notes'] = True  # her two notes, as plain paragraphs linked from the essay
-        elif upper == 'WOMAN SUFFRAGE ASSOCIATION OF MISSOURI.':
-            context['active'] = False  # the reprint's officers and petition form
-        else:
-            raise ValueError(f'Unrecognised Taylor Mill heading: {text}')
     elif profile == 'clifford':
         if upper in CLIFFORD_WORKS:
             division()
@@ -905,9 +894,6 @@ def block_voice(profile: str, element: Tag, state: dict, text: str, context: dic
     if profile == "grimke":  # block quotations, and verse wholly inside her single quotation marks
         if (element.find_parent(class_="blockquot") is not None
                 or "poetry" in element.get("class", []) and text.startswith("‘")):
-            return 'quotation'
-    if profile == "taylor_mill":  # the Worcester resolutions and the Declaration of Independence
-        if element.find_parent(class_="quote") is not None:
             return 'quotation'
     if text.lstrip().startswith(QUOTED_OPENINGS.get(profile, ())):
         return 'quotation'

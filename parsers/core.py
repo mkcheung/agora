@@ -426,13 +426,6 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
                 if 'center' in classes and raw.startswith('Thine') or 'right' in classes and raw.startswith('Sarah M. Grimk'):
                     exclude('letter closing/signature', href, position, raw)
                     continue
-            if profile == 'taylor_mill' and kind == 'body':
-                if element.find_parent(class_='titlepage') is not None:
-                    exclude('title page', href, position, raw)  # "BY MRS. JOHN STUART MILL." and the imprint
-                    continue
-                if context.get('notes'):
-                    notes.append((element, href, position, last_doc))
-                    continue
             if profile == 'fuller':
                 if kind == 'title':
                     if state['work_id'].endswith(FULLER_WOMAN[0]) and 'heading' not in state and element.find('pre'):
