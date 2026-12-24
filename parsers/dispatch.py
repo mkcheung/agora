@@ -619,15 +619,6 @@ def profile_heading(profile, element, state, context, text):
             pass  # Clarkson's notes follow; each resolves to its paragraph by link
         else:
             raise ValueError(f'Unrecognised Clarkson heading: {text}')
-    elif profile == 'milton':
-        if upper == 'AREOPAGITICA':
-            division()
-        elif not context['active']:
-            return
-        elif upper in {'BY JOHN MILTON', 'A SPEECH FOR THE LIBERTY OF UNLICENSED PRINTING TO THE PARLIAMENT OF ENGLAND'}:
-            pass
-        else:
-            raise ValueError(f'Unrecognised Milton heading: {text}')
     elif profile == 'grimke':
         # Fifteen letters to Mary S. Parker; each heading is "LETTER N. TITLE." and a dateline follows.
         if match := GRIMKE_LETTER_RE.match(text):
@@ -915,9 +906,6 @@ def block_voice(profile: str, element: Tag, state: dict, text: str, context: dic
         if (element.find_parent(class_="blockquot") is not None
                 or "poetry" in element.get("class", []) and text.startswith("‘")):
             return 'quotation'
-    if profile == "milton" and element.name == "pre":
-        # the Florentine and Roman imprimaturs he prints as exhibits (in English in this edition)
-        return 'document'
     if profile == "taylor_mill":  # the Worcester resolutions and the Declaration of Independence
         if element.find_parent(class_="quote") is not None:
             return 'quotation'

@@ -334,9 +334,6 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
             if profile == 'james' and context['active'] and upper.startswith('HARVARD UNIVERSITY, CAMBRIDGE'):
                 exclude('place and date line', href, position, raw)  # under the Preface
                 continue
-            if profile == 'milton' and element.name == 'pre' and 'EURIPID' in upper:
-                exclude('epigraph', href, position, raw)  # Milton's English for Euripides on the title page
-                continue
             if profile == 'novanglus' and kind == 'note':
                 if referencing_doc(element, href) is not None:
                     if 'NOTE BY THE PUBLISHERS' in upper:
