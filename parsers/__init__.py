@@ -78,8 +78,6 @@ from .common import QUOTED_VERSE_PROFILES as QUOTED_VERSE_PROFILES
 from .common import SECTION_RE as SECTION_RE
 from .common import TITLE_OVERRIDES as TITLE_OVERRIDES
 from .common import VOICE_PREFIXES as VOICE_PREFIXES
-from .common import WALKER_ARTICLE_TITLES as WALKER_ARTICLE_TITLES
-from .common import WALKER_OWN_VERSE as WALKER_OWN_VERSE
 from .common import WOLLSTONECRAFT_VERSE as WOLLSTONECRAFT_VERSE
 from .common import double_quoted_share as double_quoted_share
 from .common import douglass_text as douglass_text
@@ -146,6 +144,8 @@ from .profiles.spinoza import SPINOZA_MARKER_RE as SPINOZA_MARKER_RE
 from .profiles.spinoza import SPINOZA_NOTE_RE as SPINOZA_NOTE_RE
 from .profiles.spinoza import SPINOZA_NUMBER_RE as SPINOZA_NUMBER_RE
 from .profiles.spinoza import SPINOZA_SECTION_RE as SPINOZA_SECTION_RE
+from .profiles.walker import WALKER_ARTICLE_TITLES as WALKER_ARTICLE_TITLES
+from .profiles.walker import WALKER_OWN_VERSE as WALKER_OWN_VERSE
 from .profiles.wollstonecraft import WOLLSTONECRAFT_NOTE_RE as WOLLSTONECRAFT_NOTE_RE
 from .text import NAV_LINK_PREFIXES as NAV_LINK_PREFIXES
 from .text import NOISE_SELECTOR as NOISE_SELECTOR

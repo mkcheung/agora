@@ -251,16 +251,6 @@ QUOTED_OPENINGS = {
               '"A difficulty is solved, a mystery unriddled',  # Bain
               '"Little inconveniences, exertions, pains'),  # James Hinton
 }
-# Walker's Article subtitles are set in small capitals from lower-case text.
-WALKER_ARTICLE_TITLES = {
-    "our wretchedness in consequence of slavery.": "Our Wretchedness in Consequence of Slavery",
-    "our wretchedness in consequence of ignorance.": "Our Wretchedness in Consequence of Ignorance",
-    "our wretchedness in consequence of the preachers of the religion of jesus christ.":
-        "Our Wretchedness in Consequence of the Preachers of the Religion of Jesus Christ",
-    "our wretchedness in consequence of the colonizing plan.": "Our Wretchedness in Consequence of the Colonizing Plan",
-}
-# Walker closes with his own hymn, then two hymns he quotes ("—Common Prayer Book.", "Wesley's Collection.").
-WALKER_OWN_VERSE = "Oh! thou Alpha and Omega!"
 # The Essay ships as two Gutenberg volumes that share the essay profile.
 ESSAY_VOLUMES = {"pg10615": "Volume 1", "pg10616": "Volume 2"}
 # pg5669 endnotes read "N () [ text ]" once the return link is stripped; a note may

@@ -2,7 +2,6 @@
 
 import re
 from collections import Counter
-from copy import copy
 
 from bs4 import Tag
 
@@ -28,7 +27,6 @@ from .common import (
     NEW_PROFILES,
     QUOTED_OPENINGS,
     QUOTED_VERSE_PROFILES,
-    WALKER_OWN_VERSE,
     double_quoted_share,
     douglass_text,
     fuller_quotation,
@@ -64,11 +62,6 @@ def new_text(element, profile):
         return g7_text(element, profile)
     if (hook := hooks.text_element) is not None:
         element = hook(element, profile)
-    if profile == 'walker':
-        # Walker's small capitals are emphasis ("are we MEN?"), typed in lower case in the EPUB.
-        element = copy(element)
-        for caps in element.select('.smcap'):
-            caps.replace_with(caps.get_text().upper())
     if element.name == 'table':
         return block_text(element)
     if (hook := hooks.text_pre) is not None and (whole := hook(element, profile)) is not PASS:
@@ -341,13 +334,6 @@ def profile_heading(profile, element, state, context, text):
         return g9_heading(profile, element, state, context, division, text)
     if (hook := hooks.heading_first) is not None and hook(profile, element, state, context, text, upper, clear, division):
         return
-    if profile == 'walker' and context.get('garnet'):
-        if upper == 'ADDRESS TO THE SLAVES OF THE U.S.':
-            division()
-            state['heading'] = 'Address'
-        elif context['active']:
-            raise ValueError(f'Unexpected Garnet heading: {text}')
-        return
     if (hook := hooks.heading_text) is not None:
         text, upper = hook(text, upper)
     chapter = CHAPTER_RE.match(text)
@@ -387,20 +373,6 @@ def profile_heading(profile, element, state, context, text):
             return
         else:
             raise ValueError(f'Unrecognised Douglass heading: {text}')
-    elif profile == 'walker':
-        if upper == 'PREAMBLE.':
-            division('Preamble')
-        elif match := re.match(r'^ARTICLE\s+([IVX]+)\.$', upper):
-            division('Article ' + match[1])
-            context['await_title'] = True  # the subtitle is a p.heading
-        elif upper == 'FOOTNOTES:':
-            pass
-        elif not context['active']:
-            if upper == 'PREFACE.':
-                context['skip_reason'] = "Garnet's 1848 preface and sketch of Walker (other author)"
-            return  # the TOC, Garnet's texts, the Appeal's title page, "APPEAL. &c."
-        else:
-            raise ValueError(f'Unrecognised Walker heading: {text}')
     elif profile == 'fuller':
         def work(key, title):
             division()
@@ -471,11 +443,6 @@ def block_voice(profile: str, element: Tag, state: dict, text: str, context: dic
         return 'quotation'
     if (hook := hooks.voice) is not None and (voice := hook(profile, element, state, text, context)) is not PASS:
         return voice
-    if profile == 'walker':
-        if element.find_parent('blockquote') is not None:
-            return 'quotation'
-        if is_verse(element) and not inline_text(element).startswith(WALKER_OWN_VERSE):
-            return 'quotation'
     if text.lstrip().startswith(QUOTED_OPENINGS.get(profile, ())):
         return 'quotation'
     if (hook := hooks.voice_late) is not None and (voice := hook(profile, element, state, text, context)) is not PASS:

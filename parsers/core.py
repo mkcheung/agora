@@ -34,7 +34,6 @@ from .common import (
     SECTION_RE,
     TITLE_OVERRIDES,
     VOICE_PREFIXES,
-    WALKER_ARTICLE_TITLES,
     ford_prepare,
     g9_body,
     g9_note,
@@ -56,7 +55,7 @@ from .profiles import hooks_for
 from .profiles.base import PASS
 from .run import ParseRun
 from .text import clean, inline_text
-from .works import LOCATOR_FORMATS, g8_work
+from .works import LOCATOR_FORMATS
 
 
 def parse_epub(path: str, profile: str | None = None, report: dict | None = None) -> list[Document]:
@@ -218,24 +217,6 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
                 context['active'] = state.get('heading') == DOUGLASS_PREFACE_LETTER
                 exclude('letter dateline', href, position, raw)
                 continue
-            if kind == 'body' and profile == 'walker' and context['active'] and upper == 'AN ADDRESS':
-                g8_work(state, context, 'garnet_address', 'Henry Highland Garnet')
-                context['active'] = False
-                context.pop('skip_reason', None)
-                context['garnet'] = True
-                exclude('Garnet title block', href, position, raw)
-                continue
-            if kind == 'body' and profile == 'walker' and context.get('garnet'):
-                if upper == 'PREFACE.':
-                    state['heading'] = 'Preface (1848)'
-                    context['active'] = True
-                    exclude('structural heading', href, position, raw)
-                    continue
-                if upper in {'H.H.G.', 'TROY, N.Y., APRIL 15, 1848.', 'BRETHREN AND FELLOW CITIZENS:'}:
-                    exclude('salutation' if upper.startswith('BRETHREN') else 'signature/dateline', href, position, raw)
-                    continue
-            if kind == 'body' and profile == 'walker' and not context['active'] and raw == "WALKER'S" and context.get('skip_reason'):
-                context['skip_reason'] = "the Appeal's title page"  # after Garnet's sketch
             if kind == "excluded":
                 exclude("navigation/license/formatting", href, position, raw)
                 continue
@@ -323,19 +304,6 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
                     continue
                 if outcome is not None:
                     element, kind = outcome
-            if profile == 'walker' and kind == 'body':
-                if 'returnTOC' in element.get('class', []):
-                    exclude('navigation (transcriber)', href, position, raw)
-                    continue
-                if context.pop('await_title', False):
-                    if 'heading' not in element.get('class', []) or raw.lower() not in WALKER_ARTICLE_TITLES:
-                        raise ValueError(f'Expected a Walker article subtitle: {raw[:60]}')
-                    state['division_title'] = WALKER_ARTICLE_TITLES[raw.lower()]
-                    exclude('structural heading', href, position, raw)
-                    continue
-                if raw == 'PART II.':
-                    exclude('structural heading (quoted hymn)', href, position, raw)
-                    continue
             if profile == 'fuller':
                 if kind == 'title':
                     if state['work_id'].endswith(FULLER_WOMAN[0]) and 'heading' not in state and element.find('pre'):

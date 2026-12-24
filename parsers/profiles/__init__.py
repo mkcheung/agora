@@ -21,6 +21,7 @@ from . import (
     thoreau,
     tms,
     voltaire,
+    walker,
     wollstonecraft,
 )
 from .base import Profile
@@ -44,7 +45,7 @@ REGISTRY = {
     "beccaria": Profile("beccaria", heading=beccaria.heading),
     "douglass": Profile("douglass"),
     "equiano": Profile("equiano", init_state=equiano.init_state, before_excluded=equiano.before_excluded, text_line=equiano.text_line, after_inactive=equiano.after_inactive, heading=equiano.heading, voice=equiano.voice),
-    "walker": Profile("walker"),
+    "walker": Profile("walker", before_excluded=walker.before_excluded, after_inactive=walker.after_inactive, heading_first=walker.heading_first, heading=walker.heading, text_element=walker.text_element, voice=walker.voice),
     "clarkson": Profile("clarkson", prepare=clarkson.prepare, after_heading=clarkson.after_heading, heading=clarkson.heading, text_br=clarkson.text_br),
     "milton": Profile("milton", after_heading=milton.after_heading, heading=milton.heading, voice=milton.voice),
     "thoreau": Profile("thoreau", heading=thoreau.heading),
