@@ -8,10 +8,7 @@ from bs4 import Tag
 from .common import (
     BRIGGS_GLOSS_RE,
     CHAPTER_RE,
-    DOUGLASS_APPENDIX,
     DOUGLASS_OWN_VERSE,
-    DOUGLASS_PARTS,
-    DOUGLASS_PREFACE_LETTER,
     FEDERALIST_AUTHORS,
     FEDERALIST_DISPUTED,
     FEDERALIST_JOINT,
@@ -28,13 +25,11 @@ from .common import (
     QUOTED_OPENINGS,
     QUOTED_VERSE_PROFILES,
     double_quoted_share,
-    douglass_text,
     fuller_quotation,
     g7_text,
     g9_heading,
     g9_text,
     is_wollstonecraft_verse,
-    set_chapter,
 )
 from .profiles import hooks_for
 from .profiles.base import PASS
@@ -55,8 +50,6 @@ def new_text(element, profile):
         return g9_text(element, profile)
     if (hook := hooks.text_whole) is not None and (whole := hook(element, profile)) is not PASS:
         return whole
-    if profile == 'douglass':
-        return douglass_text(element)
     # shared: clifford, james
     if profile in ('clifford', 'james'):
         return g7_text(element, profile)
@@ -339,40 +332,6 @@ def profile_heading(profile, element, state, context, text):
     chapter = CHAPTER_RE.match(text)
     if (hook := hooks.heading) is not None:
         hook(element, state, context, text, upper, chapter, clear, division)
-    elif profile == 'douglass':
-        appendix = next((key for key in DOUGLASS_APPENDIX if upper.startswith(key)), None)
-        if upper in {'MY BONDAGE AND MY FREEDOM', 'BY FREDERICK DOUGLASS', 'CONTENTS'}:
-            context['active'] = False  # title pages and contents
-        elif upper == 'EDITOR’S PREFACE':
-            division()
-            state['heading'] = DOUGLASS_PREFACE_LETTER
-            context['active'] = False  # the editor's words; Douglass's letter opens at its dateline
-        elif upper == 'INTRODUCTION':
-            context['active'] = False  # James McCune Smith's
-        elif upper == 'LIFE AS A FREEMAN':
-            division(DOUGLASS_PARTS[1])
-            context['active'] = False  # until its first chapter
-        elif chapter:
-            if state.get('division') not in DOUGLASS_PARTS:
-                division(DOUGLASS_PARTS[0])
-            clear('heading', 'chapter_title')
-            set_chapter(state, chapter)
-            context['active'] = True
-            context['synopsis'] = True  # every chapter opens with one
-        elif appendix and DOUGLASS_APPENDIX[appendix] is None:
-            division()
-            context['active'] = False
-        elif appendix:
-            division('Appendix')
-            state['part'] = DOUGLASS_APPENDIX[appendix]
-            state['subheading'] = text[len(appendix):].lstrip(' .').strip()
-            context['occasion'] = True  # the occasion line may run on into the next <p>
-        elif upper == 'FOOTNOTES':
-            context['notes_area'] = context['active'] = True
-        elif not context['active']:
-            return
-        else:
-            raise ValueError(f'Unrecognised Douglass heading: {text}')
     elif profile == 'fuller':
         def work(key, title):
             division()

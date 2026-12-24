@@ -284,33 +284,6 @@ EXCLUDED_NOTES = {"burke": ("editorial/transcriber note", BURKE_EDITORIAL_NOTES)
                   # "Sunday Lecture Society, November 7, 1875.": the lecture's occasion, on the title
                   # of Right and Wrong; who wrote the note is not stated, so it is not kept as Clifford's.
                   "clifford": ("occasion note", {"xd21e477"})}
-# Douglass (pg202 My Bondage and My Freedom). pg202 prints no Part I heading; its
-# chapters I-XXI are labelled with the book's own phrase ("my life as a slave", Ch. XXI synopsis).
-DOUGLASS_PARTS = ("Life as a Slave", "Life as a Freeman")
-# pg202's Appendix has no heading of its own: each speech or letter opens with an h2 whose printed
-# title comes first. None marks Rev. Dr. Campbell's reply (his speech, not Douglass's).
-DOUGLASS_APPENDIX = {"RECEPTION SPEECH": "Reception Speech", "DR. CAMPBELL’S REPLY": None,
-                     "LETTER TO HIS OLD MASTER": "Letter to His Old Master",
-                     "THE NATURE OF SLAVERY": "The Nature of Slavery",
-                     "INHUMANITY OF SLAVERY": "Inhumanity of Slavery",
-                     "WHAT TO THE SLAVE IS THE FOURTH OF JULY?": "What to the Slave Is the Fourth of July?",
-                     "THE INTERNAL SLAVE TRADE": "The Internal Slave Trade",
-                     "THE SLAVERY PARTY": "The Slavery Party",
-                     "THE ANTI-SLAVERY MOVEMENT": "The Anti-Slavery Movement"}
-# The occasion lines of seven Appendix headings (all but the letter) run on into the next <p>.
-DOUGLASS_OCCASION_TAILS = {"1846", "December 1, 1850", "December 8, 1850", "Rochester, July 5, 1852",
-                           "5, 1852", "Society, in New York, May, 1853.", "Anti-Slavery Bodies, in the Winter of 1855."}
-# pg202's endnotes by printed number: 1-5 are James McCune Smith's (his Introduction is not selected);
-# 10 and 11 speak of "Mr. Douglass" in the third person (the unnamed editor's).
-DOUGLASS_EXCLUDED_NOTES = {1: "introduction note (James McCune Smith)", 2: "introduction note (James McCune Smith)",
-                           3: "introduction note (James McCune Smith)", 4: "introduction note (James McCune Smith)",
-                           5: "introduction note (James McCune Smith)", 10: "editor note", 11: "editor note"}
-# Gutenberg transcriber marks, not the 1855 print: 30 "(sic)" and one missing-quote note.
-DOUGLASS_TRANSCRIBER_MARKS = ("(sic)", " [“no close”].")
-DOUGLASS_REPORTER_LEAD = "Mr. Douglass rose amid loud cheers, and said: "
-DOUGLASS_PREFACE_LETTER = "Letter in the Editor's Preface"
-DOUGLASS_DATELINES = {"ROCHESTER, N. Y. July 2, 1855."}
-DOUGLASS_SIGNATURES = {"FREDERICK DOUGLASS", "FREDERICK DOUGLASS."}
 WOLLSTONECRAFT_VERSE = {"id00116", "id00119", "id00142", "id00177", "id00255",
                         "id00267", "id00391", "id00519", "id00814", "id00531"}
 
@@ -332,14 +305,6 @@ def double_quoted_share(text: str) -> float:
     if start is not None:
         inside += len(text) - start
     return inside / len(text) if text else 0.0
-
-
-def douglass_text(element):
-    """Douglass's text without the transcriber's marks."""
-    text = verse_or_inline(element)
-    for mark in DOUGLASS_TRANSCRIBER_MARKS:
-        text = text.replace(mark, '')
-    return text.removeprefix(DOUGLASS_REPORTER_LEAD)
 
 
 def g7_text(element, profile):

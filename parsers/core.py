@@ -13,11 +13,6 @@ from .common import (
     AUTHOR_OVERRIDES,
     BURKE_OTHER_SPEAKERS,
     BURKE_WORKS,
-    DOUGLASS_DATELINES,
-    DOUGLASS_EXCLUDED_NOTES,
-    DOUGLASS_OCCASION_TAILS,
-    DOUGLASS_PREFACE_LETTER,
-    DOUGLASS_SIGNATURES,
     ESSAY_VOLUMES,
     EXCLUDED_NOTES,
     EXPECTED_PAIRS,
@@ -159,10 +154,6 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
         """The printed note number where the edition gives one, else its anchor or block position."""
         if (hook := hooks.note_label) is not None and (label := hook(run, element, href, position, ids)) is not PASS:
             return label
-        if profile == 'douglass':
-            if not (printed := re.search(r'\d+', element.get_text())):
-                raise ValueError(f'Douglass note without a printed number: {href}:{position}')
-            return printed[0]  # the printed note number
         if profile == 'federalist':
             if (href, position) not in federalist_note_labels:
                 raise ValueError(f'Federalist note outside the numbered notes after PUBLIUS: {href}:{position}')
@@ -208,15 +199,6 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
                 reset('chapter', 'chapter_title', 'heading', 'section', 'section_title')
                 state['heading'] = 'DEDICATION'
                 context['active'] = True
-            if kind == 'body' and profile == 'douglass' and upper.startswith('TO HONORABLE GERRIT SMITH'):
-                reset('division', 'part', 'chapter', 'chapter_title', 'heading', 'subheading')
-                state['heading'] = 'Dedication'
-                context['active'] = True
-            if kind == 'body' and profile == 'douglass' and raw in DOUGLASS_DATELINES:
-                # Douglass's letter in the Editor's Preface starts here.
-                context['active'] = state.get('heading') == DOUGLASS_PREFACE_LETTER
-                exclude('letter dateline', href, position, raw)
-                continue
             if kind == "excluded":
                 exclude("navigation/license/formatting", href, position, raw)
                 continue
@@ -341,39 +323,6 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
                 continue
             if (hook := hooks.before_section) is not None and hook(run, kind, element, raw, upper, href, position, last_doc):
                 continue
-            if profile == 'douglass' and kind == 'body':
-                if context.pop('occasion', False) and raw in DOUGLASS_OCCASION_TAILS:
-                    state['subheading'] = f"{state['subheading']} {raw}"
-                    exclude('heading continuation', href, position, raw)
-                    continue
-                if context.pop('synopsis', False):
-                    if 'letter' not in element.get('class', []):
-                        raise ValueError(f'Douglass chapter without its synopsis: {href}:{position}')
-                    exclude('chapter synopsis', href, position, raw)
-                    continue
-                if raw in DOUGLASS_SIGNATURES:
-                    if state.get('heading') == DOUGLASS_PREFACE_LETTER:
-                        context['active'] = False  # the editor closes the preface
-                    exclude('author signature', href, position, raw)
-                    continue
-                if state.get('division') == 'Appendix' and raw.startswith('[') and raw.endswith(']'):
-                    exclude('editor note', href, position, raw)  # "[After an eloquent ... exposition ...]"
-                    continue
-                if context.get('notes_area'):
-                    if 'foot' in element.get('class', []):
-                        if not (printed := re.match(r'\d+', raw)):
-                            raise ValueError(f'Douglass note without its printed number at {href}:{position}: {raw[:60]}')
-                        context['open_note'] = number = int(printed[0])
-                        if number in DOUGLASS_EXCLUDED_NOTES:
-                            exclude(DOUGLASS_EXCLUDED_NOTES[number], href, position, raw)
-                        else:
-                            notes.append((element, href, position, None))  # owned through its backlink
-                        continue
-                    if context.get('open_note') == 8:
-                        # Note 8 copies Thomas Auld's bill of sale and Hugh Auld's deed of manumission.
-                        exclude('quoted legal documents (Thomas and Hugh Auld)', href, position, raw)
-                        continue
-                    raise ValueError(f'Unexpected paragraph among Douglass notes: {href}:{position}')
             if (profile == 'burke' and state['work'] == BURKE_WORKS['SUBSTANCE_OF_THE_SPEECH']
                     and upper.startswith(BURKE_OTHER_SPEAKERS)):
                 exclude('editor/other speaker', href, position, raw)
