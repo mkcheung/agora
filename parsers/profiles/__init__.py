@@ -1,14 +1,15 @@
 """REGISTRY: profile name -> Profile (HOOKS.md §4). A profile whose module has not moved yet has no
 hooks. Montesquieu is listed for completeness: parse_epub routes it by its OLL edition first."""
 
+from ..legacy import heading_block
 from .base import Profile
 
 REGISTRY = {
-    "treatise": Profile("treatise"),
-    "essay": Profile("essay"),
-    "hobbes": Profile("hobbes"),
-    "mill": Profile("mill"),
-    "burke": Profile("burke"),
+    "treatise": Profile("treatise", heading_block=heading_block),
+    "essay": Profile("essay", heading_block=heading_block),
+    "hobbes": Profile("hobbes", heading_block=heading_block),
+    "mill": Profile("mill", heading_block=heading_block),
+    "burke": Profile("burke", heading_block=heading_block),
     "smith": Profile("smith"),
     "wollstonecraft": Profile("wollstonecraft"),
     "critique": Profile("critique"),

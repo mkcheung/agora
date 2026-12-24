@@ -13,10 +13,8 @@ from .common import (
     AUTHOR_OVERRIDES,
     BURKE_OTHER_SPEAKERS,
     BURKE_WORKS,
-    CHAPTER_RE,
     CLARKSON_SKIP_LINES,
     CLIFFORD_RUN_INS,
-    DIVISION_RE,
     DOUGLASS_DATELINES,
     DOUGLASS_EXCLUDED_NOTES,
     DOUGLASS_OCCASION_TAILS,
@@ -57,7 +55,6 @@ from .common import (
     gutenberg_id,
     is_run_in,
     is_wollstonecraft_verse,
-    set_chapter,
     set_critique_section,
 )
 from .dispatch import (
@@ -315,49 +312,7 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
                 exclude("structural heading", href, position, raw)
                 continue
             if kind == "heading":
-                if profile == 'essay' and upper == 'MY LORD,' and state.get('heading') != 'THE EPISTLE DEDICATORY':
-                    reset('chapter', 'chapter_title', 'heading', 'section', 'section_title')
-                    state['heading'] = 'THE EPISTLE DEDICATORY'
-                    context['active'] = True
-                    exclude('dedication address', href, position, raw)
-                    continue
-                if profile == 'mill' and state.get('heading') == 'DEDICATION':
-                    state.pop('heading')
-                    context['active'] = False  # Courtney's introduction follows Mill's dedication.
-                if profile == 'essay' and state.get('heading') == 'THE EPISTLE DEDICATORY' and upper == 'JOHN LOCKE':
-                    exclude('author signature', href, position, raw)
-                    continue
-                chapter, division = CHAPTER_RE.match(raw), DIVISION_RE.match(raw)
-                anchor = element.get("id")
-                if profile == "burke" and anchor in BURKE_WORKS:
-                    reset("chapter", "section", "heading", "chapter_title")
-                    state.update(work=BURKE_WORKS[anchor], work_id=source_id + ":" + anchor.lower())
-                    context['active'] = anchor != "NABOB_OF_ARCOTS_PRIVATE_DEBTS"
-                elif profile == "burke" and upper == "SPEECH.":
-                    context['active'] = True
-                elif profile == "burke" and (anchor == "APPENDIX" or upper == "ADVERTISEMENT."):
-                    context['active'] = False
-                elif chapter:
-                    reset("section", "section_title", "heading")
-                    set_chapter(state, chapter)
-                    context['active'] = True
-                elif division:
-                    reset("chapter", "chapter_title", "section", "section_title", "heading")
-                    state[division.group(1).lower()] = division.group(1).title() + " " + division.group(2).upper()
-                    context['active'] = False
-                elif upper in {"PREFACE", "THE EPISTLE TO THE READER", "THE INTRODUCTION", "A REVIEW, AND CONCLUSION"}:
-                    reset("chapter", "chapter_title", "section", "section_title", "heading", "part")
-                    state["heading"] = raw
-                    context['active'] = True
-                elif upper.startswith(("FINIS", "END OF VOL", "THE FULL PROJECT GUTENBERG", "CONTENTS")):
-                    context['active'] = False
-                elif context['active'] and not upper.startswith(("FOOTNOTE", "READER,")):
-                    if profile == "treatise" and "chapter" in state and element.name == "h3":
-                        state["chapter_title"] = raw
-                    # shared: hobbes, burke
-                    elif profile == "hobbes" and element.name == "h3" or profile == "burke":
-                        state["heading"] = raw
-                exclude("structural heading", href, position, raw)
+                hooks.heading_block(run, kind, element, raw, upper, href, position, last_doc)
                 continue
             if (hook := hooks.after_heading) is not None and hook(run, kind, element, raw, upper, href, position, last_doc):
                 continue
