@@ -33,7 +33,6 @@ from .common import (
     G9_EXPECTED_PAIRS,
     G9_PROFILES,
     G9_TITLES,
-    HUME_NOTE_OPEN,
     LEGACY_PROFILES,
     NEW_PROFILES,
     PROFILES,
@@ -462,14 +461,6 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
                         exclude('quoted legal documents (Thomas and Hugh Auld)', href, position, raw)
                         continue
                     raise ValueError(f'Unexpected paragraph among Douglass notes: {href}:{position}')
-            if profile == 'hume' and source_id == 'pg4320' and (run.hume_note_open or HUME_NOTE_OPEN.match(raw)):
-                notes.append((element, href, position, last_doc))
-                run.hume_note_open = not raw.rstrip().endswith((']', '].'))
-                continue
-            if profile == 'hume' and (number := element.select_one('.mnum')):
-                if not (digits := re.search(r'\d+', number.get_text())):
-                    raise ValueError(f'Hume section marker without a number at {href}:{position}: {raw[:60]}')
-                state['section'] = int(digits[0])
             if (profile == 'burke' and state['work'] == BURKE_WORKS['SUBSTANCE_OF_THE_SPEECH']
                     and upper.startswith(BURKE_OTHER_SPEAKERS)):
                 exclude('editor/other speaker', href, position, raw)
@@ -550,8 +541,6 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
                 owner = preceding
             if (hook := hooks.note_fallback_owner) is not None:
                 owner = hook(run, element, owner, preceding)
-            if owner is None and profile == 'hume' and source_id == 'pg4320':
-                owner = preceding
             # shared: mill, paine
             if (owner is None and profile in ('mill', 'paine') and 'foot' in element.get('class', [])
                     and element.find('a', href=True) is None):

@@ -81,7 +81,6 @@ from .common import G9_OUTSIDE_SCOPE as G9_OUTSIDE_SCOPE
 from .common import G9_PROFILES as G9_PROFILES
 from .common import G9_TITLES as G9_TITLES
 from .common import G9_WORKS as G9_WORKS
-from .common import HUME_NOTE_OPEN as HUME_NOTE_OPEN
 from .common import JAMES_UNSELECTED as JAMES_UNSELECTED
 from .common import JAMES_WORKS as JAMES_WORKS
 from .common import LEGACY_PROFILES as LEGACY_PROFILES
@@ -136,6 +135,7 @@ from .montesquieu import _parse_montesquieu as _parse_montesquieu
 from .profiles.critique import is_run_in as is_run_in
 from .profiles.critique import set_critique_section as set_critique_section
 from .profiles.grimke import GRIMKE_LETTER_RE as GRIMKE_LETTER_RE
+from .profiles.hume import HUME_NOTE_OPEN as HUME_NOTE_OPEN
 from .profiles.paine import PAINE_EDITOR_NOTE_RE as PAINE_EDITOR_NOTE_RE
 from .profiles.paine import PAINE_EDITOR_TAIL_RE as PAINE_EDITOR_TAIL_RE
 from .profiles.paine import PAINE_END_LINES as PAINE_END_LINES

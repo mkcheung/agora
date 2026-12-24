@@ -320,10 +320,6 @@ ESSAY_VOLUMES = {"pg10615": "Volume 1", "pg10616": "Volume 2"}
 # pg5669 endnotes read "N () [ text ]" once the return link is stripped; a note may
 # run over several p.foot paragraphs, and only the last one closes the bracket.
 MILL_ENDNOTE_OPEN = re.compile(r"^\d+\s*\(\)\s*\[\s*")
-# pg4320 prints Hume's longer notes as standalone blocks between paragraphs, usually
-# <pre>[Footnote: ...]</pre>, once as a <p>[FOOTNOTE: ...] and once misspelled
-# "[Footenote:". One note runs on through two <p>s and closes with "]".
-HUME_NOTE_OPEN = re.compile(r"^\[\s*Foot(?:e)?note\b[^:]*:\s*", re.IGNORECASE)
 BURKE_WORKS = {
     "NABOB_OF_ARCOTS_PRIVATE_DEBTS": "Speech on the Nabob of Arcot's Debts",
     "SUBSTANCE_OF_THE_SPEECH": "Substance of Speech on the Army Estimates",

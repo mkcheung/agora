@@ -29,7 +29,6 @@ from .common import (
     FULLER_WOMAN,
     G8_PROFILES,
     G9_PROFILES,
-    HUME_NOTE_OPEN,
     JAMES_UNSELECTED,
     JAMES_WORKS,
     MILL_ENDNOTE_OPEN,
@@ -55,7 +54,6 @@ from .text import (
     inline_text,
     is_verse,
     preserved_lines,
-    roman_label,
     roman_to_int,
 )
 from .works import ATTRIBUTION_KEYS, G8_TITLES, G9_ATTRIBUTION, LOCATOR_FORMATS, g8_work
@@ -110,8 +108,6 @@ def new_text(element, profile):
             # Drop the "(*Footnote." opener and only its matching closing parenthesis.
             text = WOLLSTONECRAFT_NOTE_RE.sub('', text, count=1).removesuffix(')')
         text = text.replace('*', '').replace('>From', 'From')
-    if profile == 'hume':
-        text = re.sub(r'^Footnote\s+\d+:\s*(?:\(return\))?\s*', '', text)
     if profile == 'federalist':
         text = FEDERALIST_MARKER_RE.sub('', text).strip()
     if profile == 'briggs':
@@ -560,26 +556,6 @@ def profile_heading(profile, element, state, context, text):
             state['chapter_title'] = text
         else:
             raise ValueError(f'Unrecognised Wollstonecraft heading: {text}')
-    elif profile == 'hume':
-        if match := re.match(r'^SECTION\s+([IVX]+|\d+)\.?(?:\s+(.+?))?\.?$', upper):
-            division('Section ' + roman_label(roman_to_int(match[1])))
-            if match[2]:  # pg4320 prints the title on the SECTION line itself
-                state['division_title'] = match[2]
-        elif not context['active']:
-            return
-        elif match := re.match(r'^APPENDIX\s+([IVX]+)\.\s+(.+?)\.?$', upper):
-            division('Appendix ' + roman_label(roman_to_int(match[1])))
-            state['division_title'] = match[2]
-        elif upper == 'INDEX.':
-            context['active'] = False
-        elif upper == 'FOOTNOTES.':
-            pass
-        elif element.name == 'h3':
-            state['division_title'] = text.rstrip('.')
-        elif match := re.match(r'^PART\s+([IVX]+)\.?$', upper):
-            state['part'] = 'Part ' + match[1]
-        else:
-            raise ValueError(f'Unrecognised Hume heading: {text}')
 
 
 def selected_text(element, profile):
@@ -657,8 +633,6 @@ def note_text(element, profile, source_id):
         text = MILL_ENDNOTE_OPEN.sub('', text, count=1).removesuffix(']').rstrip()
     if (hook := hooks.note_text_late) is not None:
         text = hook(element, profile, source_id, text)
-    if profile == 'hume' and source_id == 'pg4320':
-        text = HUME_NOTE_OPEN.sub('', text, count=1).removesuffix(']').rstrip()
     if profile == 'federalist':
         text = re.sub(r'^(?:PUBLIUS\s+)?\d*\.?\s*', '', text, count=1)
     return text
