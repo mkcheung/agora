@@ -284,16 +284,6 @@ WALKER_ARTICLE_TITLES = {
 }
 # Walker closes with his own hymn, then two hymns he quotes ("—Common Prayer Book.", "Wesley's Collection.").
 WALKER_OWN_VERSE = "Oh! thou Alpha and Omega!"
-# Conway's 1896 notes sit inline in square brackets, signed "—Editor." (Paine's own are signed
-# "—Author." and stay); the redactor also left one bracketed remark.
-PAINE_EDITOR_NOTE_RE = re.compile(r"\s*\[(?:Here Mr\. Paine includes[^\[\]]*|[^\[\]]*—\s*Editor\.(?:\s*\(Conway\))?)\]")
-PAINE_EDITOR_TAIL_RE = re.compile(r"—\s*Editor\.(?:\s*\(Conway\))?\]$")
-# Rights of Man prints these section titles as <pre> blocks rather than headings.
-PAINE_PRE_HEADINGS = {"DECLARATION OF THE RIGHTS OF MAN AND OF CITIZENS BY THE NATIONAL ASSEMBLY OF FRANCE":
-                          "Declaration of the Rights of Man and of Citizens",  # quoted by Paine, not his words
-                      "MISCELLANEOUS CHAPTER": "Miscellaneous Chapter", "CONCLUSION": "Conclusion",
-                      "TO M. DE LA FAYETTE": "Dedication to M. de la Fayette"}
-PAINE_END_LINES = {"END OF PART I.", "-END OF PART II.-", "END OF PART II"}
 # G7. Clifford's volume (Humboldt Library No. 55, New York, 1884) reprints four essays; each is its
 # own work, as in Rousseau's volume. The publisher's catalogue, contents and advertisements are not selected.
 CLIFFORD_WORKS = {

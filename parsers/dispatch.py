@@ -34,7 +34,6 @@ from .common import (
     JAMES_WORKS,
     MILL_ENDNOTE_OPEN,
     NEW_PROFILES,
-    PAINE_EDITOR_NOTE_RE,
     QUOTED_OPENINGS,
     QUOTED_VERSE_PROFILES,
     WALKER_OWN_VERSE,
@@ -113,8 +112,6 @@ def new_text(element, profile):
         text = text.replace('*', '').replace('>From', 'From')
     if profile == 'hume':
         text = re.sub(r'^Footnote\s+\d+:\s*(?:\(return\))?\s*', '', text)
-    if profile == 'paine':
-        text = PAINE_EDITOR_NOTE_RE.sub('', text).strip()
     if profile == 'federalist':
         text = FEDERALIST_MARKER_RE.sub('', text).strip()
     if profile == 'briggs':
@@ -378,45 +375,6 @@ def profile_heading(profile, element, state, context, text):
     chapter = CHAPTER_RE.match(text)
     if (hook := hooks.heading) is not None:
         hook(element, state, context, text, upper, chapter, clear, division)
-    elif profile == 'paine':
-        # Part I/II are divisions and the prefaces and named sections are parts, so each is its own
-        # translation section (reader.STRUCTURAL_FIELDS); the locators read the same as headings would.
-        age = re.match(r'^THE AGE OF REASON\s*[—-]\s*PART (I|II)$', upper)
-        if upper.startswith("PAINE'S PREFACE TO THE ENGLISH EDITION"):
-            division('Part I')
-            state['part'] = 'Preface to the English Edition'
-        elif age:
-            division('Part ' + age[1])
-        elif upper.startswith('RIGHTS OF MAN. PART SECOND'):
-            division('Part II')
-            context['active'] = False  # the French translator's preface comes first
-        elif upper == 'PREFACE' and state.get('division') == 'Part II':
-            clear('chapter', 'chapter_title')
-            state['part'] = 'Preface'
-            context['active'] = True
-        elif not context['active']:
-            return
-        elif upper.startswith("PAINE'S PREFACE TO THE FRENCH EDITION"):
-            state['part'] = 'Preface to the French Edition'
-        elif upper.startswith('RIGHTS OF MAN. PART THE FIRST'):
-            clear('part')
-        elif upper == 'OBSERVATIONS ON THE DECLARATION OF RIGHTS':
-            state['part'] = 'Observations on the Declaration of Rights'
-        elif upper in {'BY THOMAS PAINE.', '(1792)', 'RIGHTS OF MAN PART II.', 'INTERSPERSED WITH MISCELLANEOUS OBSERVATIONS'}:
-            pass
-        elif upper == "FRENCH TRANSLATOR'S PREFACE.":
-            context['active'] = False
-        elif upper in {'INTRODUCTION.', 'RECAPITULATION', 'APPENDIX'}:
-            clear('chapter', 'chapter_title')
-            state['part'] = upper.rstrip('.').title()
-        elif chapter:
-            clear('part')
-            set_chapter(state, chapter)
-            state['chapter_title'] = state.get('chapter_title', '').rstrip('.')
-        elif upper.startswith("THE AUTHOR'S NOTES FOR PART ONE"):
-            pass  # Paine's endnotes follow as p.foot blocks
-        else:
-            raise ValueError(f'Unrecognised Paine heading: {text}')
     elif profile == 'tms':
         if match := re.match(r'^PART\s+([IVX]+)\.\s*(.*?)\.?$', text):
             division('Part ' + match[1])

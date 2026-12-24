@@ -36,9 +36,6 @@ from .common import (
     HUME_NOTE_OPEN,
     LEGACY_PROFILES,
     NEW_PROFILES,
-    PAINE_EDITOR_TAIL_RE,
-    PAINE_END_LINES,
-    PAINE_PRE_HEADINGS,
     PROFILES,
     SECTION_RE,
     TITLE_OVERRIDES,
@@ -304,18 +301,6 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
                 continue
             if (hook := hooks.after_heading) is not None and hook(run, kind, element, raw, upper, href, position, last_doc):
                 continue
-            if profile == 'paine' and element.name == 'pre' and upper in PAINE_PRE_HEADINGS:
-                reset('chapter', 'chapter_title', 'part')
-                state['part'] = PAINE_PRE_HEADINGS[upper]
-                context['active'] = True  # the Lafayette dedication follows an unselected preface
-                exclude('structural heading', href, position, raw)
-                continue
-            if profile == 'paine' and context['active'] and upper in PAINE_END_LINES:
-                exclude('end marker', href, position, raw)
-                continue
-            if profile == 'paine' and context['active'] and upper in {'THOMAS PAINE', 'THOMAS PAINE.'}:
-                exclude('author signature', href, position, raw)
-                continue
             if profile == 'clarkson' and context['active'] and upper in CLARKSON_SKIP_LINES:
                 exclude(CLARKSON_SKIP_LINES[upper], href, position, raw)
                 continue
@@ -482,9 +467,6 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
                         exclude('quoted legal documents (Thomas and Hugh Auld)', href, position, raw)
                         continue
                     raise ValueError(f'Unexpected paragraph among Douglass notes: {href}:{position}')
-            if profile == 'paine' and PAINE_EDITOR_TAIL_RE.search(raw) and '[' not in raw:
-                exclude('editor note', href, position, raw)  # the tail of a note opened earlier
-                continue
             if profile == 'hume' and source_id == 'pg4320' and (run.hume_note_open or HUME_NOTE_OPEN.match(raw)):
                 notes.append((element, href, position, last_doc))
                 run.hume_note_open = not raw.rstrip().endswith((']', '].'))

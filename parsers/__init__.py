@@ -87,10 +87,6 @@ from .common import JAMES_WORKS as JAMES_WORKS
 from .common import LEGACY_PROFILES as LEGACY_PROFILES
 from .common import MILL_ENDNOTE_OPEN as MILL_ENDNOTE_OPEN
 from .common import NEW_PROFILES as NEW_PROFILES
-from .common import PAINE_EDITOR_NOTE_RE as PAINE_EDITOR_NOTE_RE
-from .common import PAINE_EDITOR_TAIL_RE as PAINE_EDITOR_TAIL_RE
-from .common import PAINE_END_LINES as PAINE_END_LINES
-from .common import PAINE_PRE_HEADINGS as PAINE_PRE_HEADINGS
 from .common import PARSER_VERSION as PARSER_VERSION
 from .common import PROFILES as PROFILES
 from .common import QUOTED_OPENINGS as QUOTED_OPENINGS
@@ -140,6 +136,10 @@ from .montesquieu import _parse_montesquieu as _parse_montesquieu
 from .profiles.critique import is_run_in as is_run_in
 from .profiles.critique import set_critique_section as set_critique_section
 from .profiles.grimke import GRIMKE_LETTER_RE as GRIMKE_LETTER_RE
+from .profiles.paine import PAINE_EDITOR_NOTE_RE as PAINE_EDITOR_NOTE_RE
+from .profiles.paine import PAINE_EDITOR_TAIL_RE as PAINE_EDITOR_TAIL_RE
+from .profiles.paine import PAINE_END_LINES as PAINE_END_LINES
+from .profiles.paine import PAINE_PRE_HEADINGS as PAINE_PRE_HEADINGS
 from .profiles.rousseau import ROUSSEAU_PASS as ROUSSEAU_PASS
 from .profiles.rousseau import ROUSSEAU_WORKS as ROUSSEAU_WORKS
 from .profiles.spinoza import SPINOZA_BARE_MARKERS as SPINOZA_BARE_MARKERS
