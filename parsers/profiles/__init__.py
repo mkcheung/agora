@@ -2,7 +2,7 @@
 hooks. Montesquieu is listed for completeness: parse_epub routes it by its OLL edition first."""
 
 from ..legacy import heading_block
-from . import beccaria, milton, taylor_mill, thoreau
+from . import beccaria, groundwork, milton, taylor_mill, thoreau
 from .base import Profile
 
 REGISTRY = {
@@ -14,7 +14,7 @@ REGISTRY = {
     "smith": Profile("smith"),
     "wollstonecraft": Profile("wollstonecraft"),
     "critique": Profile("critique"),
-    "groundwork": Profile("groundwork"),
+    "groundwork": Profile("groundwork", before_foot_notes=groundwork.before_foot_notes, heading=groundwork.heading, text_after=groundwork.text_after),
     "hume": Profile("hume"),
     "spinoza": Profile("spinoza"),
     "rousseau": Profile("rousseau"),

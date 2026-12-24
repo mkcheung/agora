@@ -122,8 +122,6 @@ def new_text(element, profile):
             # Drop the "(*Footnote." opener and only its matching closing parenthesis.
             text = WOLLSTONECRAFT_NOTE_RE.sub('', text, count=1).removesuffix(')')
         text = text.replace('*', '').replace('>From', 'From')
-    if profile == 'groundwork':
-        text = text.replace('*', '').strip()
     if profile == 'hume':
         text = re.sub(r'^Footnote\s+\d+:\s*(?:\(return\))?\s*', '', text)
     if profile == 'spinoza':
@@ -756,20 +754,6 @@ def profile_heading(profile, element, state, context, text):
             state['chapter_title'] = text
         else:
             raise ValueError(f'Unrecognised Wollstonecraft heading: {text}')
-    elif profile == 'groundwork':
-        if upper == 'PREFACE':
-            division('Preface')
-        elif not context['active']:
-            return
-        elif match := re.match(r'^(FIRST|SECOND|THIRD) SECTION[—.-]+(.*)', text, re.IGNORECASE):
-            division(match[1].title() + ' Section')
-            state['division_title'] = match[2]
-        elif upper == 'THE END':
-            context['active'] = False
-        elif element.name == 'h2':
-            state['subheading'] = text
-        else:
-            raise ValueError(f'Unrecognised Groundwork heading: {text}')
     elif profile == 'hume':
         if match := re.match(r'^SECTION\s+([IVX]+|\d+)\.?(?:\s+(.+?))?\.?$', upper):
             division('Section ' + roman_label(roman_to_int(match[1])))

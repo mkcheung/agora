@@ -464,9 +464,6 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
                 if WOLLSTONECRAFT_NOTE_RE.match(raw):
                     notes.append((element, href, position, last_doc))
                     continue
-            if profile == 'groundwork' and element.name == 'pre' and raw.startswith('*'):
-                notes.append((element, href, position, last_doc))
-                continue
             # shared: mill, paine
             if profile in ('mill', 'paine') and 'foot' in element.get('class', []):
                 notes.append((element, href, position, last_doc))
