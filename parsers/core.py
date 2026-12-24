@@ -40,7 +40,6 @@ from .common import (
     TITLE_OVERRIDES,
     VOICE_PREFIXES,
     WALKER_ARTICLE_TITLES,
-    WOLLSTONECRAFT_NOTE_RE,
     clarkson_prepare,
     ford_prepare,
     g9_body,
@@ -415,13 +414,6 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
                 continue
             if (hook := hooks.before_foot_notes) is not None and hook(run, kind, element, raw, upper, href, position, last_doc):
                 continue
-            if profile == 'wollstonecraft':
-                if raw == 'M. W.' or not raw.replace('*', '').strip():
-                    exclude('signature/asterisk rule', href, position, raw)
-                    continue
-                if WOLLSTONECRAFT_NOTE_RE.match(raw):
-                    notes.append((element, href, position, last_doc))
-                    continue
             # shared: mill, paine
             if profile in ('mill', 'paine') and 'foot' in element.get('class', []):
                 notes.append((element, href, position, last_doc))

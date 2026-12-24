@@ -36,7 +36,6 @@ from .common import (
     QUOTED_OPENINGS,
     QUOTED_VERSE_PROFILES,
     WALKER_OWN_VERSE,
-    WOLLSTONECRAFT_NOTE_RE,
     double_quoted_share,
     douglass_text,
     fuller_quotation,
@@ -103,11 +102,6 @@ def new_text(element, profile):
     text = inline_text(element, preserve_lines=is_wollstonecraft_verse(profile, element))
     if (hook := hooks.text_after) is not None:
         text = hook(element, profile, text)
-    if profile == 'wollstonecraft':
-        if WOLLSTONECRAFT_NOTE_RE.match(text):
-            # Drop the "(*Footnote." opener and only its matching closing parenthesis.
-            text = WOLLSTONECRAFT_NOTE_RE.sub('', text, count=1).removesuffix(')')
-        text = text.replace('*', '').replace('>From', 'From')
     if profile == 'federalist':
         text = FEDERALIST_MARKER_RE.sub('', text).strip()
     if profile == 'briggs':
@@ -534,28 +528,6 @@ def profile_heading(profile, element, state, context, text):
             context['skip_reason'] = None
         else:
             raise ValueError(f'Unrecognised James heading: {text}')
-    elif profile == 'wollstonecraft':
-        if upper == 'TO' and element.name == 'h4':
-            state['heading'] = 'Dedication'
-            context['active'] = True
-        elif not context['active']:
-            return
-        elif upper == 'INTRODUCTION.':
-            clear('chapter', 'chapter_title', 'section')
-            state['heading'] = 'Introduction'
-        elif chapter and element.name == 'h4':
-            clear('heading', 'chapter_title', 'section')
-            state['chapter'] = roman_to_int(chapter[1])
-        elif match := re.match(r'^SECTION\s+(\d+)\.(\d+)', upper):
-            if int(match[1]) != state.get('chapter'):
-                raise ValueError('Wollstonecraft section outside its chapter')
-            state['section'] = int(match[2])
-        elif (state.get('heading') == 'Dedication' and element.name == 'h5') or upper.startswith(('A VINDICATION OF THE RIGHTS OF WOMAN', 'VINDICATION OF THE RIGHTS OF WOMAN')):
-            pass
-        elif element.name == 'h5' and 'chapter' in state and 'chapter_title' not in state:
-            state['chapter_title'] = text
-        else:
-            raise ValueError(f'Unrecognised Wollstonecraft heading: {text}')
 
 
 def selected_text(element, profile):

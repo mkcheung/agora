@@ -17,6 +17,7 @@ from . import (
     thoreau,
     tms,
     voltaire,
+    wollstonecraft,
 )
 from .base import Profile
 
@@ -27,7 +28,7 @@ REGISTRY = {
     "mill": Profile("mill", heading_block=heading_block),
     "burke": Profile("burke", heading_block=heading_block),
     "smith": Profile("smith", heading=smith.heading),
-    "wollstonecraft": Profile("wollstonecraft"),
+    "wollstonecraft": Profile("wollstonecraft", before_foot_notes=wollstonecraft.before_foot_notes, heading=wollstonecraft.heading, text_after=wollstonecraft.text_after),
     "critique": Profile("critique", before_section=critique.before_section, heading=critique.heading),
     "groundwork": Profile("groundwork", before_foot_notes=groundwork.before_foot_notes, heading=groundwork.heading, text_after=groundwork.text_after),
     "hume": Profile("hume", before_section=hume.before_section, note_fallback_owner=hume.note_fallback_owner, heading=hume.heading, text_after=hume.text_after, note_text_late=hume.note_text_late),

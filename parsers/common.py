@@ -377,7 +377,6 @@ DOUGLASS_DATELINES = {"ROCHESTER, N. Y. July 2, 1855."}
 DOUGLASS_SIGNATURES = {"FREDERICK DOUGLASS", "FREDERICK DOUGLASS."}
 WOLLSTONECRAFT_VERSE = {"id00116", "id00119", "id00142", "id00177", "id00255",
                         "id00267", "id00391", "id00519", "id00814", "id00531"}
-WOLLSTONECRAFT_NOTE_RE = re.compile(r"^\(\*?Footnote\.\s*")
 # G7. Clarkson's chapter headings are bare "CHAP. I."; his Contents prints each chapter's argument.
 CLARKSON_PARTS = {"PART I.": ("Part I", "The History of Slavery"),
                   "PART II.": ("Part II", "The African Commerce, or Slave Trade"),
