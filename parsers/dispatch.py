@@ -527,23 +527,6 @@ def profile_heading(profile, element, state, context, text):
             context['active'] = False  # a separate dissertation, not the Theory
         else:
             raise ValueError(f'Unrecognised Theory of Moral Sentiments heading: {text}')
-    elif profile == 'beccaria':
-        if upper == 'DEI DELITTI E DELLE PENE.':
-            division()
-            context['active'] = False  # title-page lines and Bacon's epigraph come first
-        elif upper == 'TO THE READER.':
-            state['heading'] = 'To the Reader'
-            context['active'] = True
-        elif not context['active']:
-            return  # Farrer's preface, essays and their footnotes
-        elif chapter:
-            clear('heading')
-            set_chapter(state, chapter)
-            state['chapter_title'] = state.get('chapter_title', '').rstrip('.')
-        elif upper == 'FOOTNOTES':
-            pass
-        else:
-            raise ValueError(f'Unrecognised Beccaria heading: {text}')
     elif profile == 'douglass':
         appendix = next((key for key in DOUGLASS_APPENDIX if upper.startswith(key)), None)
         if upper in {'MY BONDAGE AND MY FREEDOM', 'BY FREDERICK DOUGLASS', 'CONTENTS'}:
