@@ -113,8 +113,6 @@ def new_text(element, profile):
         text = text.replace('*', '').replace('>From', 'From')
     if profile == 'hume':
         text = re.sub(r'^Footnote\s+\d+:\s*(?:\(return\))?\s*', '', text)
-    if profile == 'voltaire':
-        text = text.replace('\u00ad', '')
     if profile == 'paine':
         text = PAINE_EDITOR_NOTE_RE.sub('', text).strip()
     if profile == 'federalist':
@@ -377,27 +375,9 @@ def profile_heading(profile, element, state, context, text):
         return
     if (hook := hooks.heading_text) is not None:
         text, upper = hook(text, upper)
-    if profile == 'voltaire':
-        text = text.replace('\u00ad', '')
-        upper = text.upper()
     chapter = CHAPTER_RE.match(text)
     if (hook := hooks.heading) is not None:
         hook(element, state, context, text, upper, chapter, clear, division)
-    elif profile == 'voltaire':
-        if upper == 'A TREATISE ON TOLERATION.':
-            division()
-        elif not context['active']:
-            return
-        elif chapter:
-            clear('heading')
-            set_chapter(state, chapter)
-            state['chapter_title'] = state.get('chapter_title', '').rstrip('.')
-        elif upper.startswith('FOOTNOTES TO A TREATISE ON TOLERATION'):
-            pass  # Voltaire's notes follow; they resolve to their paragraphs by link
-        elif element.name in {'h1', 'h2'}:
-            context['active'] = False  # the next work in the volume
-        else:
-            raise ValueError(f'Unrecognised Voltaire heading: {text}')
     elif profile == 'paine':
         # Part I/II are divisions and the prefaces and named sections are parts, so each is its own
         # translation section (reader.STRUCTURAL_FIELDS); the locators read the same as headings would.

@@ -267,13 +267,6 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
                     context['active'] = False
                 exclude('unmarked line (structure note or verse fragment)', href, position, raw)
                 continue
-            if kind == "text" and profile == 'voltaire' and element.find_parent(class_='caption') is not None:
-                exclude('illustration caption', href, position, raw)
-                continue
-            if kind == "text" and profile == 'voltaire' and element.find_parent(class_='transnote') is not None:
-                context['active'] = False  # the transcriber's notes close the volume
-                exclude('transcriber note', href, position, raw)
-                continue
             if kind == "text" and profile == 'equiano' and raw in EQUIANO_LINES:
                 if raw in EQUIANO_PAUSES:
                     context['active'] = False

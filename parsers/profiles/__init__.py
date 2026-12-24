@@ -13,6 +13,7 @@ from . import (
     spinoza,
     taylor_mill,
     thoreau,
+    voltaire,
 )
 from .base import Profile
 
@@ -29,7 +30,7 @@ REGISTRY = {
     "hume": Profile("hume"),
     "spinoza": Profile("spinoza", before_section=spinoza.before_section, after_doc=spinoza.after_doc, heading=spinoza.heading, text_after=spinoza.text_after),
     "rousseau": Profile("rousseau", heading=rousseau.heading),
-    "voltaire": Profile("voltaire"),
+    "voltaire": Profile("voltaire", text_line=voltaire.text_line, heading_text=voltaire.heading_text, heading=voltaire.heading, text_after=voltaire.text_after),
     "paine": Profile("paine"),
     "tms": Profile("tms"),
     "beccaria": Profile("beccaria", heading=beccaria.heading),
