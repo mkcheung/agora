@@ -259,11 +259,6 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
                 continue
             if (hook := hooks.text_line) is not None and hook(run, kind, element, raw, upper, href, position, last_doc):
                 continue
-            if kind == "text" and context['active'] and profile == 'tms':
-                if upper in {'THE END.', 'THE END'}:
-                    context['active'] = False
-                exclude('unmarked line (structure note or verse fragment)', href, position, raw)
-                continue
             if kind == "text" and profile == 'equiano' and raw in EQUIANO_LINES:
                 if raw in EQUIANO_PAUSES:
                     context['active'] = False

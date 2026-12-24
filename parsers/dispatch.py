@@ -375,26 +375,6 @@ def profile_heading(profile, element, state, context, text):
     chapter = CHAPTER_RE.match(text)
     if (hook := hooks.heading) is not None:
         hook(element, state, context, text, upper, chapter, clear, division)
-    elif profile == 'tms':
-        if match := re.match(r'^PART\s+([IVX]+)\.\s*(.*?)\.?$', text):
-            division('Part ' + match[1])
-            state['division_title'] = match[2]
-        elif not context['active']:
-            return
-        elif match := re.match(r'^SECTION\s+([IVX]+)\.', upper):
-            clear('part', 'chapter', 'chapter_title', 'heading')
-            state['part'] = 'Section ' + match[1]
-        elif match := re.match(r'^CHAP\.\s+([IVX]+)\.\s*(.*?)\.?$', text):
-            clear('heading')
-            state['chapter'] = roman_to_int(match[1])
-            state['chapter_title'] = match[2]
-        elif upper == 'INTRODUCTION.':
-            clear('chapter', 'chapter_title')
-            state['heading'] = 'Introduction'
-        elif upper.startswith('CONSIDERATIONS CONCERNING THE FIRST FORMATION OF LANGUAGES'):
-            context['active'] = False  # a separate dissertation, not the Theory
-        else:
-            raise ValueError(f'Unrecognised Theory of Moral Sentiments heading: {text}')
     elif profile == 'douglass':
         appendix = next((key for key in DOUGLASS_APPENDIX if upper.startswith(key)), None)
         if upper in {'MY BONDAGE AND MY FREEDOM', 'BY FREDERICK DOUGLASS', 'CONTENTS'}:
