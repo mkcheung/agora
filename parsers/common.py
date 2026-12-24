@@ -143,39 +143,6 @@ FORD_AUTHORIAL_NOTES = {"pg31891": {"note_5", "note_12", "note_45", "note_49", "
 FORD_NOTE_49_ED_RE = re.compile(r"\s*\(This note is by the Landholder[^()]*—Ed\.\)")
 
 
-# The 1855 volume: Fuller's own preface and essay (with its Appendix A-H) form the first work. Of
-# Part II's Tribune papers, five on woman's condition form the second; the rest, Part III's letters,
-# the editor's preface and Greeley's introduction are not selected.
-FULLER_WOMAN = ("woman_in_the_nineteenth_century", "Woman in the Nineteenth Century")
-FULLER_PAPERS_WORK = ("kindred_papers", "Kindred Papers Relating to the Sphere, Condition and Duties of Woman")
-FULLER_PAPERS = {"THE WRONGS OF AMERICAN WOMEN. THE DUTY OF AMERICAN WOMEN.":
-                     "The Wrongs of American Women. The Duty of American Women",
-                 "EVER-GROWING LIVES.": "Ever-Growing Lives", "HOUSEHOLD NOBLENESS.": "Household Nobleness",
-                 "WOMAN IN POVERTY.": "Woman in Poverty",
-                 "EDUCATE MEN AND WOMEN AS SOULS.": "Educate Men and Women as Souls"}
-# Appendix extracts Fuller introduces by another writer's name: Petrarch's canzone (B), Spinoza's
-# Tractatus Politicus (D), W. E. Channing's "Reverence" and Bailey's "Festus" (D). Each is one block.
-FULLER_EXTRACTS = {"LODI E PREGHIERE A MARIA.", "SPINOZA. TRACTATUS POLITICI DE DEMOCRATIA. CAPUT XI.",
-                   "REVERENCE.", 'DESCRIPTION OF ANGELA, FROM "FESTUS."'}
-# Other speakers' and writers' words that the 90% rule below misses: Ovid's verse, printed without
-# quotation marks (the essay's paragraph 7), and blocks a speech tag or an aside pulls under 90%: the
-# other side's reply (61), Fuller's extract from Xenophon (238) and the parents' exchange (345-346,
-# whose first line, 344, the rule marks).
-FULLER_UNMARKED_QUOTES = ("Siquis tamen, Hercule", '"That can never be necessary," cry the other side',
-                          '"\'Tigranes,\' said he', '"Surely," said his wife', '"No," he persisted')
-# Fuller's own lines in the dialogues the essay stages, which open with a quotation mark like the
-# quotations around them: her replies to the "irritated trader" (paragraphs 43-49), then Miranda, her
-# portrait of herself, and Fuller (74-86). The trader's lines, and Miranda's quotations of others
-# (78, 80, 84), stay quotations.
-FULLER_OWN_VOICE = ("Have you asked her whether she was satisfied", "'Consent—you?'",
-                    "You are not the head of your wife", "God grant you play true to one another",
-                    "This is the fault of Man, who is still vain", "No; because the position I early",
-                    "Once I thought that men would help", "But early I perceived that men never",
-                    "Another used as highest praise", "So in the noble passage of Ben Jonson",
-                    'Me thinks," said I', 'And yet," said she')
-# Arthur B. Fuller's 1855 note inside the essay, and his bracketed paragraphs signed "—ED.]".
-FULLER_EDITOR_NOTE_RE = re.compile(r"\s*\[Footnote: A note appended by my sister[^\[\]]*—\[ED\.\]\]")
-FULLER_DATELINE_RE = re.compile(r"^[A-Z][a-z]+,? \d{4}\.$")
 TITLE_OVERRIDES = {"pg3420": "A Vindication of the Rights of Woman",
                    # Spinoza's treatise ships as four Gutenberg files; they form one work.
                    "pg989": "A Theologico-Political Treatise", "pg990": "A Theologico-Political Treatise",
@@ -616,19 +583,6 @@ def g9_note(profile, element, source_id, references, href, raw):
     if text.startswith('The candid Reader will suppose Mr. Wilson'):
         return "editor note (1787 printer)"
     return 'keep'
-
-
-def fuller_quotation(element: Tag, text: str, context: dict) -> bool:
-    text = text.strip()  # verse keeps its indentation
-    if context.pop("extract", False) or text.startswith(FULLER_UNMARKED_QUOTES):
-        return True
-    if text.lstrip('"“').startswith(FULLER_OWN_VOICE):
-        return False
-    if text.startswith(("'", "‘")):  # single quotes also open "'Tis"; require the closing mark
-        return text.rstrip('"”').endswith(("'", "’"))
-    if not text.startswith(('"', "“")):
-        return False
-    return element.name == "pre" or double_quoted_share(text) >= 0.9
 
 
 def gutenberg_id(identifiers, path):

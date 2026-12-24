@@ -16,8 +16,6 @@ from .common import (
     ESSAY_VOLUMES,
     EXCLUDED_NOTES,
     EXPECTED_PAIRS,
-    FULLER_DATELINE_RE,
-    FULLER_WOMAN,
     G8_PROFILES,
     G9_APPARATUS_REASONS,
     G9_EXPECTED_PAIRS,
@@ -286,21 +284,6 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
                     continue
                 if outcome is not None:
                     element, kind = outcome
-            if profile == 'fuller':
-                if kind == 'title':
-                    if state['work_id'].endswith(FULLER_WOMAN[0]) and 'heading' not in state and element.find('pre'):
-                        element, kind = element.find('pre'), 'body'  # the essay's two epigraph couplets
-                    else:
-                        if state.get('heading', '').startswith('Appendix'):
-                            context['extract'] = True  # "From Lockhart's Spanish ballads." heads Appendix C
-                        exclude('caption/subtitle', href, position, raw)
-                        continue
-                if FULLER_DATELINE_RE.match(raw):
-                    exclude('dateline', href, position, raw)
-                    continue
-                if raw.startswith('[') and raw.endswith('—ED.]'):
-                    exclude('editor note', href, position, raw)
-                    continue
             if kind == "note_link":
                 note_owner = anchor_docs.get(resolve_href(href, element["href"]))
                 exclude("note navigation", href, position, raw)

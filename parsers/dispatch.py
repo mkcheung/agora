@@ -13,11 +13,6 @@ from .common import (
     FEDERALIST_DISPUTED,
     FEDERALIST_JOINT,
     FEDERALIST_MARKER_RE,
-    FULLER_EDITOR_NOTE_RE,
-    FULLER_EXTRACTS,
-    FULLER_PAPERS,
-    FULLER_PAPERS_WORK,
-    FULLER_WOMAN,
     G8_PROFILES,
     G9_PROFILES,
     MILL_ENDNOTE_OPEN,
@@ -25,7 +20,6 @@ from .common import (
     QUOTED_OPENINGS,
     QUOTED_VERSE_PROFILES,
     double_quoted_share,
-    fuller_quotation,
     g7_text,
     g9_heading,
     g9_text,
@@ -59,9 +53,6 @@ def new_text(element, profile):
         return block_text(element)
     if (hook := hooks.text_pre) is not None and (whole := hook(element, profile)) is not PASS:
         return whole
-    if element.name == 'pre' and profile == 'fuller':
-        # Fuller's quoted poems: the chunker strips the first line's indentation, so the block does too.
-        return preserved_lines(element).lstrip()
     # shared: critique, paine (with a generic test)
     if element.name == 'pre' and profile in ('critique', 'paine') or 'pre' in element.get('class', []):
         return preserved_lines(element)
@@ -71,8 +62,6 @@ def new_text(element, profile):
         return block_text(element)
     if (hook := hooks.text_inline) is not None and (whole := hook(element, profile)) is not PASS:
         return whole
-    if profile == 'fuller':
-        return FULLER_EDITOR_NOTE_RE.sub('', inline_text(element))
     text = inline_text(element, preserve_lines=is_wollstonecraft_verse(profile, element))
     if (hook := hooks.text_after) is not None:
         text = hook(element, profile, text)
@@ -332,38 +321,6 @@ def profile_heading(profile, element, state, context, text):
     chapter = CHAPTER_RE.match(text)
     if (hook := hooks.heading) is not None:
         hook(element, state, context, text, upper, chapter, clear, division)
-    elif profile == 'fuller':
-        def work(key, title):
-            division()
-            state.update(work=title, work_id=state['source_id'] + ':' + key)
-        if upper == 'PREFACE TO WOMAN IN THE NINETEENTH CENTURY.':
-            work(*FULLER_WOMAN)
-            state['heading'] = 'Preface'
-        elif upper == 'WOMAN IN THE NINETEENTH CENTURY.' and element.name == 'h2':
-            work(*FULLER_WOMAN)  # the essay has no divisions: paragraphs only
-        elif upper == 'PART II.' and element.name == 'h1':
-            work(*FULLER_PAPERS_WORK)
-            context['active'] = False  # until a selected paper
-        elif upper == 'PART III.' and element.name == 'h1':
-            context['active'] = False  # extracts from her journal and letters, with the editor's notes
-        elif upper == 'APPENDIX.' and element.name == 'h1':
-            work(*FULLER_WOMAN)  # the essay's own Appendix, printed at the end of the volume
-            state['heading'] = 'Appendix'
-        elif state.get('work') == FULLER_PAPERS_WORK[1] and element.name == 'h2':
-            if upper in FULLER_PAPERS:
-                division(FULLER_PAPERS[upper])
-            else:
-                context['active'] = False
-        elif not context['active']:
-            return
-        elif state.get('heading', '').startswith('Appendix') and (match := re.match(r'^([A-H])\.$', upper)):
-            state['heading'] = 'Appendix ' + match[1]
-        elif upper in FULLER_EXTRACTS:
-            context['extract'] = True  # the next block is that writer's text
-        elif upper in {'THE FLYING PIGEON.', 'REPLY OF MR. ADAMS.', 'EURIPIDES. SOPHOCLES.', 'THE SACRED MARRIAGE.'}:
-            pass  # captions inside the essay and Appendix G and H, not divisions
-        else:
-            raise ValueError(f'Unrecognised Fuller heading: {text}')
 
 
 def selected_text(element, profile):
@@ -406,8 +363,6 @@ def block_voice(profile: str, element: Tag, state: dict, text: str, context: dic
         return 'quotation'
     if (hook := hooks.voice_late) is not None and (voice := hook(profile, element, state, text, context)) is not PASS:
         return voice
-    if profile == "fuller" and fuller_quotation(element, text, context):
-        return 'quotation'
     # shared: douglass, clarkson, thoreau, james (QUOTED_VERSE_PROFILES)
     if profile in QUOTED_VERSE_PROFILES and content_type(element, profile) == "verse" and text != DOUGLASS_OWN_VERSE:
         return 'quotation'
