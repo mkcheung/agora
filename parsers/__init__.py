@@ -23,8 +23,6 @@ from .common import CLARKSON_ERRATA_RE as CLARKSON_ERRATA_RE
 from .common import CLARKSON_INLINE as CLARKSON_INLINE
 from .common import CLARKSON_PARTS as CLARKSON_PARTS
 from .common import CLARKSON_SKIP_LINES as CLARKSON_SKIP_LINES
-from .common import CLIFFORD_RUN_INS as CLIFFORD_RUN_INS
-from .common import CLIFFORD_WORKS as CLIFFORD_WORKS
 from .common import CRITIQUE_TRANSLATOR_NOTES as CRITIQUE_TRANSLATOR_NOTES
 from .common import DIVISION_RE as DIVISION_RE
 from .common import DOUGLASS_APPENDIX as DOUGLASS_APPENDIX
@@ -131,6 +129,8 @@ from .montesquieu import OLL_BOOK_RE as OLL_BOOK_RE
 from .montesquieu import OLL_CHAPTER_RE as OLL_CHAPTER_RE
 from .montesquieu import OLL_EDITIONS as OLL_EDITIONS
 from .montesquieu import _parse_montesquieu as _parse_montesquieu
+from .profiles.clifford import CLIFFORD_RUN_INS as CLIFFORD_RUN_INS
+from .profiles.clifford import CLIFFORD_WORKS as CLIFFORD_WORKS
 from .profiles.critique import is_run_in as is_run_in
 from .profiles.critique import set_critique_section as set_critique_section
 from .profiles.grimke import GRIMKE_LETTER_RE as GRIMKE_LETTER_RE

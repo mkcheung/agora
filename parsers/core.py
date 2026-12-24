@@ -14,7 +14,6 @@ from .common import (
     BURKE_OTHER_SPEAKERS,
     BURKE_WORKS,
     CLARKSON_SKIP_LINES,
-    CLIFFORD_RUN_INS,
     DOUGLASS_DATELINES,
     DOUGLASS_EXCLUDED_NOTES,
     DOUGLASS_OCCASION_TAILS,
@@ -457,8 +456,6 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
                     and upper.startswith(BURKE_OTHER_SPEAKERS)):
                 exclude('editor/other speaker', href, position, raw)
                 continue
-            if profile == 'clifford' and (run_in := next((t for t in CLIFFORD_RUN_INS if raw.startswith(t + '.—')), None)):
-                state['part'] = run_in  # the paragraph keeps its printed run-in title
             # shared: NEW_PROFILES
             section = None if new else SECTION_RE.match(raw)
             if (hook := hooks.section_line) is not None and hook(run, kind, element, raw, upper, href, position, last_doc):

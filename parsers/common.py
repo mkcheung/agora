@@ -284,19 +284,6 @@ WALKER_ARTICLE_TITLES = {
 }
 # Walker closes with his own hymn, then two hymns he quotes ("—Common Prayer Book.", "Wesley's Collection.").
 WALKER_OWN_VERSE = "Oh! thou Alpha and Omega!"
-# G7. Clifford's volume (Humboldt Library No. 55, New York, 1884) reprints four essays; each is its
-# own work, as in Rousseau's volume. The publisher's catalogue, contents and advertisements are not selected.
-CLIFFORD_WORKS = {
-    "I. ON THE SCIENTIFIC BASIS OF MORALS.": ("scientific_basis_of_morals", "On the Scientific Basis of Morals"),
-    "II. RIGHT AND WRONG:": ("right_and_wrong", "Right and Wrong: The Scientific Ground of Their Distinction"),
-    "III. THE ETHICS OF BELIEF.": ("ethics_of_belief", "The Ethics of Belief"),
-    "IV. THE ETHICS OF RELIGION.": ("ethics_of_religion", "The Ethics of Religion"),
-}
-# Clifford's section titles run into the first paragraph of their section ("The Tribal Self.—A ...").
-# The three numbered ones are the parts of The Ethics of Belief.
-CLIFFORD_RUN_INS = ("The Tribal Self", "Approbation and Conscience", "Right and Responsibility",
-                    "The Categorical Imperative", "Ethics are based on Uniformity", "The Final Standard",
-                    "I. The Duty of Inquiry", "II. The Weight of Authority", "III. The Limits of Inference")
 # G7. James's collection (Longmans, 1912 impression of the 1897 book): the Preface and each of the
 # ten essays is its own work. The Preface keeps the collection's title (None).
 JAMES_WORKS = {

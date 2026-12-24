@@ -11,7 +11,6 @@ from .common import (
     CHAPTER_RE,
     CLARKSON_CHAPTER_RE,
     CLARKSON_PARTS,
-    CLIFFORD_WORKS,
     DOUGLASS_APPENDIX,
     DOUGLASS_OWN_VERSE,
     DOUGLASS_PARTS,
@@ -489,19 +488,6 @@ def profile_heading(profile, element, state, context, text):
             pass  # captions inside the essay and Appendix G and H, not divisions
         else:
             raise ValueError(f'Unrecognised Fuller heading: {text}')
-    elif profile == 'clifford':
-        if upper in CLIFFORD_WORKS:
-            division()
-            work_key, work_title = CLIFFORD_WORKS[upper]
-            state.update(work=work_title, work_id=state['source_id'] + ':' + work_key)
-        elif not context['active']:
-            return  # the title pages and the publisher's catalogue
-        elif upper.startswith('THE SCIENTIFIC GROUND OF THEIR DISTINCTION'):
-            pass  # Right and Wrong's subtitle
-        elif upper == 'CONTENTS.':
-            context['active'] = False  # the contents, advertisements and colophon follow the essays
-        else:
-            raise ValueError(f'Unrecognised Clifford heading: {text}')
     elif profile == 'james':
         context.setdefault('collection', state['work'])
         title = re.sub(r'\[\d+\]', '', upper).strip().rstrip('.')
