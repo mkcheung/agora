@@ -704,34 +704,6 @@ def profile_heading(profile, element, state, context, text):
             context['skip_reason'] = None
         else:
             raise ValueError(f'Unrecognised James heading: {text}')
-    elif profile == 'smith':
-        if upper == 'INTRODUCTION AND PLAN OF THE WORK.':
-            state['heading'] = 'Introduction and Plan of the Work'
-            context['active'] = True
-        elif not context['active']:
-            return
-        elif match := re.match(r'^BOOK\s+([IVX]+)\.', upper):
-            clear('chapter', 'chapter_title', 'heading')
-            state['book'] = 'Book ' + match[1]
-        elif chapter and element.name == 'h2':
-            clear('heading')
-            set_chapter(state, chapter)
-        elif match := re.match(r'^PART[.\s]+([IVX]+)\b', upper):
-            if 'chapter' not in state:
-                raise ValueError('Smith PART outside chapter')
-            state['heading'] = 'Part ' + match[1]
-        elif upper == 'INTRODUCTION.':
-            clear('chapter', 'chapter_title')
-            state['heading'] = 'Introduction'
-        elif upper == 'APPENDIX TO BOOK IV':
-            clear('chapter', 'chapter_title')
-            state['heading'] = 'Appendix'
-        elif upper in {'CONCLUSION.', 'CONCLUSION OF THE CHAPTER.'}:
-            state['heading'] = 'Conclusion'
-        elif upper.startswith(('CONCLUSION OF THE DIGRESSION', 'APPENDIX TO ARTICLES')):
-            pass
-        else:
-            raise ValueError(f'Unrecognised Smith heading: {text}')
     elif profile == 'wollstonecraft':
         if upper == 'TO' and element.name == 'h4':
             state['heading'] = 'Dedication'
