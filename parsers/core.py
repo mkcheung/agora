@@ -41,9 +41,6 @@ from .common import (
     PAINE_PRE_HEADINGS,
     PROFILES,
     SECTION_RE,
-    SPINOZA_BARE_MARKERS,
-    SPINOZA_MARKER_RE,
-    SPINOZA_NOTE_RE,
     TITLE_OVERRIDES,
     VOICE_PREFIXES,
     WALKER_ARTICLE_TITLES,
@@ -495,16 +492,6 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
             if profile == 'paine' and PAINE_EDITOR_TAIL_RE.search(raw) and '[' not in raw:
                 exclude('editor note', href, position, raw)  # the tail of a note opened earlier
                 continue
-            if profile == 'spinoza' and context.get('endnotes'):
-                if number := SPINOZA_NOTE_RE.match(raw):
-                    owner = spinoza_markers.get(int(number[1]))  # None leaves the note unresolved: loud
-                    notes.append((element, href, position, owner))
-                    run.spinoza_last_note_owner = owner
-                elif re.match(r'^\((?:\d+:)?\d+\)', raw) and run.spinoza_last_note_owner is not None:
-                    notes.append((element, href, position, run.spinoza_last_note_owner))  # a note's next paragraph
-                else:
-                    exclude('endnote area label', href, position, raw)
-                continue
             if profile == 'hume' and source_id == 'pg4320' and (run.hume_note_open or HUME_NOTE_OPEN.match(raw)):
                 notes.append((element, href, position, last_doc))
                 run.hume_note_open = not raw.rstrip().endswith((']', '].'))
@@ -565,12 +552,6 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
                     if key in federalist_markers:
                         raise ValueError(f'Duplicate Federalist note marker: {key}')
                     federalist_markers[key] = doc
-            if profile == 'spinoza':
-                for marker in SPINOZA_MARKER_RE.findall(raw):
-                    spinoza_markers.setdefault(int(marker), doc)
-                for marker, number in SPINOZA_BARE_MARKERS.items():
-                    if marker in raw:
-                        spinoza_markers.setdefault(number, doc)
             register(element, href, doc)
             for pending, pending_href, *_ in pending_headings + run_ins:
                 register(pending, pending_href, doc)

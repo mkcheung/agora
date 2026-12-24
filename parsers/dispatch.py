@@ -39,11 +39,6 @@ from .common import (
     QUOTED_VERSE_PROFILES,
     ROUSSEAU_PASS,
     ROUSSEAU_WORKS,
-    SPINOZA_BARE_MARKERS,
-    SPINOZA_MARKER_RE,
-    SPINOZA_NOTE_RE,
-    SPINOZA_NUMBER_RE,
-    SPINOZA_SECTION_RE,
     WALKER_OWN_VERSE,
     WOLLSTONECRAFT_NOTE_RE,
     double_quoted_share,
@@ -120,13 +115,6 @@ def new_text(element, profile):
         text = text.replace('*', '').replace('>From', 'From')
     if profile == 'hume':
         text = re.sub(r'^Footnote\s+\d+:\s*(?:\(return\))?\s*', '', text)
-    if profile == 'spinoza':
-        text = SPINOZA_NOTE_RE.sub('', text, count=1)
-        for marker in SPINOZA_BARE_MARKERS:
-            text = text.replace(marker, marker.split('(')[0].rstrip())
-        text = text.replace(', [Endnore 6],', ',')  # a misspelt, misplaced copy of note 6's marker
-        text = SPINOZA_SECTION_RE.sub('', SPINOZA_MARKER_RE.sub('', text))
-        text = SPINOZA_NUMBER_RE.sub('', text).strip()
     if profile == 'voltaire':
         text = text.replace('\u00ad', '')
     if profile == 'paine':
@@ -397,22 +385,6 @@ def profile_heading(profile, element, state, context, text):
     chapter = CHAPTER_RE.match(text)
     if (hook := hooks.heading) is not None:
         hook(element, state, context, text, upper, chapter, clear, division)
-    elif profile == 'spinoza':
-        match = re.match(r'^(?:\[\d+:\d+\]\s*)?CHAPTER\s+([IVXL]+)\b\.?\s*(?:-\s*)?(.*?)\.?$', text, re.IGNORECASE)
-        if upper.startswith('PREFACE'):
-            division()
-            state['heading'] = 'Preface'
-        elif match:
-            division()
-            state['chapter'] = roman_to_int(match[1])
-            if match[2]:
-                state['chapter_title'] = match[2]
-        elif upper.startswith("AUTHOR'S ENDNOTES"):
-            context['endnotes'] = True  # the paragraphs that follow are notes, not prose
-        elif not context['active']:
-            return
-        else:
-            raise ValueError(f'Unrecognised Spinoza heading: {text}')
     elif profile == 'rousseau':
         if upper in ROUSSEAU_WORKS:
             division()

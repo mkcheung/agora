@@ -9,6 +9,7 @@ from . import (
     groundwork,
     milton,
     smith,
+    spinoza,
     taylor_mill,
     thoreau,
 )
@@ -25,7 +26,7 @@ REGISTRY = {
     "critique": Profile("critique", before_section=critique.before_section, heading=critique.heading),
     "groundwork": Profile("groundwork", before_foot_notes=groundwork.before_foot_notes, heading=groundwork.heading, text_after=groundwork.text_after),
     "hume": Profile("hume"),
-    "spinoza": Profile("spinoza"),
+    "spinoza": Profile("spinoza", before_section=spinoza.before_section, after_doc=spinoza.after_doc, heading=spinoza.heading, text_after=spinoza.text_after),
     "rousseau": Profile("rousseau"),
     "voltaire": Profile("voltaire"),
     "paine": Profile("paine"),

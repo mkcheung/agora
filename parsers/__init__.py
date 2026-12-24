@@ -98,11 +98,6 @@ from .common import QUOTED_VERSE_PROFILES as QUOTED_VERSE_PROFILES
 from .common import ROUSSEAU_PASS as ROUSSEAU_PASS
 from .common import ROUSSEAU_WORKS as ROUSSEAU_WORKS
 from .common import SECTION_RE as SECTION_RE
-from .common import SPINOZA_BARE_MARKERS as SPINOZA_BARE_MARKERS
-from .common import SPINOZA_MARKER_RE as SPINOZA_MARKER_RE
-from .common import SPINOZA_NOTE_RE as SPINOZA_NOTE_RE
-from .common import SPINOZA_NUMBER_RE as SPINOZA_NUMBER_RE
-from .common import SPINOZA_SECTION_RE as SPINOZA_SECTION_RE
 from .common import TITLE_OVERRIDES as TITLE_OVERRIDES
 from .common import VOICE_PREFIXES as VOICE_PREFIXES
 from .common import WALKER_ARTICLE_TITLES as WALKER_ARTICLE_TITLES
@@ -147,6 +142,11 @@ from .montesquieu import _parse_montesquieu as _parse_montesquieu
 from .profiles.critique import is_run_in as is_run_in
 from .profiles.critique import set_critique_section as set_critique_section
 from .profiles.grimke import GRIMKE_LETTER_RE as GRIMKE_LETTER_RE
+from .profiles.spinoza import SPINOZA_BARE_MARKERS as SPINOZA_BARE_MARKERS
+from .profiles.spinoza import SPINOZA_MARKER_RE as SPINOZA_MARKER_RE
+from .profiles.spinoza import SPINOZA_NOTE_RE as SPINOZA_NOTE_RE
+from .profiles.spinoza import SPINOZA_NUMBER_RE as SPINOZA_NUMBER_RE
+from .profiles.spinoza import SPINOZA_SECTION_RE as SPINOZA_SECTION_RE
 from .text import NAV_LINK_PREFIXES as NAV_LINK_PREFIXES
 from .text import NOISE_SELECTOR as NOISE_SELECTOR
 from .text import NOTE_LINK_PREFIXES as NOTE_LINK_PREFIXES

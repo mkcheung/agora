@@ -284,14 +284,6 @@ WALKER_ARTICLE_TITLES = {
 }
 # Walker closes with his own hymn, then two hymns he quotes ("—Common Prayer Book.", "Wesley's Collection.").
 WALKER_OWN_VERSE = "Oh! thou Alpha and Omega!"
-# Volunteer sentence numbers "(12)" / "(16:31)" open a sentence; Elwes' own "(1)," enumerations do not.
-SPINOZA_NUMBER_RE = re.compile(r"(?<!\w)\((?:\d+:)?\d+\)\s*(?=[A-Z0-9\"“‘'(\[])")
-SPINOZA_MARKER_RE = re.compile(r"\s*\[Endnote (\d+)\]")
-SPINOZA_NOTE_RE = re.compile(r"^\[?Endnote (\d+)\]?\.?\s*")  # "[Endnote 32]" has no period
-# Three endnotes are marked in the body only by a bare "(N)"; found by hand in pg989/pg990.
-SPINOZA_BARE_MARKERS = {"constancy(3)": 3, "self-evident (6)": 6, "writings (17)": 17}
-# Volunteer section markers "[16:1]" (pg992) are not Spinoza's text either.
-SPINOZA_SECTION_RE = re.compile(r"\s*\[\d+:\w+\]")
 # Conway's 1896 notes sit inline in square brackets, signed "—Editor." (Paine's own are signed
 # "—Author." and stay); the redactor also left one bracketed remark.
 PAINE_EDITOR_NOTE_RE = re.compile(r"\s*\[(?:Here Mr\. Paine includes[^\[\]]*|[^\[\]]*—\s*Editor\.(?:\s*\(Conway\))?)\]")
