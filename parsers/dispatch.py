@@ -29,7 +29,6 @@ from .common import (
     FULLER_WOMAN,
     G8_PROFILES,
     G9_PROFILES,
-    GRIMKE_LETTER_RE,
     HUME_NOTE_OPEN,
     JAMES_UNSELECTED,
     JAMES_WORKS,
@@ -109,8 +108,6 @@ def new_text(element, profile):
         return block_text(element)
     if (hook := hooks.text_inline) is not None and (whole := hook(element, profile)) is not PASS:
         return whole
-    if profile == 'grimke' and 'poetry' in element.get('class', []):
-        return inline_text(element, preserve_lines=True)
     if profile == 'fuller':
         return FULLER_EDITOR_NOTE_RE.sub('', inline_text(element))
     text = inline_text(element, preserve_lines=is_wollstonecraft_verse(profile, element))
@@ -616,22 +613,6 @@ def profile_heading(profile, element, state, context, text):
             pass  # Clarkson's notes follow; each resolves to its paragraph by link
         else:
             raise ValueError(f'Unrecognised Clarkson heading: {text}')
-    elif profile == 'grimke':
-        # Fifteen letters to Mary S. Parker; each heading is "LETTER N. TITLE." and a dateline follows.
-        if match := GRIMKE_LETTER_RE.match(text):
-            division('Letter ' + match[1])
-            state['division_title'] = match[2]
-            context['await_dateline'] = True
-        elif not context['active']:
-            return  # the title page and the "LETTERS." heading
-        elif upper in {'DUTIES OF WOMEN.', 'CONCLUSION.'}:
-            state['heading'] = 'Duties of Women' if upper.startswith('DUTIES') else 'Conclusion'  # in Letter XV
-        elif upper == 'FOOTNOTES:':
-            pass  # her notes follow as div.footnote blocks and resolve by link
-        elif upper.startswith('TRANSCRIBER'):
-            context['active'] = False
-        else:
-            raise ValueError(f'Unrecognised Grimke heading: {text}')
     elif profile == 'fuller':
         def work(key, title):
             division()
@@ -794,10 +775,6 @@ def block_voice(profile: str, element: Tag, state: dict, text: str, context: dic
         box = element.find_parent(class_='blockquot')
         if box is not None and any(marker in inline_text(box) for marker in EQUIANO_OTHER_HANDS):
             return 'document'
-    if profile == "grimke":  # block quotations, and verse wholly inside her single quotation marks
-        if (element.find_parent(class_="blockquot") is not None
-                or "poetry" in element.get("class", []) and text.startswith("‘")):
-            return 'quotation'
     if text.lstrip().startswith(QUOTED_OPENINGS.get(profile, ())):
         return 'quotation'
     if (hook := hooks.voice_late) is not None and (voice := hook(profile, element, state, text, context)) is not PASS:

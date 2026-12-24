@@ -81,7 +81,6 @@ from .common import G9_OUTSIDE_SCOPE as G9_OUTSIDE_SCOPE
 from .common import G9_PROFILES as G9_PROFILES
 from .common import G9_TITLES as G9_TITLES
 from .common import G9_WORKS as G9_WORKS
-from .common import GRIMKE_LETTER_RE as GRIMKE_LETTER_RE
 from .common import HUME_NOTE_OPEN as HUME_NOTE_OPEN
 from .common import JAMES_UNSELECTED as JAMES_UNSELECTED
 from .common import JAMES_WORKS as JAMES_WORKS
@@ -147,6 +146,7 @@ from .montesquieu import OLL_EDITIONS as OLL_EDITIONS
 from .montesquieu import _parse_montesquieu as _parse_montesquieu
 from .profiles.critique import is_run_in as is_run_in
 from .profiles.critique import set_critique_section as set_critique_section
+from .profiles.grimke import GRIMKE_LETTER_RE as GRIMKE_LETTER_RE
 from .text import NAV_LINK_PREFIXES as NAV_LINK_PREFIXES
 from .text import NOISE_SELECTOR as NOISE_SELECTOR
 from .text import NOTE_LINK_PREFIXES as NOTE_LINK_PREFIXES

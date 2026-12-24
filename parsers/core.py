@@ -415,15 +415,6 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
                 if raw == 'PART II.':
                     exclude('structural heading (quoted hymn)', href, position, raw)
                     continue
-            if profile == 'grimke' and kind == 'body' and element.find_parent(class_='blockquot') is None:
-                classes = set(element.get('class', []))
-                if context.pop('await_dateline', False) and 'right' in classes:
-                    state['dateline'] = raw  # where and when the letter was written; metadata only
-                    exclude('dateline', href, position, raw)
-                    continue
-                if 'center' in classes and raw.startswith('Thine') or 'right' in classes and raw.startswith('Sarah M. Grimk'):
-                    exclude('letter closing/signature', href, position, raw)
-                    continue
             if profile == 'fuller':
                 if kind == 'title':
                     if state['work_id'].endswith(FULLER_WOMAN[0]) and 'heading' not in state and element.find('pre'):

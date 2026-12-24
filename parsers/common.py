@@ -143,7 +143,6 @@ FORD_AUTHORIAL_NOTES = {"pg31891": {"note_5", "note_12", "note_45", "note_49", "
 FORD_NOTE_49_ED_RE = re.compile(r"\s*\(This note is by the Landholder[^()]*—Ed\.\)")
 
 
-GRIMKE_LETTER_RE = re.compile(r"^LETTER\s+([IVXL]+)\.\s*(.*?)\.?$")
 # The 1855 volume: Fuller's own preface and essay (with its Appendix A-H) form the first work. Of
 # Part II's Tribune papers, five on woman's condition form the second; the rest, Part III's letters,
 # the editor's preface and Greeley's introduction are not selected.
