@@ -53,9 +53,7 @@ from .common import (
     g9_body,
     g9_note,
     gutenberg_id,
-    is_run_in,
     is_wollstonecraft_verse,
-    set_critique_section,
 )
 from .dispatch import (
     attribution_locator_note,
@@ -520,13 +518,6 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
                 notes.append((element, href, position, last_doc))
                 run.hume_note_open = not raw.rstrip().endswith((']', '].'))
                 continue
-            if profile == 'critique' and element.name == 'p':
-                if section_mark := re.fullmatch(r'§\s*(\d+)\.?', raw):
-                    set_critique_section(state, int(section_mark[1]))
-                    continue
-                if is_run_in(element, raw):
-                    run_ins.append((element, href, position))
-                    continue
             if profile == 'hume' and (number := element.select_one('.mnum')):
                 if not (digits := re.search(r'\d+', number.get_text())):
                     raise ValueError(f'Hume section marker without a number at {href}:{position}: {raw[:60]}')

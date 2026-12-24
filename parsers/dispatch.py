@@ -55,7 +55,6 @@ from .common import (
     g9_text,
     is_wollstonecraft_verse,
     set_chapter,
-    set_critique_section,
 )
 from .profiles import hooks_for
 from .profiles.base import PASS
@@ -746,58 +745,6 @@ def profile_heading(profile, element, state, context, text):
             state['part'] = 'Part ' + match[1]
         else:
             raise ValueError(f'Unrecognised Hume heading: {text}')
-    elif profile == 'critique':
-        section = re.search(r'§\s*([IVX]+|\d+)\b', text)
-        if match := re.match(r'^PREFACE TO THE (FIRST|SECOND) EDITION', upper):
-            division('Preface to the ' + match[1].title() + ' Edition')
-        elif not context['active']:
-            return
-        elif upper == 'INTRODUCTION' and element.name == 'h2':
-            division('Introduction')
-        elif re.match(r'^(I|II)\. TRANSCENDENTAL DOCTRINE OF (ELEMENTS|METHOD)', upper):
-            # The Doctrine of Elements has no label of its own; its Parts name the division.
-            division('Doctrine of Method' if 'METHOD' in upper else None)
-        elif re.match(r'^(FIRST|SECOND) PART', upper):
-            division('Transcendental Aesthetic' if 'ÆSTHETIC' in upper else 'Transcendental Logic')
-        elif re.match(r'^(FIRST|SECOND) DIVISION', upper):
-            division('Transcendental Analytic' if upper.startswith('FIRST') else 'Transcendental Dialectic')
-        elif match := re.search(r'\bBOOK\s+([IVX]+)\b', upper):
-            clear('chapter', 'chapter_title', 'heading', 'section')
-            state['book'] = 'Book ' + match[1]
-            context['base'] = None
-        elif chapter:
-            clear('heading', 'section')
-            set_chapter(state, chapter)
-            context['base'] = None
-        elif upper.startswith('APPENDIX'):
-            clear('book', 'chapter', 'chapter_title', 'section')
-            state['heading'] = context['base'] = 'Appendix'
-        elif match := re.match(r'^SECTION\s+([IVX]+)\b', upper):
-            clear('section')
-            state['heading'] = context['base'] = 'Section ' + match[1]
-        elif re.match(r'^(TRANSCENDENTAL DIALECTIC\W+)?INTRODUCTION\b', upper):
-            clear('section')
-            state['heading'] = context['base'] = 'Introduction'
-        elif section:
-            pass
-        elif match := re.match(r'^([IVX]+)\.\s+(.*)', text):
-            clear('section')
-            base = context.get('base')
-            if base == 'Introduction':
-                state['heading'] = 'Introduction, Section ' + match[1]
-            elif base and base.startswith('Section ') and match[2].startswith('Solution'):
-                state['heading'] = base + ', Solution ' + match[1]
-            elif state.get('division') == 'Introduction':
-                state['heading'] = 'Section ' + match[1]
-            else:
-                raise ValueError(f'Numbered Critique heading without parent: {text}')
-        elif upper == 'TRANSCENDENTAL DOCTRINE OF THE FACULTY OF JUDGEMENT OR, ANALYTIC OF PRINCIPLES':
-            clear('heading', 'section')
-            context['base'] = None
-        else:
-            raise ValueError(f'Unrecognised Critique heading: {text}')
-        if section:
-            set_critique_section(state, roman_to_int(section[1]))
 
 
 def selected_text(element, profile):

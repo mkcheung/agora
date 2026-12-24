@@ -561,13 +561,6 @@ def set_chapter(state, match):
         state['chapter_title'] = match[2]
 
 
-def set_critique_section(state, number):
-    """A § number replaces a 'Section N' heading as the finer locator."""
-    state['section'] = number
-    if state.get('heading', '').startswith('Section '):
-        state.pop('heading')
-
-
 def ford_prepare(soup, context, profile):
     """Give the two Ford volumes the structure the parser reads, in place (cf. clarkson_prepare)."""
     if profile == 'ford_essays':
@@ -836,12 +829,6 @@ def g9_note(profile, element, source_id, references, href, raw):
     if text.startswith('The candid Reader will suppose Mr. Wilson'):
         return "editor note (1787 printer)"
     return 'keep'
-
-
-def is_run_in(element, raw):
-    classes = set(element.get('class', []))
-    return element.name == 'p' and not classes & {'poem', 'letter', 'noindent', 'footnote'} and (
-        'center' in classes or raw.isupper() and len(raw.split()) <= 12)
 
 
 def fuller_quotation(element: Tag, text: str, context: dict) -> bool:
