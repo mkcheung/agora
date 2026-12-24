@@ -284,38 +284,6 @@ WALKER_ARTICLE_TITLES = {
 }
 # Walker closes with his own hymn, then two hymns he quotes ("—Common Prayer Book.", "Wesley's Collection.").
 WALKER_OWN_VERSE = "Oh! thou Alpha and Omega!"
-# Volunteer sentence numbers "(12)" / "(16:31)" open a sentence; Elwes' own "(1)," enumerations do not.
-SPINOZA_NUMBER_RE = re.compile(r"(?<!\w)\((?:\d+:)?\d+\)\s*(?=[A-Z0-9\"“‘'(\[])")
-SPINOZA_MARKER_RE = re.compile(r"\s*\[Endnote (\d+)\]")
-SPINOZA_NOTE_RE = re.compile(r"^\[?Endnote (\d+)\]?\.?\s*")  # "[Endnote 32]" has no period
-# Three endnotes are marked in the body only by a bare "(N)"; found by hand in pg989/pg990.
-SPINOZA_BARE_MARKERS = {"constancy(3)": 3, "self-evident (6)": 6, "writings (17)": 17}
-# Volunteer section markers "[16:1]" (pg992) are not Spinoza's text either.
-SPINOZA_SECTION_RE = re.compile(r"\s*\[\d+:\w+\]")
-# Conway's 1896 notes sit inline in square brackets, signed "—Editor." (Paine's own are signed
-# "—Author." and stay); the redactor also left one bracketed remark.
-PAINE_EDITOR_NOTE_RE = re.compile(r"\s*\[(?:Here Mr\. Paine includes[^\[\]]*|[^\[\]]*—\s*Editor\.(?:\s*\(Conway\))?)\]")
-PAINE_EDITOR_TAIL_RE = re.compile(r"—\s*Editor\.(?:\s*\(Conway\))?\]$")
-# Rights of Man prints these section titles as <pre> blocks rather than headings.
-PAINE_PRE_HEADINGS = {"DECLARATION OF THE RIGHTS OF MAN AND OF CITIZENS BY THE NATIONAL ASSEMBLY OF FRANCE":
-                          "Declaration of the Rights of Man and of Citizens",  # quoted by Paine, not his words
-                      "MISCELLANEOUS CHAPTER": "Miscellaneous Chapter", "CONCLUSION": "Conclusion",
-                      "TO M. DE LA FAYETTE": "Dedication to M. de la Fayette"}
-PAINE_END_LINES = {"END OF PART I.", "-END OF PART II.-", "END OF PART II"}
-ROUSSEAU_WORKS = {
-    "THE SOCIAL CONTRACT": ("social_contract", "The Social Contract"),
-    "HAS THE RESTORATION OF THE ARTS AND SCIENCES HAD A PURIFYING EFFECT UPON MORALS?":
-        ("arts_and_sciences", "A Discourse on the Arts and Sciences"),
-    "WHAT IS THE ORIGIN OF INEQUALITY AMONG MEN, AND IS IT AUTHORISED BY NATURAL LAW?":
-        ("inequality", "A Discourse on the Origin of Inequality"),
-    "A DISCOURSE ON POLITICAL ECONOMY": ("political_economy", "A Discourse on Political Economy"),
-}
-# Headings that are subtitles, epigraphs or imprint lines inside Rousseau's works.
-ROUSSEAU_PASS = {"OR", "PRINCIPLES OF POLITICAL", "RIGHT", "FŒDERIS ÆQUAS", "DICAMUS LEGES. (VERGIL, ÆNEID XI.)",
-                 "WHICH WON THE PRIZE AT THE ACADEMY OF DIJON IN 1750, ON THIS QUESTION PROPOSED BY THE ACADEMY:",
-                 "BARBARAS HIS EGO SUM, QUI NON INTELLIGOR ILLIS.—OVID.", "DECIPIMUR SPECIE RECTI.—HORACE.",
-                 "ON A SUBJECT PROPOSED BY THE ACADEMY OF DIJON:", "TO THE", "REPUBLIC OF GENEVA",
-                 "ON THE ORIGIN AND FOUNDATION OF THE INEQUALITY OF MANKIND"}
 # G7. Clifford's volume (Humboldt Library No. 55, New York, 1884) reprints four essays; each is its
 # own work, as in Rousseau's volume. The publisher's catalogue, contents and advertisements are not selected.
 CLIFFORD_WORKS = {
@@ -352,10 +320,6 @@ ESSAY_VOLUMES = {"pg10615": "Volume 1", "pg10616": "Volume 2"}
 # pg5669 endnotes read "N () [ text ]" once the return link is stripped; a note may
 # run over several p.foot paragraphs, and only the last one closes the bracket.
 MILL_ENDNOTE_OPEN = re.compile(r"^\d+\s*\(\)\s*\[\s*")
-# pg4320 prints Hume's longer notes as standalone blocks between paragraphs, usually
-# <pre>[Footnote: ...]</pre>, once as a <p>[FOOTNOTE: ...] and once misspelled
-# "[Footenote:". One note runs on through two <p>s and closes with "]".
-HUME_NOTE_OPEN = re.compile(r"^\[\s*Foot(?:e)?note\b[^:]*:\s*", re.IGNORECASE)
 BURKE_WORKS = {
     "NABOB_OF_ARCOTS_PRIVATE_DEBTS": "Speech on the Nabob of Arcot's Debts",
     "SUBSTANCE_OF_THE_SPEECH": "Substance of Speech on the Army Estimates",
@@ -413,7 +377,6 @@ DOUGLASS_DATELINES = {"ROCHESTER, N. Y. July 2, 1855."}
 DOUGLASS_SIGNATURES = {"FREDERICK DOUGLASS", "FREDERICK DOUGLASS."}
 WOLLSTONECRAFT_VERSE = {"id00116", "id00119", "id00142", "id00177", "id00255",
                         "id00267", "id00391", "id00519", "id00814", "id00531"}
-WOLLSTONECRAFT_NOTE_RE = re.compile(r"^\(\*?Footnote\.\s*")
 # G7. Clarkson's chapter headings are bare "CHAP. I."; his Contents prints each chapter's argument.
 CLARKSON_PARTS = {"PART I.": ("Part I", "The History of Slavery"),
                   "PART II.": ("Part II", "The African Commerce, or Slave Trade"),

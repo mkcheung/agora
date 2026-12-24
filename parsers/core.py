@@ -33,21 +33,13 @@ from .common import (
     G9_EXPECTED_PAIRS,
     G9_PROFILES,
     G9_TITLES,
-    HUME_NOTE_OPEN,
     LEGACY_PROFILES,
     NEW_PROFILES,
-    PAINE_EDITOR_TAIL_RE,
-    PAINE_END_LINES,
-    PAINE_PRE_HEADINGS,
     PROFILES,
     SECTION_RE,
-    SPINOZA_BARE_MARKERS,
-    SPINOZA_MARKER_RE,
-    SPINOZA_NOTE_RE,
     TITLE_OVERRIDES,
     VOICE_PREFIXES,
     WALKER_ARTICLE_TITLES,
-    WOLLSTONECRAFT_NOTE_RE,
     clarkson_prepare,
     ford_prepare,
     g9_body,
@@ -265,18 +257,6 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
                 continue
             if (hook := hooks.text_line) is not None and hook(run, kind, element, raw, upper, href, position, last_doc):
                 continue
-            if kind == "text" and context['active'] and profile == 'tms':
-                if upper in {'THE END.', 'THE END'}:
-                    context['active'] = False
-                exclude('unmarked line (structure note or verse fragment)', href, position, raw)
-                continue
-            if kind == "text" and profile == 'voltaire' and element.find_parent(class_='caption') is not None:
-                exclude('illustration caption', href, position, raw)
-                continue
-            if kind == "text" and profile == 'voltaire' and element.find_parent(class_='transnote') is not None:
-                context['active'] = False  # the transcriber's notes close the volume
-                exclude('transcriber note', href, position, raw)
-                continue
             if kind == "text" and profile == 'equiano' and raw in EQUIANO_LINES:
                 if raw in EQUIANO_PAUSES:
                     context['active'] = False
@@ -313,18 +293,6 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
                 hooks.heading_block(run, kind, element, raw, upper, href, position, last_doc)
                 continue
             if (hook := hooks.after_heading) is not None and hook(run, kind, element, raw, upper, href, position, last_doc):
-                continue
-            if profile == 'paine' and element.name == 'pre' and upper in PAINE_PRE_HEADINGS:
-                reset('chapter', 'chapter_title', 'part')
-                state['part'] = PAINE_PRE_HEADINGS[upper]
-                context['active'] = True  # the Lafayette dedication follows an unselected preface
-                exclude('structural heading', href, position, raw)
-                continue
-            if profile == 'paine' and context['active'] and upper in PAINE_END_LINES:
-                exclude('end marker', href, position, raw)
-                continue
-            if profile == 'paine' and context['active'] and upper in {'THOMAS PAINE', 'THOMAS PAINE.'}:
-                exclude('author signature', href, position, raw)
                 continue
             if profile == 'clarkson' and context['active'] and upper in CLARKSON_SKIP_LINES:
                 exclude(CLARKSON_SKIP_LINES[upper], href, position, raw)
@@ -446,13 +414,6 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
                 continue
             if (hook := hooks.before_foot_notes) is not None and hook(run, kind, element, raw, upper, href, position, last_doc):
                 continue
-            if profile == 'wollstonecraft':
-                if raw == 'M. W.' or not raw.replace('*', '').strip():
-                    exclude('signature/asterisk rule', href, position, raw)
-                    continue
-                if WOLLSTONECRAFT_NOTE_RE.match(raw):
-                    notes.append((element, href, position, last_doc))
-                    continue
             # shared: mill, paine
             if profile in ('mill', 'paine') and 'foot' in element.get('class', []):
                 notes.append((element, href, position, last_doc))
@@ -492,27 +453,6 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
                         exclude('quoted legal documents (Thomas and Hugh Auld)', href, position, raw)
                         continue
                     raise ValueError(f'Unexpected paragraph among Douglass notes: {href}:{position}')
-            if profile == 'paine' and PAINE_EDITOR_TAIL_RE.search(raw) and '[' not in raw:
-                exclude('editor note', href, position, raw)  # the tail of a note opened earlier
-                continue
-            if profile == 'spinoza' and context.get('endnotes'):
-                if number := SPINOZA_NOTE_RE.match(raw):
-                    owner = spinoza_markers.get(int(number[1]))  # None leaves the note unresolved: loud
-                    notes.append((element, href, position, owner))
-                    run.spinoza_last_note_owner = owner
-                elif re.match(r'^\((?:\d+:)?\d+\)', raw) and run.spinoza_last_note_owner is not None:
-                    notes.append((element, href, position, run.spinoza_last_note_owner))  # a note's next paragraph
-                else:
-                    exclude('endnote area label', href, position, raw)
-                continue
-            if profile == 'hume' and source_id == 'pg4320' and (run.hume_note_open or HUME_NOTE_OPEN.match(raw)):
-                notes.append((element, href, position, last_doc))
-                run.hume_note_open = not raw.rstrip().endswith((']', '].'))
-                continue
-            if profile == 'hume' and (number := element.select_one('.mnum')):
-                if not (digits := re.search(r'\d+', number.get_text())):
-                    raise ValueError(f'Hume section marker without a number at {href}:{position}: {raw[:60]}')
-                state['section'] = int(digits[0])
             if (profile == 'burke' and state['work'] == BURKE_WORKS['SUBSTANCE_OF_THE_SPEECH']
                     and upper.startswith(BURKE_OTHER_SPEAKERS)):
                 exclude('editor/other speaker', href, position, raw)
@@ -565,12 +505,6 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
                     if key in federalist_markers:
                         raise ValueError(f'Duplicate Federalist note marker: {key}')
                     federalist_markers[key] = doc
-            if profile == 'spinoza':
-                for marker in SPINOZA_MARKER_RE.findall(raw):
-                    spinoza_markers.setdefault(int(marker), doc)
-                for marker, number in SPINOZA_BARE_MARKERS.items():
-                    if marker in raw:
-                        spinoza_markers.setdefault(number, doc)
             register(element, href, doc)
             for pending, pending_href, *_ in pending_headings + run_ins:
                 register(pending, pending_href, doc)
@@ -599,8 +533,6 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
                 owner = preceding
             if (hook := hooks.note_fallback_owner) is not None:
                 owner = hook(run, element, owner, preceding)
-            if owner is None and profile == 'hume' and source_id == 'pg4320':
-                owner = preceding
             # shared: mill, paine
             if (owner is None and profile in ('mill', 'paine') and 'foot' in element.get('class', [])
                     and element.find('a', href=True) is None):

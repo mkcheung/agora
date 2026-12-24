@@ -29,23 +29,13 @@ from .common import (
     FULLER_WOMAN,
     G8_PROFILES,
     G9_PROFILES,
-    HUME_NOTE_OPEN,
     JAMES_UNSELECTED,
     JAMES_WORKS,
     MILL_ENDNOTE_OPEN,
     NEW_PROFILES,
-    PAINE_EDITOR_NOTE_RE,
     QUOTED_OPENINGS,
     QUOTED_VERSE_PROFILES,
-    ROUSSEAU_PASS,
-    ROUSSEAU_WORKS,
-    SPINOZA_BARE_MARKERS,
-    SPINOZA_MARKER_RE,
-    SPINOZA_NOTE_RE,
-    SPINOZA_NUMBER_RE,
-    SPINOZA_SECTION_RE,
     WALKER_OWN_VERSE,
-    WOLLSTONECRAFT_NOTE_RE,
     double_quoted_share,
     douglass_text,
     fuller_quotation,
@@ -63,7 +53,6 @@ from .text import (
     inline_text,
     is_verse,
     preserved_lines,
-    roman_label,
     roman_to_int,
 )
 from .works import ATTRIBUTION_KEYS, G8_TITLES, G9_ATTRIBUTION, LOCATOR_FORMATS, g8_work
@@ -113,24 +102,6 @@ def new_text(element, profile):
     text = inline_text(element, preserve_lines=is_wollstonecraft_verse(profile, element))
     if (hook := hooks.text_after) is not None:
         text = hook(element, profile, text)
-    if profile == 'wollstonecraft':
-        if WOLLSTONECRAFT_NOTE_RE.match(text):
-            # Drop the "(*Footnote." opener and only its matching closing parenthesis.
-            text = WOLLSTONECRAFT_NOTE_RE.sub('', text, count=1).removesuffix(')')
-        text = text.replace('*', '').replace('>From', 'From')
-    if profile == 'hume':
-        text = re.sub(r'^Footnote\s+\d+:\s*(?:\(return\))?\s*', '', text)
-    if profile == 'spinoza':
-        text = SPINOZA_NOTE_RE.sub('', text, count=1)
-        for marker in SPINOZA_BARE_MARKERS:
-            text = text.replace(marker, marker.split('(')[0].rstrip())
-        text = text.replace(', [Endnore 6],', ',')  # a misspelt, misplaced copy of note 6's marker
-        text = SPINOZA_SECTION_RE.sub('', SPINOZA_MARKER_RE.sub('', text))
-        text = SPINOZA_NUMBER_RE.sub('', text).strip()
-    if profile == 'voltaire':
-        text = text.replace('\u00ad', '')
-    if profile == 'paine':
-        text = PAINE_EDITOR_NOTE_RE.sub('', text).strip()
     if profile == 'federalist':
         text = FEDERALIST_MARKER_RE.sub('', text).strip()
     if profile == 'briggs':
@@ -391,136 +362,9 @@ def profile_heading(profile, element, state, context, text):
         return
     if (hook := hooks.heading_text) is not None:
         text, upper = hook(text, upper)
-    if profile == 'voltaire':
-        text = text.replace('\u00ad', '')
-        upper = text.upper()
     chapter = CHAPTER_RE.match(text)
     if (hook := hooks.heading) is not None:
         hook(element, state, context, text, upper, chapter, clear, division)
-    elif profile == 'spinoza':
-        match = re.match(r'^(?:\[\d+:\d+\]\s*)?CHAPTER\s+([IVXL]+)\b\.?\s*(?:-\s*)?(.*?)\.?$', text, re.IGNORECASE)
-        if upper.startswith('PREFACE'):
-            division()
-            state['heading'] = 'Preface'
-        elif match:
-            division()
-            state['chapter'] = roman_to_int(match[1])
-            if match[2]:
-                state['chapter_title'] = match[2]
-        elif upper.startswith("AUTHOR'S ENDNOTES"):
-            context['endnotes'] = True  # the paragraphs that follow are notes, not prose
-        elif not context['active']:
-            return
-        else:
-            raise ValueError(f'Unrecognised Spinoza heading: {text}')
-    elif profile == 'rousseau':
-        if upper in ROUSSEAU_WORKS:
-            division()
-            work_key, work_title = ROUSSEAU_WORKS[upper]
-            state.update(work=work_title, work_id=state['source_id'] + ':' + work_key)
-            context['active'] = work_key == 'political_economy'  # the others open with a heading
-        elif upper == 'A DISCOURSE':
-            context['active'] = False  # the work-naming subtitle follows
-        elif upper in {'FOREWORD', 'PREFACE', 'DEDICATION'} and state['work_id'] != state['source_id'] + ':main':
-            division()
-            state['heading'] = upper.title()
-        elif not context['active']:
-            return
-        elif upper in ROUSSEAU_PASS:
-            pass
-        elif match := re.match(r'^BOOK\s+([IVX]+)$', upper):
-            clear('chapter', 'chapter_title', 'heading')
-            state['book'] = 'Book ' + match[1]
-        elif chapter:
-            clear('heading', 'chapter_title')
-            set_chapter(state, chapter)
-            context['await_title'] = True
-        elif context.pop('await_title', False):
-            state['chapter_title'] = text
-        elif upper in {'THE FIRST PART', 'THE SECOND PART'}:
-            clear('heading')
-            state['part'] = 'Part I' if 'FIRST' in upper else 'Part II'
-        elif upper == 'APPENDIX':
-            clear('part')
-            state['heading'] = 'Appendix'
-        elif upper in {'MORAL EFFECTS OF THE ARTS AND SCIENCES', 'A DISSERTATION'}:
-            state['heading'] = 'Moral Effects of the Arts and Sciences' if upper.startswith('MORAL') else 'A Dissertation'
-        else:
-            raise ValueError(f'Unrecognised Rousseau heading: {text}')
-    elif profile == 'voltaire':
-        if upper == 'A TREATISE ON TOLERATION.':
-            division()
-        elif not context['active']:
-            return
-        elif chapter:
-            clear('heading')
-            set_chapter(state, chapter)
-            state['chapter_title'] = state.get('chapter_title', '').rstrip('.')
-        elif upper.startswith('FOOTNOTES TO A TREATISE ON TOLERATION'):
-            pass  # Voltaire's notes follow; they resolve to their paragraphs by link
-        elif element.name in {'h1', 'h2'}:
-            context['active'] = False  # the next work in the volume
-        else:
-            raise ValueError(f'Unrecognised Voltaire heading: {text}')
-    elif profile == 'paine':
-        # Part I/II are divisions and the prefaces and named sections are parts, so each is its own
-        # translation section (reader.STRUCTURAL_FIELDS); the locators read the same as headings would.
-        age = re.match(r'^THE AGE OF REASON\s*[—-]\s*PART (I|II)$', upper)
-        if upper.startswith("PAINE'S PREFACE TO THE ENGLISH EDITION"):
-            division('Part I')
-            state['part'] = 'Preface to the English Edition'
-        elif age:
-            division('Part ' + age[1])
-        elif upper.startswith('RIGHTS OF MAN. PART SECOND'):
-            division('Part II')
-            context['active'] = False  # the French translator's preface comes first
-        elif upper == 'PREFACE' and state.get('division') == 'Part II':
-            clear('chapter', 'chapter_title')
-            state['part'] = 'Preface'
-            context['active'] = True
-        elif not context['active']:
-            return
-        elif upper.startswith("PAINE'S PREFACE TO THE FRENCH EDITION"):
-            state['part'] = 'Preface to the French Edition'
-        elif upper.startswith('RIGHTS OF MAN. PART THE FIRST'):
-            clear('part')
-        elif upper == 'OBSERVATIONS ON THE DECLARATION OF RIGHTS':
-            state['part'] = 'Observations on the Declaration of Rights'
-        elif upper in {'BY THOMAS PAINE.', '(1792)', 'RIGHTS OF MAN PART II.', 'INTERSPERSED WITH MISCELLANEOUS OBSERVATIONS'}:
-            pass
-        elif upper == "FRENCH TRANSLATOR'S PREFACE.":
-            context['active'] = False
-        elif upper in {'INTRODUCTION.', 'RECAPITULATION', 'APPENDIX'}:
-            clear('chapter', 'chapter_title')
-            state['part'] = upper.rstrip('.').title()
-        elif chapter:
-            clear('part')
-            set_chapter(state, chapter)
-            state['chapter_title'] = state.get('chapter_title', '').rstrip('.')
-        elif upper.startswith("THE AUTHOR'S NOTES FOR PART ONE"):
-            pass  # Paine's endnotes follow as p.foot blocks
-        else:
-            raise ValueError(f'Unrecognised Paine heading: {text}')
-    elif profile == 'tms':
-        if match := re.match(r'^PART\s+([IVX]+)\.\s*(.*?)\.?$', text):
-            division('Part ' + match[1])
-            state['division_title'] = match[2]
-        elif not context['active']:
-            return
-        elif match := re.match(r'^SECTION\s+([IVX]+)\.', upper):
-            clear('part', 'chapter', 'chapter_title', 'heading')
-            state['part'] = 'Section ' + match[1]
-        elif match := re.match(r'^CHAP\.\s+([IVX]+)\.\s*(.*?)\.?$', text):
-            clear('heading')
-            state['chapter'] = roman_to_int(match[1])
-            state['chapter_title'] = match[2]
-        elif upper == 'INTRODUCTION.':
-            clear('chapter', 'chapter_title')
-            state['heading'] = 'Introduction'
-        elif upper.startswith('CONSIDERATIONS CONCERNING THE FIRST FORMATION OF LANGUAGES'):
-            context['active'] = False  # a separate dissertation, not the Theory
-        else:
-            raise ValueError(f'Unrecognised Theory of Moral Sentiments heading: {text}')
     elif profile == 'douglass':
         appendix = next((key for key in DOUGLASS_APPENDIX if upper.startswith(key)), None)
         if upper in {'MY BONDAGE AND MY FREEDOM', 'BY FREDERICK DOUGLASS', 'CONTENTS'}:
@@ -684,48 +528,6 @@ def profile_heading(profile, element, state, context, text):
             context['skip_reason'] = None
         else:
             raise ValueError(f'Unrecognised James heading: {text}')
-    elif profile == 'wollstonecraft':
-        if upper == 'TO' and element.name == 'h4':
-            state['heading'] = 'Dedication'
-            context['active'] = True
-        elif not context['active']:
-            return
-        elif upper == 'INTRODUCTION.':
-            clear('chapter', 'chapter_title', 'section')
-            state['heading'] = 'Introduction'
-        elif chapter and element.name == 'h4':
-            clear('heading', 'chapter_title', 'section')
-            state['chapter'] = roman_to_int(chapter[1])
-        elif match := re.match(r'^SECTION\s+(\d+)\.(\d+)', upper):
-            if int(match[1]) != state.get('chapter'):
-                raise ValueError('Wollstonecraft section outside its chapter')
-            state['section'] = int(match[2])
-        elif (state.get('heading') == 'Dedication' and element.name == 'h5') or upper.startswith(('A VINDICATION OF THE RIGHTS OF WOMAN', 'VINDICATION OF THE RIGHTS OF WOMAN')):
-            pass
-        elif element.name == 'h5' and 'chapter' in state and 'chapter_title' not in state:
-            state['chapter_title'] = text
-        else:
-            raise ValueError(f'Unrecognised Wollstonecraft heading: {text}')
-    elif profile == 'hume':
-        if match := re.match(r'^SECTION\s+([IVX]+|\d+)\.?(?:\s+(.+?))?\.?$', upper):
-            division('Section ' + roman_label(roman_to_int(match[1])))
-            if match[2]:  # pg4320 prints the title on the SECTION line itself
-                state['division_title'] = match[2]
-        elif not context['active']:
-            return
-        elif match := re.match(r'^APPENDIX\s+([IVX]+)\.\s+(.+?)\.?$', upper):
-            division('Appendix ' + roman_label(roman_to_int(match[1])))
-            state['division_title'] = match[2]
-        elif upper == 'INDEX.':
-            context['active'] = False
-        elif upper == 'FOOTNOTES.':
-            pass
-        elif element.name == 'h3':
-            state['division_title'] = text.rstrip('.')
-        elif match := re.match(r'^PART\s+([IVX]+)\.?$', upper):
-            state['part'] = 'Part ' + match[1]
-        else:
-            raise ValueError(f'Unrecognised Hume heading: {text}')
 
 
 def selected_text(element, profile):
@@ -803,8 +605,6 @@ def note_text(element, profile, source_id):
         text = MILL_ENDNOTE_OPEN.sub('', text, count=1).removesuffix(']').rstrip()
     if (hook := hooks.note_text_late) is not None:
         text = hook(element, profile, source_id, text)
-    if profile == 'hume' and source_id == 'pg4320':
-        text = HUME_NOTE_OPEN.sub('', text, count=1).removesuffix(']').rstrip()
     if profile == 'federalist':
         text = re.sub(r'^(?:PUBLIUS\s+)?\d*\.?\s*', '', text, count=1)
     return text
