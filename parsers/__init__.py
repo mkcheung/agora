@@ -95,8 +95,6 @@ from .common import PARSER_VERSION as PARSER_VERSION
 from .common import PROFILES as PROFILES
 from .common import QUOTED_OPENINGS as QUOTED_OPENINGS
 from .common import QUOTED_VERSE_PROFILES as QUOTED_VERSE_PROFILES
-from .common import ROUSSEAU_PASS as ROUSSEAU_PASS
-from .common import ROUSSEAU_WORKS as ROUSSEAU_WORKS
 from .common import SECTION_RE as SECTION_RE
 from .common import TITLE_OVERRIDES as TITLE_OVERRIDES
 from .common import VOICE_PREFIXES as VOICE_PREFIXES
@@ -142,6 +140,8 @@ from .montesquieu import _parse_montesquieu as _parse_montesquieu
 from .profiles.critique import is_run_in as is_run_in
 from .profiles.critique import set_critique_section as set_critique_section
 from .profiles.grimke import GRIMKE_LETTER_RE as GRIMKE_LETTER_RE
+from .profiles.rousseau import ROUSSEAU_PASS as ROUSSEAU_PASS
+from .profiles.rousseau import ROUSSEAU_WORKS as ROUSSEAU_WORKS
 from .profiles.spinoza import SPINOZA_BARE_MARKERS as SPINOZA_BARE_MARKERS
 from .profiles.spinoza import SPINOZA_MARKER_RE as SPINOZA_MARKER_RE
 from .profiles.spinoza import SPINOZA_NOTE_RE as SPINOZA_NOTE_RE

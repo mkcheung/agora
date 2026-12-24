@@ -294,20 +294,6 @@ PAINE_PRE_HEADINGS = {"DECLARATION OF THE RIGHTS OF MAN AND OF CITIZENS BY THE N
                       "MISCELLANEOUS CHAPTER": "Miscellaneous Chapter", "CONCLUSION": "Conclusion",
                       "TO M. DE LA FAYETTE": "Dedication to M. de la Fayette"}
 PAINE_END_LINES = {"END OF PART I.", "-END OF PART II.-", "END OF PART II"}
-ROUSSEAU_WORKS = {
-    "THE SOCIAL CONTRACT": ("social_contract", "The Social Contract"),
-    "HAS THE RESTORATION OF THE ARTS AND SCIENCES HAD A PURIFYING EFFECT UPON MORALS?":
-        ("arts_and_sciences", "A Discourse on the Arts and Sciences"),
-    "WHAT IS THE ORIGIN OF INEQUALITY AMONG MEN, AND IS IT AUTHORISED BY NATURAL LAW?":
-        ("inequality", "A Discourse on the Origin of Inequality"),
-    "A DISCOURSE ON POLITICAL ECONOMY": ("political_economy", "A Discourse on Political Economy"),
-}
-# Headings that are subtitles, epigraphs or imprint lines inside Rousseau's works.
-ROUSSEAU_PASS = {"OR", "PRINCIPLES OF POLITICAL", "RIGHT", "FŒDERIS ÆQUAS", "DICAMUS LEGES. (VERGIL, ÆNEID XI.)",
-                 "WHICH WON THE PRIZE AT THE ACADEMY OF DIJON IN 1750, ON THIS QUESTION PROPOSED BY THE ACADEMY:",
-                 "BARBARAS HIS EGO SUM, QUI NON INTELLIGOR ILLIS.—OVID.", "DECIPIMUR SPECIE RECTI.—HORACE.",
-                 "ON A SUBJECT PROPOSED BY THE ACADEMY OF DIJON:", "TO THE", "REPUBLIC OF GENEVA",
-                 "ON THE ORIGIN AND FOUNDATION OF THE INEQUALITY OF MANKIND"}
 # G7. Clifford's volume (Humboldt Library No. 55, New York, 1884) reprints four essays; each is its
 # own work, as in Rousseau's volume. The publisher's catalogue, contents and advertisements are not selected.
 CLIFFORD_WORKS = {

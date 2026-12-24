@@ -37,8 +37,6 @@ from .common import (
     PAINE_EDITOR_NOTE_RE,
     QUOTED_OPENINGS,
     QUOTED_VERSE_PROFILES,
-    ROUSSEAU_PASS,
-    ROUSSEAU_WORKS,
     WALKER_OWN_VERSE,
     WOLLSTONECRAFT_NOTE_RE,
     double_quoted_share,
@@ -385,40 +383,6 @@ def profile_heading(profile, element, state, context, text):
     chapter = CHAPTER_RE.match(text)
     if (hook := hooks.heading) is not None:
         hook(element, state, context, text, upper, chapter, clear, division)
-    elif profile == 'rousseau':
-        if upper in ROUSSEAU_WORKS:
-            division()
-            work_key, work_title = ROUSSEAU_WORKS[upper]
-            state.update(work=work_title, work_id=state['source_id'] + ':' + work_key)
-            context['active'] = work_key == 'political_economy'  # the others open with a heading
-        elif upper == 'A DISCOURSE':
-            context['active'] = False  # the work-naming subtitle follows
-        elif upper in {'FOREWORD', 'PREFACE', 'DEDICATION'} and state['work_id'] != state['source_id'] + ':main':
-            division()
-            state['heading'] = upper.title()
-        elif not context['active']:
-            return
-        elif upper in ROUSSEAU_PASS:
-            pass
-        elif match := re.match(r'^BOOK\s+([IVX]+)$', upper):
-            clear('chapter', 'chapter_title', 'heading')
-            state['book'] = 'Book ' + match[1]
-        elif chapter:
-            clear('heading', 'chapter_title')
-            set_chapter(state, chapter)
-            context['await_title'] = True
-        elif context.pop('await_title', False):
-            state['chapter_title'] = text
-        elif upper in {'THE FIRST PART', 'THE SECOND PART'}:
-            clear('heading')
-            state['part'] = 'Part I' if 'FIRST' in upper else 'Part II'
-        elif upper == 'APPENDIX':
-            clear('part')
-            state['heading'] = 'Appendix'
-        elif upper in {'MORAL EFFECTS OF THE ARTS AND SCIENCES', 'A DISSERTATION'}:
-            state['heading'] = 'Moral Effects of the Arts and Sciences' if upper.startswith('MORAL') else 'A Dissertation'
-        else:
-            raise ValueError(f'Unrecognised Rousseau heading: {text}')
     elif profile == 'voltaire':
         if upper == 'A TREATISE ON TOLERATION.':
             division()
