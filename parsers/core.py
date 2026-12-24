@@ -71,6 +71,8 @@ from .dispatch import (
 )
 from .metadata import BLOCK_ONLY_METADATA, block_metadata, locator
 from .montesquieu import OLL_EDITIONS, _parse_montesquieu
+from .profiles import hooks_for
+from .profiles.base import PASS
 from .run import ParseRun
 from .text import clean, inline_text
 from .works import LOCATOR_FORMATS, g8_work
@@ -87,15 +89,19 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
     profile = profile or PROFILES.get(source_id)
     if profile not in LEGACY_PROFILES | NEW_PROFILES:
         raise ValueError(f"Choose an explicit structural profile for {source_id}")
+    hooks = hooks_for(profile)
     creators, titles = book.get_metadata("DC", "creator"), book.get_metadata("DC", "title")
+    # shared: ford_essays, ford_pamphlets (G9)
     g9_source = source_id in G9_EXPECTED_PAIRS and PROFILES.get(source_id)==profile
     if not titles or not creators and not g9_source:
         raise ValueError(f"Missing author/work metadata: {path}")
     author = clean(creators[0][0]) if creators else None  # G9: Ford is only a dc:contributor
     collection = TITLE_OVERRIDES.get(source_id, clean(titles[0][0]))
     author = AUTHOR_OVERRIDES.get(source_id, author)
+    # shared: federalist, novanglus, briggs (by source id), G9
     if source_id in {'pg1404', 'pg45205', 'pg48364'} or g9_source:
         author = None  # only an explicit selected-paper/work boundary may supply it
+    # shared: NEW_PROFILES (all but the 5 legacy profiles)
     new = profile in NEW_PROFILES
     context = {"active": False, "base": None}
     pending_headings, run_ins = [], []
@@ -105,6 +111,8 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
     locations = []
     state = {"author": author, "work": collection, "source_id": source_id,
              "work_id": source_id + ":main"}
+    if (hook := hooks.init_state) is not None:
+        hook(state, source_id, collection)
     if profile == "essay":
         state["volume"] = ESSAY_VOLUMES[source_id]
     if profile == "burke":
@@ -120,6 +128,7 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
     def exclude(reason, href, position, text, owner_metadata=None):
         entry = {"reason": reason, "source_href": href,
                  "source_block": position, "preview": clean(text)[:100]}
+        # shared: ford_essays, ford_pamphlets (G9)
         if profile in G9_PROFILES:
             owner = owner_metadata or state
             entry['work_id'] = owner['work_id']
@@ -170,6 +179,8 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
 
     def note_label(element, href, position, ids):
         """The printed note number where the edition gives one, else its anchor or block position."""
+        if (hook := hooks.note_label) is not None and (label := hook(run, element, href, position, ids)) is not PASS:
+            return label
         if profile == 'douglass':
             if not (printed := re.search(r'\d+', element.get_text())):
                 raise ValueError(f'Douglass note without a printed number: {href}:{position}')
@@ -178,11 +189,12 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
             if (href, position) not in federalist_note_labels:
                 raise ValueError(f'Federalist note outside the numbered notes after PUBLIUS: {href}:{position}')
             return str(federalist_note_labels[href, position])
+        # shared: ford_essays, ford_pamphlets (G9)
         if profile in G9_PROFILES:
             return re.search(r'\d+', next(i for i in ids if re.search(r'(?:note|Footnote)_\d+', i)))[0]
         return next((ident for ident in ids if "footnote" in ident.lower()), f"block {position}")
 
-    run = ParseRun(profile=profile, source_id=source_id, state=state, context=context, documents=documents,
+    run = ParseRun(profile=profile, source_id=source_id, hooks=hooks, state=state, context=context, documents=documents,
                    notes=notes, anchor_docs=anchor_docs, references=references, locations=locations,
                    pending_headings=pending_headings, run_ins=run_ins, spinoza_markers=spinoza_markers,
                    federalist_markers=federalist_markers, federalist_note_labels=federalist_note_labels,
@@ -196,8 +208,11 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
             raise ValueError(f"Missing spine document: {ident}")
         href = item.file_name
         soup = BeautifulSoup(item.get_content(), "html.parser")
+        if (hook := hooks.prepare) is not None:
+            hook(soup, context)
         if profile == 'clarkson':
             clarkson_prepare(soup, context)
+        # shared: ford_essays, ford_pamphlets (G9)
         if profile in G9_PROFILES:
             ford_prepare(soup, context, profile)
         for position, (kind, element) in enumerate(blocks(soup.body or soup), 1):
@@ -205,6 +220,8 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
                 pending_headings.clear()  # a heading's anchors must not land on a block after a pause
             raw = inline_text(element) if isinstance(element, Tag) else clean(str(element))
             upper = raw.upper()
+            if (hook := hooks.before_excluded) is not None and hook(run, kind, element, raw, upper, href, position, last_doc):
+                continue
             if kind == 'body' and profile == 'hobbes' and upper.startswith('TO MY MOST HONOR’D FRIEND'):
                 reset('part', 'chapter', 'chapter_title', 'heading', 'section', 'section_title')
                 state['heading'] = 'THE EPISTLE DEDICATORY'
@@ -251,6 +268,8 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
             if kind == "excluded":
                 exclude("navigation/license/formatting", href, position, raw)
                 continue
+            if (hook := hooks.text_line) is not None and hook(run, kind, element, raw, upper, href, position, last_doc):
+                continue
             if kind == "text" and context['active'] and profile == 'tms':
                 if upper in {'THE END.', 'THE END'}:
                     context['active'] = False
@@ -287,6 +306,7 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
                 continue
             if not raw:
                 continue
+            # shared: NEW_PROFILES
             if kind == "heading" and new:
                 profile_heading(profile, element, state, context, raw)
                 if context['active']:
@@ -334,9 +354,12 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
                 elif context['active'] and not upper.startswith(("FOOTNOTE", "READER,")):
                     if profile == "treatise" and "chapter" in state and element.name == "h3":
                         state["chapter_title"] = raw
+                    # shared: hobbes, burke
                     elif profile == "hobbes" and element.name == "h3" or profile == "burke":
                         state["heading"] = raw
                 exclude("structural heading", href, position, raw)
+                continue
+            if (hook := hooks.after_heading) is not None and hook(run, kind, element, raw, upper, href, position, last_doc):
                 continue
             if profile == 'paine' and element.name == 'pre' and upper in PAINE_PRE_HEADINGS:
                 reset('chapter', 'chapter_title', 'part')
@@ -368,6 +391,7 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
                 else:
                     exclude('unselected note', href, position, raw)
                 continue
+            # shared: ford_essays, ford_pamphlets (G9)
             if profile in G9_PROFILES and kind == 'note':
                 verdict = g9_note(profile, element, source_id, references, href, raw)
                 if verdict == 'keep':
@@ -375,6 +399,8 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
                 else:
                     owner = referencing_doc(element, href)
                     exclude(verdict, href, position, raw, owner.metadata if owner is not None else None)
+                continue
+            if (hook := hooks.before_g8_body) is not None and hook(run, kind, element, raw, upper, href, position, last_doc):
                 continue
             if profile == 'federalist' and context['active']:
                 if raw.startswith('PUBLIUS '):
@@ -394,11 +420,13 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
                         federalist_note_labels[href, position] = n
                         notes.append((element, href, position, federalist_markers.get((context['paper'], n))))
                     continue
+            # shared: constitution, bill_of_rights, federalist, novanglus, lapsley, briggs (G8)
             if profile in G8_PROFILES:
                 reason = g8_body(profile, element, state, context, raw)
                 if reason:
                     exclude(reason, href, position, raw)
                     continue
+            # shared: ford_essays, ford_pamphlets (G9)
             if profile in G9_PROFILES:
                 reason = g9_body(profile, element, state, context, raw)
                 if reason:
@@ -407,6 +435,12 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
             if not context['active']:
                 exclude(context.get('skip_reason') or "unselected front matter/editorial/appendix", href, position, raw)
                 continue
+            if (hook := hooks.after_inactive) is not None:
+                outcome = hook(run, kind, element, raw, upper, href, position, last_doc)
+                if outcome is True:
+                    continue
+                if outcome is not None:
+                    element, kind = outcome
             if profile == 'equiano' and kind == 'body':
                 if raw in EQUIANO_SIGNATURES:
                     exclude('author signature', href, position, raw)
@@ -476,6 +510,8 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
             if upper in {"THE END.", "THE END", "FINIS.", "FINIS", "FOOTNOTES:", "FOOTNOTE:"}:
                 exclude("end marker", href, position, raw)
                 continue
+            if (hook := hooks.before_foot_notes) is not None and hook(run, kind, element, raw, upper, href, position, last_doc):
+                continue
             if profile == 'wollstonecraft':
                 if raw == 'M. W.' or not raw.replace('*', '').strip():
                     exclude('signature/asterisk rule', href, position, raw)
@@ -486,8 +522,11 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
             if profile == 'groundwork' and element.name == 'pre' and raw.startswith('*'):
                 notes.append((element, href, position, last_doc))
                 continue
+            # shared: mill, paine
             if profile in ('mill', 'paine') and 'foot' in element.get('class', []):
                 notes.append((element, href, position, last_doc))
+                continue
+            if (hook := hooks.before_section) is not None and hook(run, kind, element, raw, upper, href, position, last_doc):
                 continue
             if profile == 'douglass' and kind == 'body':
                 if context.pop('occasion', False) and raw in DOUGLASS_OCCASION_TAILS:
@@ -556,7 +595,10 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
                 continue
             if profile == 'clifford' and (run_in := next((t for t in CLIFFORD_RUN_INS if raw.startswith(t + '.—')), None)):
                 state['part'] = run_in  # the paragraph keeps its printed run-in title
+            # shared: NEW_PROFILES
             section = None if new else SECTION_RE.match(raw)
+            if (hook := hooks.section_line) is not None and hook(run, kind, element, raw, upper, href, position, last_doc):
+                continue
             essay_section = re.match(r'^(\d+)\.(?:\s+(.*))?$', raw) if profile == 'essay' else None
             if essay_section and int(essay_section[1]) > state.get('section', 0):
                 state['section'] = int(essay_section[1])
@@ -576,6 +618,7 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
                 text = ' '.join([selected_text(e, profile) for e, _, _ in run_ins] + [text])
             # A work restarts paragraph numbering even when its labels repeat the previous work's.
             label_path = (*(state.get(k) for k in LOCATOR_FORMATS), state['work_id'])
+            # shared: NEW_PROFILES
             if new and label_path != last_label_path:
                 paragraph = 0
             last_label_path = label_path
@@ -590,6 +633,8 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
             doc = make_doc(element, text, href, position, meta, content_type(element, profile))
             documents.append(doc)
             last_doc = doc
+            if (hook := hooks.after_doc) is not None:
+                hook(run, raw, doc)
             if profile == 'federalist':
                 for marker in re.findall(r'\((\d{1,2})\)', raw):
                     key = context['paper'], int(marker)
@@ -614,6 +659,7 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
         previous_owner = None
         for element, href, position, preceding in notes:
             ids = anchor_ids(element)
+            # shared: EXCLUDED_NOTES (burke, critique, rousseau, beccaria, voltaire, clifford)
             if profile in EXCLUDED_NOTES:
                 reason, excluded_ids = EXCLUDED_NOTES[profile]
                 if excluded_ids.intersection(ids):
@@ -624,13 +670,18 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
             if owner is None:
                 owner = next((anchor_docs[t] for a in element.find_all("a", href=True)
                               if (t := resolve_href(href, a["href"])) in anchor_docs), None)
+            # shared: wollstonecraft, groundwork, spinoza, federalist
             if owner is None and ("note" in element.get("class", []) or profile in {"wollstonecraft", "groundwork", "spinoza", "federalist"}):
                 owner = preceding
+            if (hook := hooks.note_fallback_owner) is not None:
+                owner = hook(run, element, owner, preceding)
             if owner is None and profile == 'hume' and source_id == 'pg4320':
                 owner = preceding
+            # shared: mill, paine
             if (owner is None and profile in ('mill', 'paine') and 'foot' in element.get('class', [])
                     and element.find('a', href=True) is None):
                 owner = previous_owner  # an unnumbered paragraph continues the note before it
+            # shared: clifford, james
             if (owner is None and profile in ('clifford', 'james') and 'footnote' in element.get('class', [])
                     and element.find('a', href=True) is None and not ids):
                 owner = previous_owner  # a note's second paragraph carries no number or link
@@ -646,6 +697,8 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
             owner_locator = owner.metadata['locator'].removeprefix(VOICE_PREFIXES.get(owner.metadata.get('voice'), ''))
             meta.update(locator=f"Note {label} to {owner_locator}",
                         reference_block_id=owner.metadata["block_id"])
+            if (hook := hooks.note_meta) is not None:
+                hook(run, element, meta)
             if is_wollstonecraft_verse(profile, element):
                 meta['literary_form'] = 'verse'
             doc = make_doc(element, text, href, position, meta, "note")
@@ -655,6 +708,7 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
             raise ValueError(f"Unresolved selected notes: {[(h, p) for _, h, p, _ in pending]}")
         notes = pending
 
+    # shared: ford_essays, ford_pamphlets (G9)
     if profile in G9_PROFILES:
         for doc in documents:
             unit = doc.metadata['work_id'], doc.metadata.get('division')
@@ -670,6 +724,8 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
         if pairs != EXPECTED_PAIRS[source_id]:
             raise ValueError(f'Missing or undeclared work/author pairs for {source_id}: '
                              f'{sorted(pairs ^ EXPECTED_PAIRS[source_id], key=repr)}')
+    if (hook := hooks.finish) is not None:
+        hook(run)
     if profile == 'federalist' and context.get('papers') != set(range(1, 86)):
         raise ValueError('Federalist coverage is not exactly Nos. 1-85')
     if profile == 'novanglus' and context.get('letters') != {'novanglus': 12, 'massachusettensis': 17}:

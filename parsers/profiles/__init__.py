@@ -1,0 +1,50 @@
+"""REGISTRY: profile name -> Profile (HOOKS.md §4). A profile whose module has not moved yet has no
+hooks. Montesquieu is listed for completeness: parse_epub routes it by its OLL edition first."""
+
+from .base import Profile
+
+REGISTRY = {
+    "treatise": Profile("treatise"),
+    "essay": Profile("essay"),
+    "hobbes": Profile("hobbes"),
+    "mill": Profile("mill"),
+    "burke": Profile("burke"),
+    "smith": Profile("smith"),
+    "wollstonecraft": Profile("wollstonecraft"),
+    "critique": Profile("critique"),
+    "groundwork": Profile("groundwork"),
+    "hume": Profile("hume"),
+    "spinoza": Profile("spinoza"),
+    "rousseau": Profile("rousseau"),
+    "voltaire": Profile("voltaire"),
+    "paine": Profile("paine"),
+    "tms": Profile("tms"),
+    "beccaria": Profile("beccaria"),
+    "douglass": Profile("douglass"),
+    "equiano": Profile("equiano"),
+    "walker": Profile("walker"),
+    "clarkson": Profile("clarkson"),
+    "milton": Profile("milton"),
+    "thoreau": Profile("thoreau"),
+    "grimke": Profile("grimke"),
+    "fuller": Profile("fuller"),
+    "taylor_mill": Profile("taylor_mill"),
+    "clifford": Profile("clifford"),
+    "james": Profile("james"),
+    "constitution": Profile("constitution"),
+    "bill_of_rights": Profile("bill_of_rights"),
+    "federalist": Profile("federalist"),
+    "novanglus": Profile("novanglus"),
+    "briggs": Profile("briggs"),
+    "lapsley": Profile("lapsley"),
+    "ford_essays": Profile("ford_essays"),
+    "ford_pamphlets": Profile("ford_pamphlets"),
+    "montesquieu": Profile("montesquieu"),
+}
+NO_HOOKS = Profile(None)
+
+
+def hooks_for(profile):
+    """The hooks of `profile`; NO_HOOKS for any other value, so a public dispatcher called with an
+    unknown profile falls through exactly as before."""
+    return REGISTRY.get(profile, NO_HOOKS)

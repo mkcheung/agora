@@ -57,6 +57,8 @@ from .common import (
     set_chapter,
     set_critique_section,
 )
+from .profiles import hooks_for
+from .profiles.base import PASS
 from .text import (
     block_text,
     br_lines,
@@ -70,12 +72,19 @@ from .works import ATTRIBUTION_KEYS, G8_TITLES, G9_ATTRIBUTION, LOCATOR_FORMATS,
 
 
 def new_text(element, profile):
+    hooks = hooks_for(profile)
+    # shared: ford_essays, ford_pamphlets (G9)
     if profile in G9_PROFILES:
         return g9_text(element, profile)
+    if (hook := hooks.text_whole) is not None and (whole := hook(element, profile)) is not PASS:
+        return whole
     if profile == 'douglass':
         return douglass_text(element)
+    # shared: clifford, james
     if profile in ('clifford', 'james'):
         return g7_text(element, profile)
+    if (hook := hooks.text_element) is not None:
+        element = hook(element, profile)
     if profile == 'walker':
         # Walker's small capitals are emphasis ("are we MEN?"), typed in lower case in the EPUB.
         element = copy(element)
@@ -83,22 +92,31 @@ def new_text(element, profile):
             caps.replace_with(caps.get_text().upper())
     if element.name == 'table':
         return block_text(element)
+    if (hook := hooks.text_pre) is not None and (whole := hook(element, profile)) is not PASS:
+        return whole
     if element.name == 'pre' and profile == 'fuller':
         # Fuller's quoted poems: the chunker strips the first line's indentation, so the block does too.
         return preserved_lines(element).lstrip()
+    # shared: critique, paine (with a generic test)
     if element.name == 'pre' and profile in ('critique', 'paine') or 'pre' in element.get('class', []):
         return preserved_lines(element)
+    if (hook := hooks.text_br) is not None and (whole := hook(element, profile)) is not PASS:
+        return whole
     if profile == 'clarkson' and (element.name == 'blockquote' or is_verse(element)) and element.find('br'):
         # Verse, and notes quoting verse, several sources or the colour diagram: the source
         # also wraps long lines, so only <br> may break a line.
         return br_lines(element)
     if is_verse(element):
         return block_text(element)
+    if (hook := hooks.text_inline) is not None and (whole := hook(element, profile)) is not PASS:
+        return whole
     if profile == 'grimke' and 'poetry' in element.get('class', []):
         return inline_text(element, preserve_lines=True)
     if profile == 'fuller':
         return FULLER_EDITOR_NOTE_RE.sub('', inline_text(element))
     text = inline_text(element, preserve_lines=is_wollstonecraft_verse(profile, element))
+    if (hook := hooks.text_after) is not None:
+        text = hook(element, profile, text)
     if profile == 'wollstonecraft':
         if WOLLSTONECRAFT_NOTE_RE.match(text):
             # Drop the "(*Footnote." opener and only its matching closing parenthesis.
@@ -129,7 +147,9 @@ def new_text(element, profile):
 def g8_heading(profile, element, state, context, division, text):
     """Interpret only the bounded, reviewed selections in the G8 editions."""
     upper = text.upper().replace('’', "'")
-    if profile == 'constitution':
+    if (hook := hooks_for(profile).g8_heading) is not None:
+        hook(element, state, context, division, text, upper)
+    elif profile == 'constitution':
         if upper.startswith('THE CONSTITUTION OF THE UNITED STATES'):
             division()
             state.update(heading='Preamble', label_is_editorial=True)
@@ -247,12 +267,16 @@ def g8_heading(profile, element, state, context, division, text):
 def g8_body(profile, element, state, context, raw):
     """Recognise G8 run-in labels/signatures without altering older selections."""
     upper = raw.upper().replace('’', "'")
+    # shared: lapsley, briggs
     if profile in {'lapsley', 'briggs'} and context['active']:
         # These editions print some datelines as paragraphs, rather than headings.
         date = re.fullmatch(r'(?:DELIVERED AT COOPER INSTITUTE, NEW YORK, )?([A-Z]+ \d+, 18\d\d)\.?', upper)
         if date:
             state['dateline'] = date[1]
-    if profile == 'constitution':
+    if (hook := hooks_for(profile).g8_body) is not None:
+        if (reason := hook(element, state, context, raw, upper)) is not PASS:
+            return reason
+    elif profile == 'constitution':
         if element.name == 'pre':
             return "transcriber's note"
         if element.find_parent(id='sig') is not None:
@@ -321,15 +345,19 @@ def g8_body(profile, element, state, context, raw):
             if upper in {'A. LINCOLN.', 'ABRAHAM LINCOLN.', 'WILLIAM H. SEWARD, SECRETARY OF STATE.',
                          'BY THE PRESIDENT: WILLIAM H. SEWARD, SECRETARY OF STATE.'}:
                 return 'author signature/countersignature'
+    # shared: lapsley, briggs
     if profile in {'lapsley', 'briggs'} and context['active'] and raw.startswith('[') and raw.endswith(']'):
         return 'interjection/editorial note'
     return None
 
 
 def attribution_locator_note(profile, state):
+    if (hook := hooks_for(profile).locator_note) is not None and (note := hook(profile, state)) is not PASS:
+        return note
     if profile == 'federalist' and state.get('authorship'):
         return ('printed as by Madison, with Hamilton' if state['authorship']=='joint'
                 else 'authorship disputed: Madison or Hamilton')
+    # shared: ford_essays, ford_pamphlets (G9)
     if profile in G9_PROFILES and state.get('authorship'):
         if not state.get('division'):
             raise ValueError(f'Attributed G9 work has no division: {state["work_id"]}')
@@ -351,10 +379,15 @@ def profile_heading(profile, element, state, context, text):
             state['division'] = label
         context['base'] = None
         context['active'] = True
+    hooks = hooks_for(profile)
+    # shared: constitution, bill_of_rights, federalist, novanglus, lapsley, briggs (G8)
     if profile in G8_PROFILES:
         return g8_heading(profile, element, state, context, division, text)
+    # shared: ford_essays, ford_pamphlets (G9)
     if profile in G9_PROFILES:
         return g9_heading(profile, element, state, context, division, text)
+    if (hook := hooks.heading_first) is not None and hook(element, state, context, text, upper, clear, division):
+        return
     if profile == 'walker' and context.get('garnet'):
         if upper == 'ADDRESS TO THE SLAVES OF THE U.S.':
             division()
@@ -362,11 +395,15 @@ def profile_heading(profile, element, state, context, text):
         elif context['active']:
             raise ValueError(f'Unexpected Garnet heading: {text}')
         return
+    if (hook := hooks.heading_text) is not None:
+        text, upper = hook(text, upper)
     if profile == 'voltaire':
         text = text.replace('\u00ad', '')
         upper = text.upper()
     chapter = CHAPTER_RE.match(text)
-    if profile == 'spinoza':
+    if (hook := hooks.heading) is not None:
+        hook(element, state, context, text, upper, chapter, clear, division)
+    elif profile == 'spinoza':
         match = re.match(r'^(?:\[\d+:\d+\]\s*)?CHAPTER\s+([IVXL]+)\b\.?\s*(?:-\s*)?(.*?)\.?$', text, re.IGNORECASE)
         if upper.startswith('PREFACE'):
             division()
@@ -854,14 +891,17 @@ def profile_heading(profile, element, state, context, text):
 
 
 def selected_text(element, profile):
+    # shared: NEW_PROFILES
     return new_text(element, profile) if profile in NEW_PROFILES else block_text(element)
 
 
 def content_type(element, profile):
     if is_verse(element) or is_wollstonecraft_verse(profile, element):
         return "verse"
+    # shared: fuller, grimke
     if profile == "fuller" and element.name == "pre" or profile == "grimke" and "poetry" in element.get("class", []):
         return "verse"
+    # shared: critique, hobbes, paine (with a generic test)
     if (element.name == "table" or "pre" in element.get("class", [])
             or element.name == "pre" and profile in {"critique", "hobbes", "paine"}):
         return "table"
@@ -871,15 +911,21 @@ def content_type(element, profile):
 def block_voice(profile: str, element: Tag, state: dict, text: str, context: dict) -> str | None:
     """The G7 voice of a selected block (VOICE_PREFIXES), or None for the author's own words.
     Every profile before G7 returns None."""
+    hooks = hooks_for(profile)
+    # shared: constitution, bill_of_rights, federalist, novanglus, lapsley, briggs (G8)
     if profile in G8_PROFILES and (element.find_parent('blockquote') is not None
                                  or text.startswith(('"', '“')) and double_quoted_share(text) >= 0.9):
         return 'quotation'
+    # shared: ford_essays, ford_pamphlets (G9)
     if profile in G9_PROFILES and state.get('work_id')=='pg47110:aristides' and text.startswith(('“Art. I, sect. 4.', 'Art. I, sec. 8, par. the last.')):
         return 'quotation'
+    # shared: ford_essays, ford_pamphlets (G9)
     if profile in G9_PROFILES and (element.find_parent(class_='tei-quote') is not None
                                  or 'tei-quote' in element.get('class', [])
                                  or double_quoted_share(text) >= 0.9):
         return 'quotation'
+    if (hook := hooks.voice) is not None and (voice := hook(profile, element, state, text, context)) is not PASS:
+        return voice
     if profile == 'walker':
         if element.find_parent('blockquote') is not None:
             return 'quotation'
@@ -903,8 +949,11 @@ def block_voice(profile: str, element: Tag, state: dict, text: str, context: dic
             return 'quotation'
     if text.lstrip().startswith(QUOTED_OPENINGS.get(profile, ())):
         return 'quotation'
+    if (hook := hooks.voice_late) is not None and (voice := hook(profile, element, state, text, context)) is not PASS:
+        return voice
     if profile == "fuller" and fuller_quotation(element, text, context):
         return 'quotation'
+    # shared: douglass, clarkson, thoreau, james (QUOTED_VERSE_PROFILES)
     if profile in QUOTED_VERSE_PROFILES and content_type(element, profile) == "verse" and text != DOUGLASS_OWN_VERSE:
         return 'quotation'
     return None
@@ -912,13 +961,20 @@ def block_voice(profile: str, element: Tag, state: dict, text: str, context: dic
 
 def note_text(element, profile, source_id):
     """A note's selected text without its printed number or the brackets around it."""
+    hooks = hooks_for(profile)
     text = selected_text(element, profile)
+    # shared: tms, voltaire
     if profile in ('tms', 'voltaire'):
         text = re.sub(r'^\d+\.?\s+', '', text, count=1)  # the printed note number
+    if (hook := hooks.note_text_early) is not None:
+        text = hook(element, profile, source_id, text)
     if profile == 'mill':
         text = text.removeprefix(': ')
+    # shared: mill, paine, douglass
     if profile in ('mill', 'paine', 'douglass') and 'foot' in element.get('class', []):
         text = MILL_ENDNOTE_OPEN.sub('', text, count=1).removesuffix(']').rstrip()
+    if (hook := hooks.note_text_late) is not None:
+        text = hook(element, profile, source_id, text)
     if profile == 'hume' and source_id == 'pg4320':
         text = HUME_NOTE_OPEN.sub('', text, count=1).removesuffix(']').rstrip()
     if profile == 'federalist':

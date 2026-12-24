@@ -7,16 +7,17 @@ class ParseRun:
     rebinds its local `notes` in the note phase, so `notes` here is the main loop's list."""
 
     __slots__ = ("anchor_docs", "context", "documents", "drop_run_ins", "exclude",
-                 "federalist_markers", "federalist_note_labels", "hume_note_open", "locations",
+                 "federalist_markers", "federalist_note_labels", "hooks", "hume_note_open", "locations",
                  "make_doc", "notes", "pending_headings", "profile", "references",
                  "referencing_doc", "register", "reset", "run_ins", "source_id",
                  "spinoza_last_note_owner", "spinoza_markers", "state")
 
-    def __init__(self, *, profile, source_id, state, context, documents, notes, anchor_docs, references,
+    def __init__(self, *, profile, source_id, hooks, state, context, documents, notes, anchor_docs, references,
                  locations, pending_headings, run_ins, spinoza_markers, federalist_markers,
                  federalist_note_labels, exclude, reset, referencing_doc, register, make_doc, drop_run_ins):
         self.profile = profile
         self.source_id = source_id
+        self.hooks = hooks
         self.state = state
         self.context = context
         self.documents = documents
