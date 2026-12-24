@@ -4,18 +4,48 @@ import hashlib
 import json
 import posixpath
 import re
-import textwrap
 from collections import Counter
 from copy import copy
-from urllib.parse import unquote, urlsplit
 
 from bs4 import BeautifulSoup, NavigableString, Tag
 from bs4.element import PreformattedString
 from ebooklib import epub
 from langchain_core.documents import Document
 
+# Shared helpers live in text.py, blocks.py and works.py. Every moved name is imported back, so
+# parsers.<name> keeps working; "x as x" marks one this module only re-exports.
+from .blocks import anchor_ids, blocks, resolve_href
+from .blocks import is_body as is_body
+from .text import NAV_LINK_PREFIXES as NAV_LINK_PREFIXES
+from .text import NOISE_SELECTOR as NOISE_SELECTOR
+from .text import NOTE_LINK_PREFIXES as NOTE_LINK_PREFIXES
+from .text import ROMAN as ROMAN
+from .text import (
+    block_text,
+    br_lines,
+    clean,
+    href_fragment,
+    inline_text,
+    is_verse,
+    preserved_lines,
+    roman_label,
+    roman_to_int,
+    table_text,
+    verse_or_inline,
+)
+from .text import clean_lines as clean_lines
+from .text import strip_navigation as strip_navigation
+from .works import (
+    ATTRIBUTION_KEYS,
+    G8_TITLES,
+    G9_ATTRIBUTION,
+    LOCATOR_FORMATS,
+    g8_work,
+    g9_work,
+)
+from .works import WORK_START_FIELDS as WORK_START_FIELDS
+
 PARSER_VERSION = "10"
-ROMAN = {"I": 1, "V": 5, "X": 10, "L": 50, "C": 100, "D": 500, "M": 1000}
 CHAPTER_RE = re.compile(r"^CHAPTER\.?\s+([IVXLCDM]+|\d+)\b\.?\s*(.*)$", re.IGNORECASE)
 DIVISION_RE = re.compile(r"^(BOOK|PART)\s+([IVXLCDM]+|\d+)\b\.?\s*(.*)$", re.IGNORECASE)
 SECTION_RE = re.compile(r"^Sec(?:t)?[.,]\s*(\d+)\.", re.IGNORECASE)
@@ -40,22 +70,11 @@ PROFILES = {"pg7370": "treatise", "pg10615": "essay", "pg3207": "hobbes",
 LEGACY_PROFILES = {"treatise", "essay", "hobbes", "mill", "burke"}
 NEW_PROFILES = set(PROFILES.values()) - LEGACY_PROFILES
 G8_PROFILES = {"constitution", "bill_of_rights", "federalist", "novanglus", "lapsley", "briggs"}
-G8_TITLES = {
-    "constitution": "The United States Constitution", "bill_of_rights": "The United States Bill of Rights",
-    "federalist": "The Federalist Papers", "novanglus": "Novanglus", "massachusettensis": "Massachusettensis",
-    "garnet_address": "An Address to the Slaves of the United States of America",
-    "lyceum": "The Lyceum Address", "peoria": "The Peoria Speech", "house_divided": "The House Divided Speech",
-    "debates": "The Lincoln-Douglas Debates", "cooper_union": "The Cooper Union Address",
-    "first_inaugural": "The First Inaugural Address", "proclamation": "The Emancipation Proclamation",
-    "greeley": "Letter to Horace Greeley", "gettysburg": "The Gettysburg Address",
-    "hodges": "Letter to Albert G. Hodges", "second_inaugural": "The Second Inaugural Address",
-}
 FEDERALIST_AUTHORS = {"HAMILTON": "Alexander Hamilton", "MADISON": "James Madison", "JAY": "John Jay",
                       "MADISON, WITH HAMILTON": "James Madison"}
 FEDERALIST_DISPUTED = (*range(49, 59), 62, 63)
 FEDERALIST_JOINT = (18, 19, 20)
 FEDERALIST_MARKER_RE = re.compile(r"\(E?\d{1,2}\)")
-ATTRIBUTION_KEYS = ("authorship", "author_candidates", "author_note")
 BRIGGS_GLOSS_RE = re.compile(r"\s*\[(?:Southernmost Illinois|Senator Douglas|President Pierce|"
                              r"Chief Justice Taney|President Buchanan|[1-7])\]")
 G8_EXPECTED_PAIRS = {
@@ -114,18 +133,6 @@ G9_OUTSIDE_SCOPE = {
     'CURSORY REMARKS BY HUGH HENRY BRACKENRIDGE.': 'cursory_remarks',
     'LETTER OF A FRIEND TO THE CONSTITUTION, WRITTEN BY DANIEL CARROLL.': 'friend_to_the_constitution',
     'LETTER OF A STEADY AND OPEN REPUBLICAN, WRITTEN BY CHARLES PINCKNEY.': 'steady_republican',
-}
-G9_ATTRIBUTION = {
-    'cassius': ('attributed', 'James Sullivan', 'Attributed to James Sullivan; the letters were signed Cassius', 'attributed to James Sullivan'),
-    'agrippa': ('attributed', 'James Winthrop; Elbridge Gerry', 'Attributed to James Winthrop; Elbridge Gerry has also been proposed', 'attributed to James Winthrop'),
-    'landholder': ('attributed', 'Oliver Ellsworth', 'Attributed to Oliver Ellsworth; the letters were signed A Landholder', 'attributed to Oliver Ellsworth'),
-    'maryland_landholder': ('disputed', 'Daniel of St. Thomas Jenifer; Daniel Carroll; James McHenry; Oliver Ellsworth', "Author disputed; Ford printed it among Oliver Ellsworth's letters, but it is probably by a Maryland writer", 'authorship disputed: Daniel of St. Thomas Jenifer, Daniel Carroll, James McHenry or Oliver Ellsworth'),
-    'cato': ('disputed', 'George Clinton; Abraham Yates Jr.; John Williams', 'Author disputed; Ford credited George Clinton, which is unproven', 'authorship disputed: George Clinton, Abraham Yates Jr. or John Williams'),
-    'caesar': ('unknown', 'Alexander Hamilton', 'Author unknown; Ford credited Alexander Hamilton, which modern scholarship rejects', 'author unknown; not Alexander Hamilton'),
-    'caution': ('attributed', 'Samuel Chase', 'Attributed to Samuel Chase', 'attributed to Samuel Chase'),
-    'plain_dealer': ('attributed', 'Spencer Roane', 'Attributed to Spencer Roane', 'attributed to Spencer Roane'),
-    'plebeian': ('attributed', 'Melancton Smith', 'Attributed to Melancton Smith', 'attributed to Melancton Smith'),
-    'federal_farmer': ('disputed', 'Melancton Smith; Elbridge Gerry; Richard Henry Lee', 'Author disputed; Ford credited Richard Henry Lee, which is doubted; Melancton Smith and Elbridge Gerry have been proposed', 'authorship disputed: Melancton Smith, Elbridge Gerry or Richard Henry Lee'),
 }
 G9_EXPECTED_PAIRS = {'pg31891': {(row[0], row[2]) for row in FORD_SERIES.values()} | {('maryland_landholder', G9_AUTHORS['maryland_landholder'])},
                      'pg47110': {(row[0], row[2]) for row in FORD_PAMPHLETS.values()}}
@@ -375,13 +382,6 @@ MILL_ENDNOTE_OPEN = re.compile(r"^\d+\s*\(\)\s*\[\s*")
 # <pre>[Footnote: ...]</pre>, once as a <p>[FOOTNOTE: ...] and once misspelled
 # "[Footenote:". One note runs on through two <p>s and closes with "]".
 HUME_NOTE_OPEN = re.compile(r"^\[\s*Foot(?:e)?note\b[^:]*:\s*", re.IGNORECASE)
-# Page numbers, note anchors and note backlinks are navigation, not prose.
-NOISE_SELECTOR = ".x-ebookmaker-pageno, .pagenum, .fnanchor, .fnref, .label, .mnumtag"
-NAV_LINK_PREFIXES = ("fnanchor", "ref_", "footnote", "linknote-", "linknoteref-")
-NOTE_LINK_PREFIXES = ("fnanchor", "ref_")
-# Locator components in order, with how each one is printed.
-LOCATOR_FORMATS = {"division": "{}", "volume": "{}", "book": "{}", "part": "{}",
-                   "chapter": "Chapter {}", "heading": "{}", "section": "§{}"}
 # Owner metadata that describes the owner block itself, so a note must not inherit it.
 BLOCK_ONLY_METADATA = {"block_id", "source_href", "source_block", "source_anchor",
                        "content_type", "literary_form", "voice"}
@@ -521,36 +521,6 @@ def clarkson_prepare(soup, context):
         run = []
 
 
-def br_lines(element):
-    """Text with a line break only where the source has <br>; source wrapping is collapsed."""
-    node = strip_navigation(copy(element))
-    for br in node.find_all("br"):
-        br.replace_with("\x00")
-    return "\n".join(line for line in (clean(part) for part in node.get_text().split("\x00")) if line)
-
-
-def clean(text: str) -> str:
-    return " ".join(text.split())
-
-
-def clean_lines(text: str) -> str:
-    """Normalise whitespace within each line and drop blank lines."""
-    return "\n".join(line for line in map(clean, text.splitlines()) if line)
-
-
-def href_fragment(href: str) -> str:
-    return urlsplit(href).fragment.lower()
-
-
-def anchor_ids(element: Tag) -> list[str]:
-    """IDs on the element and its descendants, outermost first."""
-    return [a["id"] for a in [element, *element.find_all(id=True)] if a.get("id")]
-
-
-def is_verse(element: Tag) -> bool:
-    return "poem" in element.get("class", []) or element.select_one(".poem") is not None
-
-
 def is_wollstonecraft_verse(profile: str, element: Tag) -> bool:
     return profile == "wollstonecraft" and element.get("id") in WOLLSTONECRAFT_VERSE
 
@@ -568,132 +538,6 @@ def double_quoted_share(text: str) -> float:
     if start is not None:
         inside += len(text) - start
     return inside / len(text) if text else 0.0
-
-
-def strip_navigation(node: Tag) -> Tag:
-    """Remove page numbers and note anchors/backlinks from ``node`` in place."""
-    for noise in node.select(NOISE_SELECTOR):
-        noise.decompose()
-    for link in node.find_all("a", href=True):
-        if link.decomposed:
-            continue  # nested in a link removed above (html.parser keeps nested <a>)
-        if href_fragment(link["href"]).startswith(NAV_LINK_PREFIXES):
-            link.decompose()
-    return node
-
-
-def roman_to_int(numeral: str) -> int:
-    if numeral.isdigit():
-        return int(numeral)
-    numeral = numeral.upper()
-    return sum(-ROMAN[a] if ROMAN.get(b, 0) > ROMAN[a] else ROMAN[a]
-               for a, b in zip(numeral, numeral[1:] + " "))
-
-
-def table_text(table: Tag) -> str:
-    """Label each data row so table chunks retain the column meanings."""
-    rows = [[clean(c.get_text(" ")) for c in row.find_all(["td", "th"], recursive=False)]
-            for row in table.find_all("tr")]
-    if not rows:
-        raise ValueError("Selected table has no rows")
-    if any(int(c.get("colspan", 1)) != 1 or int(c.get("rowspan", 1)) != 1
-           for c in table.find_all(["td", "th"])):
-        raise ValueError("Selected table needs an explicit spanning-cell profile")
-    if all(len(row) == 1 for row in rows):
-        return "\n".join(row[0] for row in rows if row[0])
-    headers = rows[0]
-    if any(len(row) != len(headers) for row in rows):
-        raise ValueError("Selected table has inconsistent column counts")
-    return "\n".join(" | ".join(f"{headers[i] or 'Item'}: {value}"
-                               for i, value in enumerate(row))
-                     for row in rows[1:] if any(row))
-
-
-def block_text(element: Tag) -> str:
-    element = strip_navigation(copy(element))
-    if element.name == "table":
-        return table_text(element)
-    if element.name == "pre":
-        return preserved_lines(element)
-    tables = element.find_all("table")
-    for table in tables:
-        table.replace_with("\n" + table_text(table) + "\n")
-    verse = is_verse(element)
-    if verse:
-        for br in element.find_all("br"):
-            br.replace_with("\n")
-    if verse or tables:
-        return clean_lines(element.get_text())
-    return inline_text(element)
-
-
-def is_body(child: Tag, classes: set[str]) -> bool:
-    if child.name in {"p", "pre", "table"} or "poem" in classes:
-        return True
-    if child.name == "div":
-        return "pre" in classes
-    return child.name == "li" and not child.find(["p", "table", "ul", "ol"])
-
-
-def blocks(node: Tag):
-    """Yield atomic blocks once, including non-paragraph verse and notes."""
-    for child in node.children:
-        if isinstance(child, PreformattedString):
-            continue  # comments, CDATA and processing instructions are not text
-        if isinstance(child, NavigableString):
-            if clean(str(child)):
-                yield "text", child
-            continue
-        classes = set(child.get("class", []))
-        if child.name in {"script", "style", "nav", "header", "footer", "svg"} or classes & {
-            "pg-boilerplate", "x-ebookmaker-cover", "x-ebookmaker-pageno", "pagenum"
-        }:
-            yield "excluded", child
-        elif classes & {"footnote", "note"}:
-            yield "note", child
-        elif child.name in {"h1", "h2", "h3", "h4", "h5", "h6"}:
-            yield "heading", child
-        elif "xhtml_center" in classes:
-            yield "title", child
-        elif child.name == "a" and child.get("href") and href_fragment(child["href"]).startswith(NOTE_LINK_PREFIXES):
-            yield "note_link", child
-        elif is_body(child, classes):
-            yield "body", child
-        elif child.name in {"img", "hr", "br"}:
-            yield "excluded", child
-        else:
-            yield from blocks(child)
-
-
-def resolve_href(href: str, target: str) -> str | None:
-    parsed = urlsplit(target)
-    if parsed.scheme or not parsed.fragment:
-        return None
-    path = posixpath.normpath(posixpath.join(posixpath.dirname(href), unquote(parsed.path))) if parsed.path else href
-    return path + "#" + unquote(parsed.fragment)
-
-
-def inline_text(element, preserve_lines=False):
-    """Keep inline words intact; separate only actual line/block boundaries."""
-    node = strip_navigation(copy(element))
-    for br in node.find_all('br'):
-        br.replace_with('\n')
-    for tag in node.find_all(['p', 'div', 'li']):
-        tag.insert_before('\n')
-        tag.insert_after('\n')
-    return clean_lines(node.get_text()) if preserve_lines else clean(node.get_text())
-
-
-def preserved_lines(element):
-    if element.name == 'div' and element.find(True):
-        raise ValueError('Selected div.pre contains markup')
-    node = strip_navigation(copy(element))
-    return '\n'.join(line.rstrip() for line in textwrap.dedent(node.get_text()).splitlines()).strip('\n')
-
-
-def verse_or_inline(element):
-    """A verse block keeps its lines; any other block is one line of inline text."""
-    return block_text(element) if is_verse(element) else inline_text(element)
 
 
 def douglass_text(element):
@@ -794,16 +638,6 @@ def new_text(element, profile):
     return text
 
 
-def roman_label(number):
-    result = ''
-    for value, label in ((1000, 'M'), (900, 'CM'), (500, 'D'), (400, 'CD'), (100, 'C'),
-                         (90, 'XC'), (50, 'L'), (40, 'XL'), (10, 'X'), (9, 'IX'), (5, 'V'), (4, 'IV'), (1, 'I')):
-        while number >= value:
-            result += label
-            number -= value
-    return result
-
-
 def set_chapter(state, match):
     """Record a CHAPTER_RE match; a heading without a printed title keeps none."""
     state['chapter'] = roman_to_int(match[1])
@@ -819,19 +653,6 @@ def set_critique_section(state, number):
         state.pop('heading')
 
 
-# What a new G8/G9 work must not inherit from the work before it (the union of the two former lists).
-WORK_START_FIELDS = (*LOCATOR_FORMATS, 'dateline', 'section_title', *ATTRIBUTION_KEYS, 'label_is_editorial',
-                     'date_corrected', 'date_note')
-
-
-def g8_work(state, context, key, author, *, heading=None):
-    """A selected G8 work starts with a clean hierarchy and an explicit author."""
-    for field in WORK_START_FIELDS:
-        state.pop(field, None)
-    state.update(work=G8_TITLES[key], work_id=state['source_id'] + ':' + key, author=author)
-    if heading:
-        state['heading'] = heading
-    context['active'] = True
 
 
 def g8_heading(profile, element, state, context, division, text):
@@ -1088,14 +909,6 @@ def ford_prepare(soup, context, profile):
                     break
                 if sib.name != 'hr':
                     sib['class'] = sib.get('class', []) + ['g9-ford-note']
-
-
-def g9_work(state, key, title, author):
-    for field in WORK_START_FIELDS:
-        state.pop(field, None)
-    state.update(work=title, work_id=state['source_id'] + ':' + key, author=author)
-    if attribution := G9_ATTRIBUTION.get(key):
-        state.update(authorship=attribution[0], author_candidates=attribution[1], author_note=attribution[2])
 
 
 def g9_letter(state, context, key, label, division):
