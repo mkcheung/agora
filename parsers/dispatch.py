@@ -274,7 +274,7 @@ def g8_body(profile, element, state, context, raw):
         if date:
             state['dateline'] = date[1]
     if (hook := hooks_for(profile).g8_body) is not None:
-        if (reason := hook(element, state, context, raw, upper)) is not PASS:
+        if (reason := hook(profile, element, state, context, raw, upper)) is not PASS:
             return reason
     elif profile == 'constitution':
         if element.name == 'pre':
@@ -386,7 +386,7 @@ def profile_heading(profile, element, state, context, text):
     # shared: ford_essays, ford_pamphlets (G9)
     if profile in G9_PROFILES:
         return g9_heading(profile, element, state, context, division, text)
-    if (hook := hooks.heading_first) is not None and hook(element, state, context, text, upper, clear, division):
+    if (hook := hooks.heading_first) is not None and hook(profile, element, state, context, text, upper, clear, division):
         return
     if profile == 'walker' and context.get('garnet'):
         if upper == 'ADDRESS TO THE SLAVES OF THE U.S.':
