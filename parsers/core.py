@@ -13,7 +13,6 @@ from .common import (
     AUTHOR_OVERRIDES,
     BURKE_OTHER_SPEAKERS,
     BURKE_WORKS,
-    CLARKSON_SKIP_LINES,
     DOUGLASS_DATELINES,
     DOUGLASS_EXCLUDED_NOTES,
     DOUGLASS_OCCASION_TAILS,
@@ -39,7 +38,6 @@ from .common import (
     TITLE_OVERRIDES,
     VOICE_PREFIXES,
     WALKER_ARTICLE_TITLES,
-    clarkson_prepare,
     ford_prepare,
     g9_body,
     g9_note,
@@ -196,8 +194,6 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
         soup = BeautifulSoup(item.get_content(), "html.parser")
         if (hook := hooks.prepare) is not None:
             hook(soup, context)
-        if profile == 'clarkson':
-            clarkson_prepare(soup, context)
         # shared: ford_essays, ford_pamphlets (G9)
         if profile in G9_PROFILES:
             ford_prepare(soup, context, profile)
@@ -289,9 +285,6 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
                 hooks.heading_block(run, kind, element, raw, upper, href, position, last_doc)
                 continue
             if (hook := hooks.after_heading) is not None and hook(run, kind, element, raw, upper, href, position, last_doc):
-                continue
-            if profile == 'clarkson' and context['active'] and upper in CLARKSON_SKIP_LINES:
-                exclude(CLARKSON_SKIP_LINES[upper], href, position, raw)
                 continue
             if profile == 'novanglus' and kind == 'note':
                 if referencing_doc(element, href) is not None:

@@ -17,12 +17,6 @@ from .common import BURKE_EDITORIAL_NOTES as BURKE_EDITORIAL_NOTES
 from .common import BURKE_OTHER_SPEAKERS as BURKE_OTHER_SPEAKERS
 from .common import BURKE_WORKS as BURKE_WORKS
 from .common import CHAPTER_RE as CHAPTER_RE
-from .common import CLARKSON_CHAPTER_RE as CLARKSON_CHAPTER_RE
-from .common import CLARKSON_CONTENTS_RE as CLARKSON_CONTENTS_RE
-from .common import CLARKSON_ERRATA_RE as CLARKSON_ERRATA_RE
-from .common import CLARKSON_INLINE as CLARKSON_INLINE
-from .common import CLARKSON_PARTS as CLARKSON_PARTS
-from .common import CLARKSON_SKIP_LINES as CLARKSON_SKIP_LINES
 from .common import CRITIQUE_TRANSLATOR_NOTES as CRITIQUE_TRANSLATOR_NOTES
 from .common import DIVISION_RE as DIVISION_RE
 from .common import DOUGLASS_APPENDIX as DOUGLASS_APPENDIX
@@ -92,7 +86,6 @@ from .common import VOICE_PREFIXES as VOICE_PREFIXES
 from .common import WALKER_ARTICLE_TITLES as WALKER_ARTICLE_TITLES
 from .common import WALKER_OWN_VERSE as WALKER_OWN_VERSE
 from .common import WOLLSTONECRAFT_VERSE as WOLLSTONECRAFT_VERSE
-from .common import clarkson_prepare as clarkson_prepare
 from .common import double_quoted_share as double_quoted_share
 from .common import douglass_text as douglass_text
 from .common import ford_prepare as ford_prepare
@@ -127,6 +120,13 @@ from .montesquieu import OLL_BOOK_RE as OLL_BOOK_RE
 from .montesquieu import OLL_CHAPTER_RE as OLL_CHAPTER_RE
 from .montesquieu import OLL_EDITIONS as OLL_EDITIONS
 from .montesquieu import _parse_montesquieu as _parse_montesquieu
+from .profiles.clarkson import CLARKSON_CHAPTER_RE as CLARKSON_CHAPTER_RE
+from .profiles.clarkson import CLARKSON_CONTENTS_RE as CLARKSON_CONTENTS_RE
+from .profiles.clarkson import CLARKSON_ERRATA_RE as CLARKSON_ERRATA_RE
+from .profiles.clarkson import CLARKSON_INLINE as CLARKSON_INLINE
+from .profiles.clarkson import CLARKSON_PARTS as CLARKSON_PARTS
+from .profiles.clarkson import CLARKSON_SKIP_LINES as CLARKSON_SKIP_LINES
+from .profiles.clarkson import clarkson_prepare as clarkson_prepare
 from .profiles.clifford import CLIFFORD_RUN_INS as CLIFFORD_RUN_INS
 from .profiles.clifford import CLIFFORD_WORKS as CLIFFORD_WORKS
 from .profiles.critique import is_run_in as is_run_in

@@ -9,8 +9,6 @@ from bs4 import Tag
 from .common import (
     BRIGGS_GLOSS_RE,
     CHAPTER_RE,
-    CLARKSON_CHAPTER_RE,
-    CLARKSON_PARTS,
     DOUGLASS_APPENDIX,
     DOUGLASS_OWN_VERSE,
     DOUGLASS_PARTS,
@@ -46,7 +44,6 @@ from .profiles import hooks_for
 from .profiles.base import PASS
 from .text import (
     block_text,
-    br_lines,
     inline_text,
     is_verse,
     preserved_lines,
@@ -86,10 +83,6 @@ def new_text(element, profile):
         return preserved_lines(element)
     if (hook := hooks.text_br) is not None and (whole := hook(element, profile)) is not PASS:
         return whole
-    if profile == 'clarkson' and (element.name == 'blockquote' or is_verse(element)) and element.find('br'):
-        # Verse, and notes quoting verse, several sources or the colour diagram: the source
-        # also wraps long lines, so only <br> may break a line.
-        return br_lines(element)
     if is_verse(element):
         return block_text(element)
     if (hook := hooks.text_inline) is not None and (whole := hook(element, profile)) is not PASS:
@@ -426,34 +419,6 @@ def profile_heading(profile, element, state, context, text):
             return  # the TOC, Garnet's texts, the Appeal's title page, "APPEAL. &c."
         else:
             raise ValueError(f'Unrecognised Walker heading: {text}')
-    elif profile == 'clarkson':
-        if upper.startswith('TO THE RIGHT HONOURABLE WILLIAM CHARLES COLYEAR'):
-            division()
-            state['heading'] = 'Dedication'
-        elif upper == 'THE PREFACE.':
-            division()
-            state['heading'] = 'Preface'
-        elif upper.startswith(("PUBLISHER'S COMMENDATIONS", 'CONTENTS.', 'ERRATA.')):
-            context['active'] = False  # the bookseller's list, the Contents and the errata
-        elif upper.startswith('AN ESSAY ON THE SLAVERY') and upper.endswith('IN THREE PARTS.'):
-            context['text'] = True  # the half-title: Part headings from here on open the text
-        elif upper in CLARKSON_PARTS and context.get('text'):
-            division(CLARKSON_PARTS[upper][0])
-            state['division_title'] = CLARKSON_PARTS[upper][1]
-            context['await_title'] = True
-        elif not context['active']:
-            return
-        elif context.get('await_title') and 'division_title' not in state:
-            raise ValueError(f'Clarkson Part title awaited after its Part was closed: {text}')
-        elif context.pop('await_title', False) and upper.rstrip('.') == state['division_title'].upper():
-            pass  # the Part's title, already set from CLARKSON_PARTS
-        elif match := CLARKSON_CHAPTER_RE.match(upper):
-            state['chapter'] = roman_to_int(match[1])
-            state['chapter_title'] = context['clarkson_titles'][state['division'], state['chapter']]
-        elif upper in {'FINIS.', 'FOOTNOTES:'}:
-            pass  # Clarkson's notes follow; each resolves to its paragraph by link
-        else:
-            raise ValueError(f'Unrecognised Clarkson heading: {text}')
     elif profile == 'fuller':
         def work(key, title):
             division()

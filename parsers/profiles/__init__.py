@@ -4,6 +4,7 @@ hooks. Montesquieu is listed for completeness: parse_epub routes it by its OLL e
 from ..legacy import heading_block
 from . import (
     beccaria,
+    clarkson,
     clifford,
     critique,
     grimke,
@@ -43,7 +44,7 @@ REGISTRY = {
     "douglass": Profile("douglass"),
     "equiano": Profile("equiano"),
     "walker": Profile("walker"),
-    "clarkson": Profile("clarkson"),
+    "clarkson": Profile("clarkson", prepare=clarkson.prepare, after_heading=clarkson.after_heading, heading=clarkson.heading, text_br=clarkson.text_br),
     "milton": Profile("milton", after_heading=milton.after_heading, heading=milton.heading, voice=milton.voice),
     "thoreau": Profile("thoreau", heading=thoreau.heading),
     "grimke": Profile("grimke", after_inactive=grimke.after_inactive, heading=grimke.heading, text_inline=grimke.text_inline, voice=grimke.voice),
