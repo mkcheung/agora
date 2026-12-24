@@ -47,5 +47,10 @@ NO_HOOKS = Profile(None)
 
 def hooks_for(profile):
     """The hooks of `profile`; NO_HOOKS for any other value, so a public dispatcher called with an
-    unknown profile falls through exactly as before."""
-    return REGISTRY.get(profile, NO_HOOKS)
+    unknown profile falls through exactly as before. An unhashable profile (a list, a set) gets
+    NO_HOOKS too: the dispatchers only compared it with == or tested it against sets, which do not
+    raise for a set, so a lookup error here would be new behaviour."""
+    try:
+        return REGISTRY.get(profile, NO_HOOKS)
+    except TypeError:
+        return NO_HOOKS
