@@ -28,8 +28,6 @@ from .common import (
     FULLER_WOMAN,
     G8_PROFILES,
     G9_PROFILES,
-    JAMES_UNSELECTED,
-    JAMES_WORKS,
     MILL_ENDNOTE_OPEN,
     NEW_PROFILES,
     QUOTED_OPENINGS,
@@ -488,32 +486,6 @@ def profile_heading(profile, element, state, context, text):
             pass  # captions inside the essay and Appendix G and H, not divisions
         else:
             raise ValueError(f'Unrecognised Fuller heading: {text}')
-    elif profile == 'james':
-        context.setdefault('collection', state['work'])
-        title = re.sub(r'\[\d+\]', '', upper).strip().rstrip('.')
-        if element.name == 'h3' and title in JAMES_WORKS:
-            division()
-            work_key, work_title = JAMES_WORKS[title]
-            state.update(work=work_title or context['collection'], work_id=state['source_id'] + ':' + work_key)
-            if work_key == 'preface':
-                state['heading'] = 'Preface'
-            if work_key in JAMES_UNSELECTED:
-                context['active'] = False
-            context['skip_reason'] = 'James essay not selected in G7' if work_key in JAMES_UNSELECTED else None
-        elif not context['active']:
-            return  # the title page, dedication, contents and the "Essays in Popular Philosophy" half-title
-        elif re.fullmatch(r'[IVX]+\.?', upper):
-            if state['work_id'].endswith(':sentiment_of_rationality'):
-                pass  # the essay's only numeral: James prints "I." and no "II."
-            else:
-                state['part'] = 'Section ' + upper.rstrip('.')
-        elif upper.startswith('MEMBERS OF THE MINISTERS'):
-            pass  # the salutation of Reflex Action and Theism
-        elif upper in {'CONTENTS.', 'INDEX.'}:
-            context['active'] = False
-            context['skip_reason'] = None
-        else:
-            raise ValueError(f'Unrecognised James heading: {text}')
 
 
 def selected_text(element, profile):

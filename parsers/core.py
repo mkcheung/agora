@@ -267,9 +267,6 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
                     context['verse_title'] = True
                 exclude(EQUIANO_LINES[raw], href, position, raw)
                 continue
-            if kind == "text" and context['active'] and profile == 'james' and not raw.strip('* '):
-                exclude('asterisks (break in a quoted poem)', href, position, raw)
-                continue
             if kind == 'text' and profile == 'briggs' and raw == '*':
                 exclude('omission marker (abridged by the editor)', href, position, raw)
                 continue
@@ -295,9 +292,6 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
                 continue
             if profile == 'clarkson' and context['active'] and upper in CLARKSON_SKIP_LINES:
                 exclude(CLARKSON_SKIP_LINES[upper], href, position, raw)
-                continue
-            if profile == 'james' and context['active'] and upper.startswith('HARVARD UNIVERSITY, CAMBRIDGE'):
-                exclude('place and date line', href, position, raw)  # under the Preface
                 continue
             if profile == 'novanglus' and kind == 'note':
                 if referencing_doc(element, href) is not None:

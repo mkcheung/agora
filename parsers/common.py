@@ -284,24 +284,6 @@ WALKER_ARTICLE_TITLES = {
 }
 # Walker closes with his own hymn, then two hymns he quotes ("—Common Prayer Book.", "Wesley's Collection.").
 WALKER_OWN_VERSE = "Oh! thou Alpha and Omega!"
-# G7. James's collection (Longmans, 1912 impression of the 1897 book): the Preface and each of the
-# ten essays is its own work. The Preface keeps the collection's title (None).
-JAMES_WORKS = {
-    "PREFACE": ("preface", None),
-    "THE WILL TO BELIEVE": ("will_to_believe", "The Will to Believe"),
-    "IS LIFE WORTH LIVING?": ("is_life_worth_living", "Is Life Worth Living?"),
-    "THE SENTIMENT OF RATIONALITY": ("sentiment_of_rationality", "The Sentiment of Rationality"),
-    "REFLEX ACTION AND THEISM": ("reflex_action_and_theism", "Reflex Action and Theism"),
-    "THE DILEMMA OF DETERMINISM": ("dilemma_of_determinism", "The Dilemma of Determinism"),
-    "THE MORAL PHILOSOPHER AND THE MORAL LIFE": ("moral_philosopher", "The Moral Philosopher and the Moral Life"),
-    "GREAT MEN AND THEIR ENVIRONMENT": ("great_men", "Great Men and Their Environment"),
-    "THE IMPORTANCE OF INDIVIDUALS": ("importance_of_individuals", "The Importance of Individuals"),
-    "ON SOME HEGELISMS": ("some_hegelisms", "On Some Hegelisms"),
-    "WHAT PSYCHICAL RESEARCH HAS ACCOMPLISHED": ("psychical_research", "What Psychical Research Has Accomplished"),
-}
-# G7 selects the Preface and the six essays on belief, freedom and ethics; these four (history,
-# Hegel and psychical research) are not selected.
-JAMES_UNSELECTED = {"great_men", "importance_of_individuals", "some_hegelisms", "psychical_research"}
 # The Essay ships as two Gutenberg volumes that share the essay profile.
 ESSAY_VOLUMES = {"pg10615": "Volume 1", "pg10616": "Volume 2"}
 # pg5669 endnotes read "N () [ text ]" once the return link is stripped; a note may
