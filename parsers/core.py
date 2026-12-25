@@ -225,15 +225,6 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
                 continue
             if (hook := hooks.after_heading) is not None and hook(run, kind, element, raw, upper, href, position, last_doc):
                 continue
-            if profile == 'novanglus' and kind == 'note':
-                if referencing_doc(element, href) is not None:
-                    if 'NOTE BY THE PUBLISHERS' in upper:
-                        exclude('publisher note', href, position, raw)
-                    else:
-                        notes.append((element, href, position, None))
-                else:
-                    exclude('unselected note', href, position, raw)
-                continue
             # shared: ford_essays, ford_pamphlets (G9)
             if profile in G9_PROFILES and kind == 'note':
                 verdict = g9_note(profile, element, source_id, references, href, raw)
@@ -435,8 +426,6 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
         hook(run)
     if profile == 'federalist' and context.get('papers') != set(range(1, 86)):
         raise ValueError('Federalist coverage is not exactly Nos. 1-85')
-    if profile == 'novanglus' and context.get('letters') != {'novanglus': 12, 'massachusettensis': 17}:
-        raise ValueError(f'Unexpected letter coverage: {context.get("letters")}')
     if report is not None:
         report.update(source_id=source_id, profile=profile, blocks=len(documents),
                       works=sorted({d.metadata['work'] for d in documents}),
