@@ -32,7 +32,6 @@ from .text import (
     inline_text,
     is_verse,
     preserved_lines,
-    roman_to_int,
 )
 from .works import ATTRIBUTION_KEYS, G8_TITLES, G9_ATTRIBUTION, g8_work
 
@@ -77,19 +76,6 @@ def g8_heading(profile, element, state, context, division, text):
     upper = text.upper().replace('’', "'")
     if (hook := hooks_for(profile).g8_heading) is not None:
         hook(element, state, context, division, text, upper)
-    elif profile == 'bill_of_rights':
-        if upper.startswith(('PASSED BY CONGRESS', 'RATIFIED')):
-            context.setdefault('document_dates', []).append(text)
-        elif element.name == 'h3' and re.fullmatch(r'[IVX]+', upper):
-            number = roman_to_int(upper)
-            if not 1 <= number <= 10:
-                raise ValueError(f'Unexpected Bill of Rights amendment: {text}')
-            if 'document_dates' not in context:
-                raise ValueError(f'Bill of Rights amendment before its passed/ratified dates: {text}')
-            division('Amendment ' + upper)
-            state.update(label_is_editorial=True, dateline='; '.join(context['document_dates']))
-        elif context['active']:
-            raise ValueError(f'Unexpected Bill of Rights heading: {text}')
     elif profile == 'federalist':
         if match := re.match(r'^FEDERALIST NO\. (\d+)\.\s*(.*?)\.?$', upper):
             number = int(match[1])
