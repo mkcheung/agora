@@ -27,9 +27,6 @@ from .common import (
     SECTION_RE,
     TITLE_OVERRIDES,
     VOICE_PREFIXES,
-    ford_prepare,
-    g9_body,
-    g9_note,
     gutenberg_id,
     is_wollstonecraft_verse,
 )
@@ -42,6 +39,7 @@ from .dispatch import (
     profile_heading,
     selected_text,
 )
+from .ford import ford_prepare, g9_body, g9_note
 from .metadata import BLOCK_ONLY_METADATA, block_metadata, locator
 from .montesquieu import OLL_EDITIONS, _parse_montesquieu
 from .profiles import hooks_for

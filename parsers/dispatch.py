@@ -15,10 +15,9 @@ from .common import (
     QUOTED_VERSE_PROFILES,
     double_quoted_share,
     g7_text,
-    g9_heading,
-    g9_text,
     is_wollstonecraft_verse,
 )
+from .ford import g9_heading, g9_text
 from .profiles import hooks_for
 from .profiles.base import PASS
 from .text import (
