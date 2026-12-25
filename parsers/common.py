@@ -190,11 +190,6 @@ BURKE_WORKS = {
 # These notes explicitly identify a transcriber or discuss Burke in the third
 # person ("Mr. Burke probably had in his mind..."); they are not his prose.
 BURKE_EDITORIAL_NOTES = {"Footnote_24_24", "Footnote_75_75"}
-BURKE_OTHER_SPEAKERS = (
-    "MR. BURKE'S SPEECH ON THE REPORT OF THE ARMY ESTIMATES",
-    "MR. FOX THEN ROSE", "MR. SHERIDAN THEN ROSE",
-    "N.B. AS TO THE PARTICULAR GENTLEMEN", "MR. PITT CONCLUDED THE DEBATE",
-)
 # Explicitly translator glosses / bibliographic identifications, not Kant's prose.
 CRITIQUE_TRANSLATOR_NOTES = {"linknote-28", "linknote-29", "linknote-30", "linknote-31",
                              "linknote-33", "linknote-70"}

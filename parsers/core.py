@@ -11,8 +11,6 @@ from langchain_core.documents import Document
 from .blocks import anchor_ids, blocks, resolve_href
 from .common import (
     AUTHOR_OVERRIDES,
-    BURKE_OTHER_SPEAKERS,
-    BURKE_WORKS,
     EXCLUDED_NOTES,
     EXPECTED_PAIRS,
     G8_PROFILES,
@@ -83,8 +81,6 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
              "work_id": source_id + ":main"}
     if (hook := hooks.init_state) is not None:
         hook(state, source_id, collection)
-    if profile == "burke":
-        state.update(collection=collection, volume="Volume III")
     paragraph = 0
     last_doc = None
     note_owner = None
@@ -266,10 +262,6 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
                 notes.append((element, href, position, last_doc))
                 continue
             if (hook := hooks.before_section) is not None and hook(run, kind, element, raw, upper, href, position, last_doc):
-                continue
-            if (profile == 'burke' and state['work'] == BURKE_WORKS['SUBSTANCE_OF_THE_SPEECH']
-                    and upper.startswith(BURKE_OTHER_SPEAKERS)):
-                exclude('editor/other speaker', href, position, raw)
                 continue
             # shared: NEW_PROFILES
             section = None if new else SECTION_RE.match(raw)

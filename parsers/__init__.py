@@ -13,7 +13,6 @@ from .blocks import is_body as is_body
 from .blocks import resolve_href as resolve_href
 from .common import AUTHOR_OVERRIDES as AUTHOR_OVERRIDES
 from .common import BURKE_EDITORIAL_NOTES as BURKE_EDITORIAL_NOTES
-from .common import BURKE_OTHER_SPEAKERS as BURKE_OTHER_SPEAKERS
 from .common import BURKE_WORKS as BURKE_WORKS
 from .common import CHAPTER_RE as CHAPTER_RE
 from .common import CRITIQUE_TRANSLATOR_NOTES as CRITIQUE_TRANSLATOR_NOTES
@@ -90,6 +89,7 @@ from .montesquieu import OLL_CHAPTER_RE as OLL_CHAPTER_RE
 from .montesquieu import OLL_EDITIONS as OLL_EDITIONS
 from .montesquieu import _parse_montesquieu as _parse_montesquieu
 from .profiles.briggs import BRIGGS_GLOSS_RE as BRIGGS_GLOSS_RE
+from .profiles.burke import BURKE_OTHER_SPEAKERS as BURKE_OTHER_SPEAKERS
 from .profiles.clarkson import CLARKSON_CHAPTER_RE as CLARKSON_CHAPTER_RE
 from .profiles.clarkson import CLARKSON_CONTENTS_RE as CLARKSON_CONTENTS_RE
 from .profiles.clarkson import CLARKSON_ERRATA_RE as CLARKSON_ERRATA_RE
