@@ -18,6 +18,7 @@ from . import (
     fuller,
     grimke,
     groundwork,
+    hobbes,
     hume,
     james,
     lapsley,
@@ -39,7 +40,7 @@ from .base import Profile
 REGISTRY = {
     "treatise": Profile("treatise", heading_block=heading_block),
     "essay": Profile("essay", heading_block=heading_block, init_state=essay.init_state),
-    "hobbes": Profile("hobbes", heading_block=heading_block),
+    "hobbes": Profile("hobbes", heading_block=heading_block, before_excluded=hobbes.before_excluded),
     "mill": Profile("mill", heading_block=heading_block),
     "burke": Profile("burke", heading_block=heading_block, init_state=burke.init_state, before_section=burke.before_section),
     "smith": Profile("smith", heading=smith.heading),

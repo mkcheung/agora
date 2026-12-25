@@ -174,12 +174,6 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
             upper = raw.upper()
             if (hook := hooks.before_excluded) is not None and hook(run, kind, element, raw, upper, href, position, last_doc):
                 continue
-            if kind == 'body' and profile == 'hobbes' and upper.startswith('TO MY MOST HONOR’D FRIEND'):
-                reset('part', 'chapter', 'chapter_title', 'heading', 'section', 'section_title')
-                state['heading'] = 'THE EPISTLE DEDICATORY'
-                context['active'] = True
-                exclude('dedication address', href, position, raw)
-                continue
             if kind == 'body' and profile == 'mill' and upper.startswith('TO THE BELOVED AND DEPLORED MEMORY'):
                 reset('chapter', 'chapter_title', 'heading', 'section', 'section_title')
                 state['heading'] = 'DEDICATION'
