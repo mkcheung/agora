@@ -257,15 +257,6 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
             section = None if new else SECTION_RE.match(raw)
             if (hook := hooks.section_line) is not None and hook(run, kind, element, raw, upper, href, position, last_doc):
                 continue
-            essay_section = re.match(r'^(\d+)\.(?:\s+(.*))?$', raw) if profile == 'essay' else None
-            if essay_section and int(essay_section[1]) > state.get('section', 0):
-                state['section'] = int(essay_section[1])
-                state.pop('section_title', None)
-                if len(raw) < 200:
-                    if essay_section[2]:
-                        state['section_title'] = essay_section[2]
-                    exclude('section heading', href, position, raw)
-                    continue
             if section:
                 state["section"] = int(section.group(1))
             text = selected_text(element, profile)

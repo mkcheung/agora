@@ -40,7 +40,7 @@ from .base import Profile
 
 REGISTRY = {
     "treatise": Profile("treatise", heading_block=heading_block),
-    "essay": Profile("essay", heading_block=heading_block, init_state=essay.init_state),
+    "essay": Profile("essay", heading_block=heading_block, init_state=essay.init_state, section_line=essay.section_line),
     "hobbes": Profile("hobbes", heading_block=heading_block, before_excluded=hobbes.before_excluded),
     "mill": Profile("mill", heading_block=heading_block, before_excluded=mill.before_excluded, note_text_early=mill.note_text_early),
     "burke": Profile("burke", heading_block=heading_block, init_state=burke.init_state, before_section=burke.before_section),
