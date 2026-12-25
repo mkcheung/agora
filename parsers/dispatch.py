@@ -2,54 +2,33 @@
 
 import re
 from collections import Counter
-from copy import copy
 
 from bs4 import Tag
 
 from .common import (
     BRIGGS_GLOSS_RE,
     CHAPTER_RE,
-    CLARKSON_CHAPTER_RE,
-    CLARKSON_PARTS,
-    CLIFFORD_WORKS,
-    DOUGLASS_APPENDIX,
     DOUGLASS_OWN_VERSE,
-    DOUGLASS_PARTS,
-    DOUGLASS_PREFACE_LETTER,
-    EQUIANO_CHAPTER_RE,
-    EQUIANO_OTHER_HANDS,
     FEDERALIST_AUTHORS,
     FEDERALIST_DISPUTED,
     FEDERALIST_JOINT,
     FEDERALIST_MARKER_RE,
-    FULLER_EDITOR_NOTE_RE,
-    FULLER_EXTRACTS,
-    FULLER_PAPERS,
-    FULLER_PAPERS_WORK,
-    FULLER_WOMAN,
     G8_PROFILES,
     G9_PROFILES,
-    JAMES_UNSELECTED,
-    JAMES_WORKS,
     MILL_ENDNOTE_OPEN,
     NEW_PROFILES,
     QUOTED_OPENINGS,
     QUOTED_VERSE_PROFILES,
-    WALKER_OWN_VERSE,
     double_quoted_share,
-    douglass_text,
-    fuller_quotation,
     g7_text,
     g9_heading,
     g9_text,
     is_wollstonecraft_verse,
-    set_chapter,
 )
 from .profiles import hooks_for
 from .profiles.base import PASS
 from .text import (
     block_text,
-    br_lines,
     inline_text,
     is_verse,
     preserved_lines,
@@ -65,40 +44,24 @@ def new_text(element, profile):
         return g9_text(element, profile)
     if (hook := hooks.text_whole) is not None and (whole := hook(element, profile)) is not PASS:
         return whole
-    if profile == 'douglass':
-        return douglass_text(element)
     # shared: clifford, james
     if profile in ('clifford', 'james'):
         return g7_text(element, profile)
     if (hook := hooks.text_element) is not None:
         element = hook(element, profile)
-    if profile == 'walker':
-        # Walker's small capitals are emphasis ("are we MEN?"), typed in lower case in the EPUB.
-        element = copy(element)
-        for caps in element.select('.smcap'):
-            caps.replace_with(caps.get_text().upper())
     if element.name == 'table':
         return block_text(element)
     if (hook := hooks.text_pre) is not None and (whole := hook(element, profile)) is not PASS:
         return whole
-    if element.name == 'pre' and profile == 'fuller':
-        # Fuller's quoted poems: the chunker strips the first line's indentation, so the block does too.
-        return preserved_lines(element).lstrip()
     # shared: critique, paine (with a generic test)
     if element.name == 'pre' and profile in ('critique', 'paine') or 'pre' in element.get('class', []):
         return preserved_lines(element)
     if (hook := hooks.text_br) is not None and (whole := hook(element, profile)) is not PASS:
         return whole
-    if profile == 'clarkson' and (element.name == 'blockquote' or is_verse(element)) and element.find('br'):
-        # Verse, and notes quoting verse, several sources or the colour diagram: the source
-        # also wraps long lines, so only <br> may break a line.
-        return br_lines(element)
     if is_verse(element):
         return block_text(element)
     if (hook := hooks.text_inline) is not None and (whole := hook(element, profile)) is not PASS:
         return whole
-    if profile == 'fuller':
-        return FULLER_EDITOR_NOTE_RE.sub('', inline_text(element))
     text = inline_text(element, preserve_lines=is_wollstonecraft_verse(profile, element))
     if (hook := hooks.text_after) is not None:
         text = hook(element, profile, text)
@@ -353,181 +316,11 @@ def profile_heading(profile, element, state, context, text):
         return g9_heading(profile, element, state, context, division, text)
     if (hook := hooks.heading_first) is not None and hook(profile, element, state, context, text, upper, clear, division):
         return
-    if profile == 'walker' and context.get('garnet'):
-        if upper == 'ADDRESS TO THE SLAVES OF THE U.S.':
-            division()
-            state['heading'] = 'Address'
-        elif context['active']:
-            raise ValueError(f'Unexpected Garnet heading: {text}')
-        return
     if (hook := hooks.heading_text) is not None:
         text, upper = hook(text, upper)
     chapter = CHAPTER_RE.match(text)
     if (hook := hooks.heading) is not None:
         hook(element, state, context, text, upper, chapter, clear, division)
-    elif profile == 'douglass':
-        appendix = next((key for key in DOUGLASS_APPENDIX if upper.startswith(key)), None)
-        if upper in {'MY BONDAGE AND MY FREEDOM', 'BY FREDERICK DOUGLASS', 'CONTENTS'}:
-            context['active'] = False  # title pages and contents
-        elif upper == 'EDITOR’S PREFACE':
-            division()
-            state['heading'] = DOUGLASS_PREFACE_LETTER
-            context['active'] = False  # the editor's words; Douglass's letter opens at its dateline
-        elif upper == 'INTRODUCTION':
-            context['active'] = False  # James McCune Smith's
-        elif upper == 'LIFE AS A FREEMAN':
-            division(DOUGLASS_PARTS[1])
-            context['active'] = False  # until its first chapter
-        elif chapter:
-            if state.get('division') not in DOUGLASS_PARTS:
-                division(DOUGLASS_PARTS[0])
-            clear('heading', 'chapter_title')
-            set_chapter(state, chapter)
-            context['active'] = True
-            context['synopsis'] = True  # every chapter opens with one
-        elif appendix and DOUGLASS_APPENDIX[appendix] is None:
-            division()
-            context['active'] = False
-        elif appendix:
-            division('Appendix')
-            state['part'] = DOUGLASS_APPENDIX[appendix]
-            state['subheading'] = text[len(appendix):].lstrip(' .').strip()
-            context['occasion'] = True  # the occasion line may run on into the next <p>
-        elif upper == 'FOOTNOTES':
-            context['notes_area'] = context['active'] = True
-        elif not context['active']:
-            return
-        else:
-            raise ValueError(f'Unrecognised Douglass heading: {text}')
-    elif profile == 'equiano':
-        # The dedication, subscriber list, volume and verse markers are body blocks or bare text;
-        # parse_epub handles them. Headings mark only chapters and note areas.
-        if match := EQUIANO_CHAPTER_RE.match(upper):
-            clear('chapter', 'chapter_title', 'heading')
-            state['chapter'] = roman_to_int(match[1])
-            context['active'] = True
-            context['await_argument'] = True  # the chapter's argument paragraph comes next
-        elif upper == 'FOOTNOTES:':
-            pass
-        elif not context['active']:
-            if upper == 'CONTENTS':
-                context['skip_reason'] = 'contents'
-            return  # title page, contents, "THE LIFE, &c."
-        else:
-            raise ValueError(f'Unrecognised Equiano heading: {text}')
-    elif profile == 'walker':
-        if upper == 'PREAMBLE.':
-            division('Preamble')
-        elif match := re.match(r'^ARTICLE\s+([IVX]+)\.$', upper):
-            division('Article ' + match[1])
-            context['await_title'] = True  # the subtitle is a p.heading
-        elif upper == 'FOOTNOTES:':
-            pass
-        elif not context['active']:
-            if upper == 'PREFACE.':
-                context['skip_reason'] = "Garnet's 1848 preface and sketch of Walker (other author)"
-            return  # the TOC, Garnet's texts, the Appeal's title page, "APPEAL. &c."
-        else:
-            raise ValueError(f'Unrecognised Walker heading: {text}')
-    elif profile == 'clarkson':
-        if upper.startswith('TO THE RIGHT HONOURABLE WILLIAM CHARLES COLYEAR'):
-            division()
-            state['heading'] = 'Dedication'
-        elif upper == 'THE PREFACE.':
-            division()
-            state['heading'] = 'Preface'
-        elif upper.startswith(("PUBLISHER'S COMMENDATIONS", 'CONTENTS.', 'ERRATA.')):
-            context['active'] = False  # the bookseller's list, the Contents and the errata
-        elif upper.startswith('AN ESSAY ON THE SLAVERY') and upper.endswith('IN THREE PARTS.'):
-            context['text'] = True  # the half-title: Part headings from here on open the text
-        elif upper in CLARKSON_PARTS and context.get('text'):
-            division(CLARKSON_PARTS[upper][0])
-            state['division_title'] = CLARKSON_PARTS[upper][1]
-            context['await_title'] = True
-        elif not context['active']:
-            return
-        elif context.get('await_title') and 'division_title' not in state:
-            raise ValueError(f'Clarkson Part title awaited after its Part was closed: {text}')
-        elif context.pop('await_title', False) and upper.rstrip('.') == state['division_title'].upper():
-            pass  # the Part's title, already set from CLARKSON_PARTS
-        elif match := CLARKSON_CHAPTER_RE.match(upper):
-            state['chapter'] = roman_to_int(match[1])
-            state['chapter_title'] = context['clarkson_titles'][state['division'], state['chapter']]
-        elif upper in {'FINIS.', 'FOOTNOTES:'}:
-            pass  # Clarkson's notes follow; each resolves to its paragraph by link
-        else:
-            raise ValueError(f'Unrecognised Clarkson heading: {text}')
-    elif profile == 'fuller':
-        def work(key, title):
-            division()
-            state.update(work=title, work_id=state['source_id'] + ':' + key)
-        if upper == 'PREFACE TO WOMAN IN THE NINETEENTH CENTURY.':
-            work(*FULLER_WOMAN)
-            state['heading'] = 'Preface'
-        elif upper == 'WOMAN IN THE NINETEENTH CENTURY.' and element.name == 'h2':
-            work(*FULLER_WOMAN)  # the essay has no divisions: paragraphs only
-        elif upper == 'PART II.' and element.name == 'h1':
-            work(*FULLER_PAPERS_WORK)
-            context['active'] = False  # until a selected paper
-        elif upper == 'PART III.' and element.name == 'h1':
-            context['active'] = False  # extracts from her journal and letters, with the editor's notes
-        elif upper == 'APPENDIX.' and element.name == 'h1':
-            work(*FULLER_WOMAN)  # the essay's own Appendix, printed at the end of the volume
-            state['heading'] = 'Appendix'
-        elif state.get('work') == FULLER_PAPERS_WORK[1] and element.name == 'h2':
-            if upper in FULLER_PAPERS:
-                division(FULLER_PAPERS[upper])
-            else:
-                context['active'] = False
-        elif not context['active']:
-            return
-        elif state.get('heading', '').startswith('Appendix') and (match := re.match(r'^([A-H])\.$', upper)):
-            state['heading'] = 'Appendix ' + match[1]
-        elif upper in FULLER_EXTRACTS:
-            context['extract'] = True  # the next block is that writer's text
-        elif upper in {'THE FLYING PIGEON.', 'REPLY OF MR. ADAMS.', 'EURIPIDES. SOPHOCLES.', 'THE SACRED MARRIAGE.'}:
-            pass  # captions inside the essay and Appendix G and H, not divisions
-        else:
-            raise ValueError(f'Unrecognised Fuller heading: {text}')
-    elif profile == 'clifford':
-        if upper in CLIFFORD_WORKS:
-            division()
-            work_key, work_title = CLIFFORD_WORKS[upper]
-            state.update(work=work_title, work_id=state['source_id'] + ':' + work_key)
-        elif not context['active']:
-            return  # the title pages and the publisher's catalogue
-        elif upper.startswith('THE SCIENTIFIC GROUND OF THEIR DISTINCTION'):
-            pass  # Right and Wrong's subtitle
-        elif upper == 'CONTENTS.':
-            context['active'] = False  # the contents, advertisements and colophon follow the essays
-        else:
-            raise ValueError(f'Unrecognised Clifford heading: {text}')
-    elif profile == 'james':
-        context.setdefault('collection', state['work'])
-        title = re.sub(r'\[\d+\]', '', upper).strip().rstrip('.')
-        if element.name == 'h3' and title in JAMES_WORKS:
-            division()
-            work_key, work_title = JAMES_WORKS[title]
-            state.update(work=work_title or context['collection'], work_id=state['source_id'] + ':' + work_key)
-            if work_key == 'preface':
-                state['heading'] = 'Preface'
-            if work_key in JAMES_UNSELECTED:
-                context['active'] = False
-            context['skip_reason'] = 'James essay not selected in G7' if work_key in JAMES_UNSELECTED else None
-        elif not context['active']:
-            return  # the title page, dedication, contents and the "Essays in Popular Philosophy" half-title
-        elif re.fullmatch(r'[IVX]+\.?', upper):
-            if state['work_id'].endswith(':sentiment_of_rationality'):
-                pass  # the essay's only numeral: James prints "I." and no "II."
-            else:
-                state['part'] = 'Section ' + upper.rstrip('.')
-        elif upper.startswith('MEMBERS OF THE MINISTERS'):
-            pass  # the salutation of Reflex Action and Theism
-        elif upper in {'CONTENTS.', 'INDEX.'}:
-            context['active'] = False
-            context['skip_reason'] = None
-        else:
-            raise ValueError(f'Unrecognised James heading: {text}')
 
 
 def selected_text(element, profile):
@@ -566,23 +359,10 @@ def block_voice(profile: str, element: Tag, state: dict, text: str, context: dic
         return 'quotation'
     if (hook := hooks.voice) is not None and (voice := hook(profile, element, state, text, context)) is not PASS:
         return voice
-    if profile == 'walker':
-        if element.find_parent('blockquote') is not None:
-            return 'quotation'
-        if is_verse(element) and not inline_text(element).startswith(WALKER_OWN_VERSE):
-            return 'quotation'
-    if profile == 'equiano':
-        if is_verse(element):  # every verse but his own "Miscellaneous Verses" is quoted
-            return None if state.get('heading') == 'Miscellaneous Verses' else 'quotation'
-        box = element.find_parent(class_='blockquot')
-        if box is not None and any(marker in inline_text(box) for marker in EQUIANO_OTHER_HANDS):
-            return 'document'
     if text.lstrip().startswith(QUOTED_OPENINGS.get(profile, ())):
         return 'quotation'
     if (hook := hooks.voice_late) is not None and (voice := hook(profile, element, state, text, context)) is not PASS:
         return voice
-    if profile == "fuller" and fuller_quotation(element, text, context):
-        return 'quotation'
     # shared: douglass, clarkson, thoreau, james (QUOTED_VERSE_PROFILES)
     if profile in QUOTED_VERSE_PROFILES and content_type(element, profile) == "verse" and text != DOUGLASS_OWN_VERSE:
         return 'quotation'

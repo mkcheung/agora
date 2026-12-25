@@ -13,21 +13,9 @@ from .common import (
     AUTHOR_OVERRIDES,
     BURKE_OTHER_SPEAKERS,
     BURKE_WORKS,
-    CLARKSON_SKIP_LINES,
-    CLIFFORD_RUN_INS,
-    DOUGLASS_DATELINES,
-    DOUGLASS_EXCLUDED_NOTES,
-    DOUGLASS_OCCASION_TAILS,
-    DOUGLASS_PREFACE_LETTER,
-    DOUGLASS_SIGNATURES,
-    EQUIANO_LINES,
-    EQUIANO_PAUSES,
-    EQUIANO_SIGNATURES,
     ESSAY_VOLUMES,
     EXCLUDED_NOTES,
     EXPECTED_PAIRS,
-    FULLER_DATELINE_RE,
-    FULLER_WOMAN,
     G8_PROFILES,
     G9_APPARATUS_REASONS,
     G9_EXPECTED_PAIRS,
@@ -39,8 +27,6 @@ from .common import (
     SECTION_RE,
     TITLE_OVERRIDES,
     VOICE_PREFIXES,
-    WALKER_ARTICLE_TITLES,
-    clarkson_prepare,
     ford_prepare,
     g9_body,
     g9_note,
@@ -62,7 +48,7 @@ from .profiles import hooks_for
 from .profiles.base import PASS
 from .run import ParseRun
 from .text import clean, inline_text
-from .works import LOCATOR_FORMATS, g8_work
+from .works import LOCATOR_FORMATS
 
 
 def parse_epub(path: str, profile: str | None = None, report: dict | None = None) -> list[Document]:
@@ -104,8 +90,6 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
         state["volume"] = ESSAY_VOLUMES[source_id]
     if profile == "burke":
         state.update(collection=collection, volume="Volume III")
-    if profile == "equiano":
-        state["volume"] = "Volume I"  # "VOLUME II" (bare text) switches it
     paragraph = 0
     last_doc = None
     note_owner = None
@@ -168,10 +152,6 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
         """The printed note number where the edition gives one, else its anchor or block position."""
         if (hook := hooks.note_label) is not None and (label := hook(run, element, href, position, ids)) is not PASS:
             return label
-        if profile == 'douglass':
-            if not (printed := re.search(r'\d+', element.get_text())):
-                raise ValueError(f'Douglass note without a printed number: {href}:{position}')
-            return printed[0]  # the printed note number
         if profile == 'federalist':
             if (href, position) not in federalist_note_labels:
                 raise ValueError(f'Federalist note outside the numbered notes after PUBLIUS: {href}:{position}')
@@ -197,8 +177,6 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
         soup = BeautifulSoup(item.get_content(), "html.parser")
         if (hook := hooks.prepare) is not None:
             hook(soup, context)
-        if profile == 'clarkson':
-            clarkson_prepare(soup, context)
         # shared: ford_essays, ford_pamphlets (G9)
         if profile in G9_PROFILES:
             ford_prepare(soup, context, profile)
@@ -219,57 +197,10 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
                 reset('chapter', 'chapter_title', 'heading', 'section', 'section_title')
                 state['heading'] = 'DEDICATION'
                 context['active'] = True
-            if kind == 'body' and profile == 'douglass' and upper.startswith('TO HONORABLE GERRIT SMITH'):
-                reset('division', 'part', 'chapter', 'chapter_title', 'heading', 'subheading')
-                state['heading'] = 'Dedication'
-                context['active'] = True
-            if kind == 'body' and profile == 'douglass' and raw in DOUGLASS_DATELINES:
-                # Douglass's letter in the Editor's Preface starts here.
-                context['active'] = state.get('heading') == DOUGLASS_PREFACE_LETTER
-                exclude('letter dateline', href, position, raw)
-                continue
-            if kind == 'body' and profile == 'equiano' and upper.startswith('TO THE LORDS SPIRITUAL AND TEMPORAL'):
-                reset('chapter', 'chapter_title', 'heading')
-                state['heading'] = 'Dedication to the Parliament of Great Britain'
-                context['active'] = True
-                exclude('dedication address', href, position, raw)
-                continue
-            if kind == 'body' and profile == 'walker' and context['active'] and upper == 'AN ADDRESS':
-                g8_work(state, context, 'garnet_address', 'Henry Highland Garnet')
-                context['active'] = False
-                context.pop('skip_reason', None)
-                context['garnet'] = True
-                exclude('Garnet title block', href, position, raw)
-                continue
-            if kind == 'body' and profile == 'walker' and context.get('garnet'):
-                if upper == 'PREFACE.':
-                    state['heading'] = 'Preface (1848)'
-                    context['active'] = True
-                    exclude('structural heading', href, position, raw)
-                    continue
-                if upper in {'H.H.G.', 'TROY, N.Y., APRIL 15, 1848.', 'BRETHREN AND FELLOW CITIZENS:'}:
-                    exclude('salutation' if upper.startswith('BRETHREN') else 'signature/dateline', href, position, raw)
-                    continue
-            if kind == 'body' and profile == 'walker' and not context['active'] and raw == "WALKER'S" and context.get('skip_reason'):
-                context['skip_reason'] = "the Appeal's title page"  # after Garnet's sketch
             if kind == "excluded":
                 exclude("navigation/license/formatting", href, position, raw)
                 continue
             if (hook := hooks.text_line) is not None and hook(run, kind, element, raw, upper, href, position, last_doc):
-                continue
-            if kind == "text" and profile == 'equiano' and raw in EQUIANO_LINES:
-                if raw in EQUIANO_PAUSES:
-                    context['active'] = False
-                    context['skip_reason'] = EQUIANO_PAUSES[raw]
-                elif raw == 'VOLUME II':
-                    state['volume'] = 'Volume II'
-                elif raw == 'MISCELLANEOUS VERSES,':
-                    state['heading'] = 'Miscellaneous Verses'  # its "or" and subtitle follow
-                    context['verse_title'] = True
-                exclude(EQUIANO_LINES[raw], href, position, raw)
-                continue
-            if kind == "text" and context['active'] and profile == 'james' and not raw.strip('* '):
-                exclude('asterisks (break in a quoted poem)', href, position, raw)
                 continue
             if kind == 'text' and profile == 'briggs' and raw == '*':
                 exclude('omission marker (abridged by the editor)', href, position, raw)
@@ -293,12 +224,6 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
                 hooks.heading_block(run, kind, element, raw, upper, href, position, last_doc)
                 continue
             if (hook := hooks.after_heading) is not None and hook(run, kind, element, raw, upper, href, position, last_doc):
-                continue
-            if profile == 'clarkson' and context['active'] and upper in CLARKSON_SKIP_LINES:
-                exclude(CLARKSON_SKIP_LINES[upper], href, position, raw)
-                continue
-            if profile == 'james' and context['active'] and upper.startswith('HARVARD UNIVERSITY, CAMBRIDGE'):
-                exclude('place and date line', href, position, raw)  # under the Preface
                 continue
             if profile == 'novanglus' and kind == 'note':
                 if referencing_doc(element, href) is not None:
@@ -359,45 +284,6 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
                     continue
                 if outcome is not None:
                     element, kind = outcome
-            if profile == 'equiano' and kind == 'body':
-                if raw in EQUIANO_SIGNATURES:
-                    exclude('author signature', href, position, raw)
-                    continue
-                if context.pop('verse_title', False):
-                    if not raw.startswith('Reflections on the State of my mind'):
-                        raise ValueError(f'Expected the subtitle of the Miscellaneous Verses: {raw[:60]}')
-                    exclude('structural heading', href, position, raw)
-                    continue
-                if context.pop('await_argument', False):
-                    state['chapter_title'] = raw.split('—', 1)[0].rstrip('.')  # the argument stays as text
-            if profile == 'walker' and kind == 'body':
-                if 'returnTOC' in element.get('class', []):
-                    exclude('navigation (transcriber)', href, position, raw)
-                    continue
-                if context.pop('await_title', False):
-                    if 'heading' not in element.get('class', []) or raw.lower() not in WALKER_ARTICLE_TITLES:
-                        raise ValueError(f'Expected a Walker article subtitle: {raw[:60]}')
-                    state['division_title'] = WALKER_ARTICLE_TITLES[raw.lower()]
-                    exclude('structural heading', href, position, raw)
-                    continue
-                if raw == 'PART II.':
-                    exclude('structural heading (quoted hymn)', href, position, raw)
-                    continue
-            if profile == 'fuller':
-                if kind == 'title':
-                    if state['work_id'].endswith(FULLER_WOMAN[0]) and 'heading' not in state and element.find('pre'):
-                        element, kind = element.find('pre'), 'body'  # the essay's two epigraph couplets
-                    else:
-                        if state.get('heading', '').startswith('Appendix'):
-                            context['extract'] = True  # "From Lockhart's Spanish ballads." heads Appendix C
-                        exclude('caption/subtitle', href, position, raw)
-                        continue
-                if FULLER_DATELINE_RE.match(raw):
-                    exclude('dateline', href, position, raw)
-                    continue
-                if raw.startswith('[') and raw.endswith('—ED.]'):
-                    exclude('editor note', href, position, raw)
-                    continue
             if kind == "note_link":
                 note_owner = anchor_docs.get(resolve_href(href, element["href"]))
                 exclude("note navigation", href, position, raw)
@@ -420,45 +306,10 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
                 continue
             if (hook := hooks.before_section) is not None and hook(run, kind, element, raw, upper, href, position, last_doc):
                 continue
-            if profile == 'douglass' and kind == 'body':
-                if context.pop('occasion', False) and raw in DOUGLASS_OCCASION_TAILS:
-                    state['subheading'] = f"{state['subheading']} {raw}"
-                    exclude('heading continuation', href, position, raw)
-                    continue
-                if context.pop('synopsis', False):
-                    if 'letter' not in element.get('class', []):
-                        raise ValueError(f'Douglass chapter without its synopsis: {href}:{position}')
-                    exclude('chapter synopsis', href, position, raw)
-                    continue
-                if raw in DOUGLASS_SIGNATURES:
-                    if state.get('heading') == DOUGLASS_PREFACE_LETTER:
-                        context['active'] = False  # the editor closes the preface
-                    exclude('author signature', href, position, raw)
-                    continue
-                if state.get('division') == 'Appendix' and raw.startswith('[') and raw.endswith(']'):
-                    exclude('editor note', href, position, raw)  # "[After an eloquent ... exposition ...]"
-                    continue
-                if context.get('notes_area'):
-                    if 'foot' in element.get('class', []):
-                        if not (printed := re.match(r'\d+', raw)):
-                            raise ValueError(f'Douglass note without its printed number at {href}:{position}: {raw[:60]}')
-                        context['open_note'] = number = int(printed[0])
-                        if number in DOUGLASS_EXCLUDED_NOTES:
-                            exclude(DOUGLASS_EXCLUDED_NOTES[number], href, position, raw)
-                        else:
-                            notes.append((element, href, position, None))  # owned through its backlink
-                        continue
-                    if context.get('open_note') == 8:
-                        # Note 8 copies Thomas Auld's bill of sale and Hugh Auld's deed of manumission.
-                        exclude('quoted legal documents (Thomas and Hugh Auld)', href, position, raw)
-                        continue
-                    raise ValueError(f'Unexpected paragraph among Douglass notes: {href}:{position}')
             if (profile == 'burke' and state['work'] == BURKE_WORKS['SUBSTANCE_OF_THE_SPEECH']
                     and upper.startswith(BURKE_OTHER_SPEAKERS)):
                 exclude('editor/other speaker', href, position, raw)
                 continue
-            if profile == 'clifford' and (run_in := next((t for t in CLIFFORD_RUN_INS if raw.startswith(t + '.—')), None)):
-                state['part'] = run_in  # the paragraph keeps its printed run-in title
             # shared: NEW_PROFILES
             section = None if new else SECTION_RE.match(raw)
             if (hook := hooks.section_line) is not None and hook(run, kind, element, raw, upper, href, position, last_doc):
