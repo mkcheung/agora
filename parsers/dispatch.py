@@ -34,7 +34,7 @@ from .text import (
     preserved_lines,
     roman_to_int,
 )
-from .works import ATTRIBUTION_KEYS, G8_TITLES, G9_ATTRIBUTION, LOCATOR_FORMATS, g8_work
+from .works import ATTRIBUTION_KEYS, G8_TITLES, G9_ATTRIBUTION, g8_work
 
 
 def new_text(element, profile):
@@ -77,15 +77,6 @@ def g8_heading(profile, element, state, context, division, text):
     upper = text.upper().replace('’', "'")
     if (hook := hooks_for(profile).g8_heading) is not None:
         hook(element, state, context, division, text, upper)
-    elif profile == 'constitution':
-        if upper.startswith('THE CONSTITUTION OF THE UNITED STATES'):
-            division()
-            state.update(heading='Preamble', label_is_editorial=True)
-        elif match := re.fullmatch(r'ARTICLE\s+([IVX]+)', upper):
-            division('Article ' + match[1])
-            state.pop('label_is_editorial', None)
-        elif context['active']:
-            raise ValueError(f'Unexpected Constitution heading: {text}')
     elif profile == 'bill_of_rights':
         if upper.startswith(('PASSED BY CONGRESS', 'RATIFIED')):
             context.setdefault('document_dates', []).append(text)
@@ -204,17 +195,6 @@ def g8_body(profile, element, state, context, raw):
     if (hook := hooks_for(profile).g8_body) is not None:
         if (reason := hook(profile, element, state, context, raw, upper)) is not PASS:
             return reason
-    elif profile == 'constitution':
-        if element.name == 'pre':
-            return "transcriber's note"
-        if element.find_parent(id='sig') is not None:
-            return 'signatures'
-        if upper.startswith('DONE IN CONVENTION'):
-            for key in LOCATOR_FORMATS:
-                state.pop(key, None)
-            state.update(heading='Attestation', label_is_editorial=True)
-        elif match := re.match(r'^SECTION\s+(\d+)\.', upper):
-            state['part'] = 'Section ' + match[1]
     elif profile == 'federalist':
         if upper in FEDERALIST_AUTHORS:
             if 'paper' not in context:
