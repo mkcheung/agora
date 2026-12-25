@@ -13,7 +13,6 @@ from .common import (
     AUTHOR_OVERRIDES,
     BURKE_OTHER_SPEAKERS,
     BURKE_WORKS,
-    ESSAY_VOLUMES,
     EXCLUDED_NOTES,
     EXPECTED_PAIRS,
     G8_PROFILES,
@@ -84,8 +83,6 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
              "work_id": source_id + ":main"}
     if (hook := hooks.init_state) is not None:
         hook(state, source_id, collection)
-    if profile == "essay":
-        state["volume"] = ESSAY_VOLUMES[source_id]
     if profile == "burke":
         state.update(collection=collection, volume="Volume III")
     paragraph = 0

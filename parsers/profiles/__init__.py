@@ -12,6 +12,7 @@ from . import (
     critique,
     douglass,
     equiano,
+    essay,
     federalist,
     fuller,
     grimke,
@@ -36,7 +37,7 @@ from .base import Profile
 
 REGISTRY = {
     "treatise": Profile("treatise", heading_block=heading_block),
-    "essay": Profile("essay", heading_block=heading_block),
+    "essay": Profile("essay", heading_block=heading_block, init_state=essay.init_state),
     "hobbes": Profile("hobbes", heading_block=heading_block),
     "mill": Profile("mill", heading_block=heading_block),
     "burke": Profile("burke", heading_block=heading_block),

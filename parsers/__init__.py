@@ -19,7 +19,6 @@ from .common import CHAPTER_RE as CHAPTER_RE
 from .common import CRITIQUE_TRANSLATOR_NOTES as CRITIQUE_TRANSLATOR_NOTES
 from .common import DIVISION_RE as DIVISION_RE
 from .common import DOUGLASS_OWN_VERSE as DOUGLASS_OWN_VERSE
-from .common import ESSAY_VOLUMES as ESSAY_VOLUMES
 from .common import EXCLUDED_NOTES as EXCLUDED_NOTES
 from .common import EXPECTED_PAIRS as EXPECTED_PAIRS
 from .common import FEDERALIST_AUTHORS as FEDERALIST_AUTHORS
@@ -117,6 +116,7 @@ from .profiles.equiano import EQUIANO_LINES as EQUIANO_LINES
 from .profiles.equiano import EQUIANO_OTHER_HANDS as EQUIANO_OTHER_HANDS
 from .profiles.equiano import EQUIANO_PAUSES as EQUIANO_PAUSES
 from .profiles.equiano import EQUIANO_SIGNATURES as EQUIANO_SIGNATURES
+from .profiles.essay import ESSAY_VOLUMES as ESSAY_VOLUMES
 from .profiles.federalist import FEDERALIST_DISPUTED as FEDERALIST_DISPUTED
 from .profiles.federalist import FEDERALIST_JOINT as FEDERALIST_JOINT
 from .profiles.federalist import FEDERALIST_MARKER_RE as FEDERALIST_MARKER_RE

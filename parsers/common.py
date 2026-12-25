@@ -179,8 +179,6 @@ QUOTED_OPENINGS = {
               '"A difficulty is solved, a mystery unriddled',  # Bain
               '"Little inconveniences, exertions, pains'),  # James Hinton
 }
-# The Essay ships as two Gutenberg volumes that share the essay profile.
-ESSAY_VOLUMES = {"pg10615": "Volume 1", "pg10616": "Volume 2"}
 # pg5669 endnotes read "N () [ text ]" once the return link is stripped; a note may
 # run over several p.foot paragraphs, and only the last one closes the bracket.
 MILL_ENDNOTE_OPEN = re.compile(r"^\d+\s*\(\)\s*\[\s*")
