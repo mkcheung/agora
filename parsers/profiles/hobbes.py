@@ -1,5 +1,5 @@
-"""Profile `hobbes`: its arms, moved verbatim from core.py/dispatch.py into the hooks HOOKS.md §6 assigns
-(R1–R4)."""
+"""Profile `hobbes`: its arms, moved verbatim from core.py into the hooks HOOKS.md §6 assigns (R1–R4). Its heading-
+path arms stay in legacy.py (HOOKS.md D6)."""
 
 
 def before_excluded(run, kind, element, raw, upper, href, position, last_doc):

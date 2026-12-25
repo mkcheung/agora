@@ -1,4 +1,4 @@
-"""Profile `briggs`: its arms, moved verbatim from core.py/dispatch.py into the hooks HOOKS.md §6 assigns
+"""Profile `briggs`: its arms, moved verbatim from core.py and dispatch.py into the hooks HOOKS.md §6 assigns
 (R1–R4). Also its own definitions from common.py: BRIGGS_GLOSS_RE."""
 
 import re

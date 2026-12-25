@@ -1,5 +1,6 @@
-"""Profile `novanglus`: its arms, moved verbatim from core.py/dispatch.py into the hooks HOOKS.md §6 assigns
-(R1–R4)."""
+"""Profile `novanglus`: its arms, moved verbatim from core.py and dispatch.py into the hooks HOOKS.md §6 assigns
+(R1–R4). Its g8_body hook returns an exclusion reason, or PASS to fall through to the shared arms after it; it
+must never return None (that would skip the shared lapsley/briggs arm). HOOKS.md §4, §8 item 12."""
 
 import re
 from collections import Counter

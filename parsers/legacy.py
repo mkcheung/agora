@@ -12,6 +12,7 @@ def heading_block(run, kind, element, raw, upper, href, position, last_doc):
         context['active'] = True
         exclude('dedication address', href, position, raw)
         return
+    # profiles/mill.py (before_excluded) sets this heading at Mill's dedication
     if profile == 'mill' and state.get('heading') == 'DEDICATION':
         state.pop('heading')
         context['active'] = False  # Courtney's introduction follows Mill's dedication.

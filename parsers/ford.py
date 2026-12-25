@@ -1,7 +1,11 @@
-"""The G9 family (ford_essays, ford_pamphlets): Ford's essays and pamphlets on the Constitution. Its functions,
-and the constants only they read, moved verbatim from parsers/common.py (HOOKS.md D6: one family module, outside
-profiles/). The G9 tables that feed EXPECTED_PAIRS, G9_PROFILES and the shared `profile in G9_PROFILES` arms stay
-in common.py / core.py / dispatch.py."""
+"""The G9 family: ford_essays (pg31891) and ford_pamphlets (pg47110), Paul Leicester Ford's editions of Essays on
+the Constitution and Pamphlets on the Constitution. Its eight functions and the 14 constants only they read, moved
+verbatim from parsers/common.py (HOOKS.md D6: a family module, outside profiles/). Entry points: core.parse_epub
+calls ford_prepare, g9_note and g9_body; dispatch.new_text calls g9_text and dispatch.profile_heading calls
+g9_heading; g9_letter, g9_main and g9_dateline are helpers. The rest stays where other code reads it: G9_PROFILES
+and the G9 tables FORD_SERIES, FORD_PAMPHLETS, G9_WORKS, G9_TITLES, G9_AUTHORS, G9_EXPECTED_PAIRS and
+G9_APPARATUS_REASONS in common.py (read there or by core.py / dispatch.py; this module imports four of them), and
+the shared `profile in G9_PROFILES` arms in core.py and dispatch.py."""
 
 import re
 from collections import Counter
@@ -54,7 +58,6 @@ FORD_AUTHORIAL_NOTES = {"pg31891": {"note_5", "note_12", "note_45", "note_49", "
 FORD_NOTE_49_ED_RE = re.compile(r"\s*\(This note is by the Landholder[^()]*—Ed\.\)")
 
 
-
 def g9_text(element, profile):
     structured = is_verse(element) or element.name == 'table'  # keeps its lines
     text = block_text(element) if structured else inline_text(element)
@@ -72,7 +75,6 @@ def g9_text(element, profile):
     text=FORD_NOTE_49_ED_RE.sub('',text)
     text = text.replace('To prevent any misconstruction the following is the publication entire:','')
     return text.strip() if structured else clean(text)
-
 
 
 def ford_prepare(soup, context, profile):
@@ -130,7 +132,6 @@ def ford_prepare(soup, context, profile):
                     sib['class'] = sib.get('class', []) + ['g9-ford-note']
 
 
-
 def g9_letter(state, context, key, label, division):
     g9_work(state, key, G9_TITLES[key], G9_AUTHORS[key])
     division(label)
@@ -143,7 +144,6 @@ def g9_letter(state, context, key, label, division):
     context.update(current_key=key, letter_head=True, signed=False, fabius_editor=False)
 
 
-
 def g9_main(state, context):
     """Ford's own apparatus (contents, introduction, bibliography, index, notes) belongs to no work,
     and closes the series: an h2 after it must not reopen the last series."""
@@ -151,7 +151,6 @@ def g9_main(state, context):
     for field in (*LOCATOR_FORMATS, 'date_corrected', 'date_note'):
         state.pop(field, None)
     context.pop('series_key', None)
-
 
 
 def g9_heading(profile, element, state, context, division, text):
@@ -241,7 +240,6 @@ def g9_heading(profile, element, state, context, division, text):
         raise ValueError(f'Unexpected Ford heading: {text}')
 
 
-
 def g9_dateline(state, context, text):
     """Retain issue and closing dates in print order, including their punctuation."""
     unit = state['work_id'], state.get('division')
@@ -249,7 +247,6 @@ def g9_dateline(state, context, text):
     if text not in lines:
         lines.append(text)
     state['dateline'] = text
-
 
 
 def g9_body(profile, element, state, context, raw):
@@ -327,7 +324,6 @@ def g9_body(profile, element, state, context, raw):
             return 'title or heading line'
         context['letter_head'] = False
     return None
-
 
 
 def g9_note(profile, element, source_id, references, href, raw):

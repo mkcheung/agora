@@ -1,5 +1,6 @@
-"""Profile `mill`: its arms, moved verbatim from core.py/dispatch.py into the hooks HOOKS.md §6 assigns
-(R1–R4)."""
+"""Profile `mill`: its arms, moved verbatim from core.py and dispatch.py into the hooks HOOKS.md §6 assigns (R1–R4).
+The dedication (before_excluded) sets heading 'DEDICATION' and keeps the paragraph as body text; legacy.py's
+heading_block pops that heading at the next heading and deactivates (Courtney's introduction follows)."""
 
 
 def before_excluded(run, kind, element, raw, upper, href, position, last_doc):

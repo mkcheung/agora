@@ -1,5 +1,6 @@
-"""Profile `burke`: its arms, moved verbatim from core.py/dispatch.py into the hooks HOOKS.md §6 assigns
-(R1–R4). Also its own definitions from common.py: BURKE_OTHER_SPEAKERS."""
+"""Profile `burke`: its arms, moved verbatim from core.py into the hooks HOOKS.md §6 assigns (R1–R4). Also its own
+definitions from common.py: BURKE_OTHER_SPEAKERS. BURKE_WORKS stays in common.py, because legacy.py reads it too;
+its heading-path arms stay in legacy.py (D6)."""
 
 from ..common import BURKE_WORKS
 

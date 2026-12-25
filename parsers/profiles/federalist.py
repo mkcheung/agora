@@ -1,5 +1,8 @@
-"""Profile `federalist`: its arms, moved verbatim from core.py/dispatch.py into the hooks HOOKS.md §6 assigns
-(R1–R4). Also its own definitions from common.py: FEDERALIST_DISPUTED, FEDERALIST_JOINT, FEDERALIST_MARKER_RE."""
+"""Profile `federalist`: its arms, moved verbatim from core.py and dispatch.py into the hooks HOOKS.md §6 assigns
+(R1–R4). Also its own definitions from common.py: FEDERALIST_DISPUTED, FEDERALIST_JOINT, FEDERALIST_MARKER_RE.
+FEDERALIST_AUTHORS stays in common.py, because G8_EXPECTED_PAIRS there reads it. Its g8_body hook returns an
+exclusion reason, or PASS to fall through to the shared arms after it; it must never return None (that would skip
+the shared lapsley/briggs arm). HOOKS.md §4, §8 item 12."""
 
 import re
 
@@ -15,7 +18,8 @@ FEDERALIST_MARKER_RE = re.compile(r"\(E?\d{1,2}\)")
 
 
 def before_g8_body(run, kind, element, raw, upper, href, position, last_doc):
-    profile, context, exclude, federalist_markers, federalist_note_labels, notes = run.profile, run.context, run.exclude, run.federalist_markers, run.federalist_note_labels, run.notes
+    profile, context, exclude, federalist_markers, federalist_note_labels, notes = (
+        run.profile, run.context, run.exclude, run.federalist_markers, run.federalist_note_labels, run.notes)
     if profile == 'federalist' and context['active']:
         if raw.startswith('PUBLIUS '):
             context['federalist_notes'] = True

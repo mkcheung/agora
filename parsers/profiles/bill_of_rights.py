@@ -1,5 +1,4 @@
-"""Profile `bill_of_rights`: its arms, moved verbatim from core.py/dispatch.py into the hooks HOOKS.md §6 assigns
-(R1–R4)."""
+"""Profile `bill_of_rights`: its arms, moved verbatim from dispatch.py into the hooks HOOKS.md §6 assigns (R1–R4)."""
 
 import re
 

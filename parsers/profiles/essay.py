@@ -1,5 +1,6 @@
-"""Profile `essay`: its arms, moved verbatim from core.py/dispatch.py into the hooks HOOKS.md §6 assigns
-(R1–R4). Also its own definitions from common.py: ESSAY_VOLUMES."""
+"""Profile `essay`: its arms, moved verbatim from core.py into the hooks HOOKS.md §6 assigns (R1–R4). Also its own
+definitions from common.py: ESSAY_VOLUMES. Its heading-path arms (the Epistle Dedicatory) stay in legacy.py
+(HOOKS.md D6)."""
 
 import re
 
