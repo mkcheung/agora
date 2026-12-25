@@ -181,8 +181,6 @@ def note_text(element, profile, source_id):
         text = re.sub(r'^\d+\.?\s+', '', text, count=1)  # the printed note number
     if (hook := hooks.note_text_early) is not None:
         text = hook(element, profile, source_id, text)
-    if profile == 'mill':
-        text = text.removeprefix(': ')
     # shared: mill, paine, douglass
     if profile in ('mill', 'paine', 'douglass') and 'foot' in element.get('class', []):
         text = MILL_ENDNOTE_OPEN.sub('', text, count=1).removesuffix(']').rstrip()
