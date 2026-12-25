@@ -5,6 +5,7 @@ from ..legacy import heading_block
 from . import (
     beccaria,
     bill_of_rights,
+    briggs,
     clarkson,
     clifford,
     constitution,
@@ -64,7 +65,7 @@ REGISTRY = {
     "bill_of_rights": Profile("bill_of_rights", g8_heading=bill_of_rights.g8_heading),
     "federalist": Profile("federalist"),
     "novanglus": Profile("novanglus", after_heading=novanglus.after_heading, finish=novanglus.finish, g8_heading=novanglus.g8_heading, g8_body=novanglus.g8_body),
-    "briggs": Profile("briggs"),
+    "briggs": Profile("briggs", text_line=briggs.text_line, g8_heading=briggs.g8_heading, text_after=briggs.text_after),
     "lapsley": Profile("lapsley", g8_heading=lapsley.g8_heading, g8_body=lapsley.g8_body),
     "ford_essays": Profile("ford_essays"),
     "ford_pamphlets": Profile("ford_pamphlets"),

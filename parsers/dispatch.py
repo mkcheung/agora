@@ -5,7 +5,6 @@ import re
 from bs4 import Tag
 
 from .common import (
-    BRIGGS_GLOSS_RE,
     CHAPTER_RE,
     DOUGLASS_OWN_VERSE,
     FEDERALIST_AUTHORS,
@@ -32,7 +31,7 @@ from .text import (
     is_verse,
     preserved_lines,
 )
-from .works import ATTRIBUTION_KEYS, G9_ATTRIBUTION, g8_work
+from .works import ATTRIBUTION_KEYS, G9_ATTRIBUTION
 
 
 def new_text(element, profile):
@@ -65,8 +64,6 @@ def new_text(element, profile):
         text = hook(element, profile, text)
     if profile == 'federalist':
         text = FEDERALIST_MARKER_RE.sub('', text).strip()
-    if profile == 'briggs':
-        text = BRIGGS_GLOSS_RE.sub('', text).strip()
     return text
 
 
@@ -91,21 +88,6 @@ def g8_heading(profile, element, state, context, division, text):
             state['dateline'] = text
         elif context['active']:
             raise ValueError(f'Unexpected Federalist heading: {text}')
-    elif profile == 'briggs':
-        if upper == 'COOPER INSTITUTE SPEECH':
-            g8_work(state, context, 'cooper_union', 'Abraham Lincoln')
-        elif upper == "LINCOLN'S FIRST INAUGURAL ADDRESS":
-            g8_work(state, context, 'first_inaugural', 'Abraham Lincoln')
-        elif upper.startswith('LINCOLN-DOUGLAS DEBATE FIRST JOINT DEBATE'):
-            context['active'] = False
-        elif upper == "DOUGLAS'S OPENING SPEECH":
-            g8_work(state, context, 'debates', 'Stephen A. Douglas')
-            state.update(division='First Joint Debate, at Ottawa, August 21, 1858',
-                         part="Douglas's Opening Speech", dateline='August 21, 1858')
-        elif element.name in ('h1', 'h2') or upper == "LINCOLN'S REPLY":
-            context['active'] = False
-        elif context['active']:
-            raise ValueError(f'Unexpected Briggs heading: {text}')
 
 
 def g8_body(profile, element, state, context, raw):

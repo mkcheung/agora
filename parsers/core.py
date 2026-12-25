@@ -202,9 +202,6 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
                 continue
             if (hook := hooks.text_line) is not None and hook(run, kind, element, raw, upper, href, position, last_doc):
                 continue
-            if kind == 'text' and profile == 'briggs' and raw == '*':
-                exclude('omission marker (abridged by the editor)', href, position, raw)
-                continue
             if kind == "text":
                 if context['active']:
                     raise ValueError(f"Unhandled selected text at {href}:{position}: {raw[:90]}")
