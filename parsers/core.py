@@ -152,10 +152,6 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
         """The printed note number where the edition gives one, else its anchor or block position."""
         if (hook := hooks.note_label) is not None and (label := hook(run, element, href, position, ids)) is not PASS:
             return label
-        if profile == 'federalist':
-            if (href, position) not in federalist_note_labels:
-                raise ValueError(f'Federalist note outside the numbered notes after PUBLIUS: {href}:{position}')
-            return str(federalist_note_labels[href, position])
         # shared: ford_essays, ford_pamphlets (G9)
         if profile in G9_PROFILES:
             return re.search(r'\d+', next(i for i in ids if re.search(r'(?:note|Footnote)_\d+', i)))[0]
@@ -233,24 +229,6 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
                 continue
             if (hook := hooks.before_g8_body) is not None and hook(run, kind, element, raw, upper, href, position, last_doc):
                 continue
-            if profile == 'federalist' and context['active']:
-                if raw.startswith('PUBLIUS '):
-                    context['federalist_notes'] = True
-                    owner = federalist_markers.get((context['paper'], 1))
-                    federalist_note_labels[href, position] = 1
-                    notes.append((element, href, position, owner))
-                    continue
-                if context.get('federalist_notes'):
-                    number = re.match(r'^(E)?(\d+)\.?\s', raw)
-                    if not number:
-                        raise ValueError(f'Unrecognised Federalist note at {href}:{position}: {raw[:70]}')
-                    if number[1]:
-                        exclude("editor's note (textual variant)", href, position, raw)
-                    else:
-                        n = int(number[2])
-                        federalist_note_labels[href, position] = n
-                        notes.append((element, href, position, federalist_markers.get((context['paper'], n))))
-                    continue
             # shared: constitution, bill_of_rights, federalist, novanglus, lapsley, briggs (G8)
             if profile in G8_PROFILES:
                 reason = g8_body(profile, element, state, context, raw)
@@ -338,12 +316,6 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
             last_doc = doc
             if (hook := hooks.after_doc) is not None:
                 hook(run, raw, doc)
-            if profile == 'federalist':
-                for marker in re.findall(r'\((\d{1,2})\)', raw):
-                    key = context['paper'], int(marker)
-                    if key in federalist_markers:
-                        raise ValueError(f'Duplicate Federalist note marker: {key}')
-                    federalist_markers[key] = doc
             register(element, href, doc)
             for pending, pending_href, *_ in pending_headings + run_ins:
                 register(pending, pending_href, doc)
@@ -421,8 +393,6 @@ def parse_epub(path: str, profile: str | None = None, report: dict | None = None
                              f'{sorted(pairs ^ EXPECTED_PAIRS[source_id], key=repr)}')
     if (hook := hooks.finish) is not None:
         hook(run)
-    if profile == 'federalist' and context.get('papers') != set(range(1, 86)):
-        raise ValueError('Federalist coverage is not exactly Nos. 1-85')
     if report is not None:
         report.update(source_id=source_id, profile=profile, blocks=len(documents),
                       works=sorted({d.metadata['work'] for d in documents}),

@@ -23,9 +23,6 @@ from .common import ESSAY_VOLUMES as ESSAY_VOLUMES
 from .common import EXCLUDED_NOTES as EXCLUDED_NOTES
 from .common import EXPECTED_PAIRS as EXPECTED_PAIRS
 from .common import FEDERALIST_AUTHORS as FEDERALIST_AUTHORS
-from .common import FEDERALIST_DISPUTED as FEDERALIST_DISPUTED
-from .common import FEDERALIST_JOINT as FEDERALIST_JOINT
-from .common import FEDERALIST_MARKER_RE as FEDERALIST_MARKER_RE
 from .common import FORD_AUTHORIAL_NOTES as FORD_AUTHORIAL_NOTES
 from .common import FORD_DATE_RE as FORD_DATE_RE
 from .common import FORD_LATER_FABIUS_NOTES as FORD_LATER_FABIUS_NOTES
@@ -120,6 +117,9 @@ from .profiles.equiano import EQUIANO_LINES as EQUIANO_LINES
 from .profiles.equiano import EQUIANO_OTHER_HANDS as EQUIANO_OTHER_HANDS
 from .profiles.equiano import EQUIANO_PAUSES as EQUIANO_PAUSES
 from .profiles.equiano import EQUIANO_SIGNATURES as EQUIANO_SIGNATURES
+from .profiles.federalist import FEDERALIST_DISPUTED as FEDERALIST_DISPUTED
+from .profiles.federalist import FEDERALIST_JOINT as FEDERALIST_JOINT
+from .profiles.federalist import FEDERALIST_MARKER_RE as FEDERALIST_MARKER_RE
 from .profiles.fuller import FULLER_DATELINE_RE as FULLER_DATELINE_RE
 from .profiles.fuller import FULLER_EDITOR_NOTE_RE as FULLER_EDITOR_NOTE_RE
 from .profiles.fuller import FULLER_EXTRACTS as FULLER_EXTRACTS

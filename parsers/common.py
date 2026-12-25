@@ -47,9 +47,6 @@ NEW_PROFILES = set(PROFILES.values()) - LEGACY_PROFILES
 G8_PROFILES = {"constitution", "bill_of_rights", "federalist", "novanglus", "lapsley", "briggs"}
 FEDERALIST_AUTHORS = {"HAMILTON": "Alexander Hamilton", "MADISON": "James Madison", "JAY": "John Jay",
                       "MADISON, WITH HAMILTON": "James Madison"}
-FEDERALIST_DISPUTED = (*range(49, 59), 62, 63)
-FEDERALIST_JOINT = (18, 19, 20)
-FEDERALIST_MARKER_RE = re.compile(r"\(E?\d{1,2}\)")
 G8_EXPECTED_PAIRS = {
     "pg5": {("main", "Federal Convention of 1787")}, "pg2": {("main", "First Federal Congress")},
     "pg1404": {("main", a) for a in FEDERALIST_AUTHORS.values()},

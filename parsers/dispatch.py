@@ -7,10 +7,6 @@ from bs4 import Tag
 from .common import (
     CHAPTER_RE,
     DOUGLASS_OWN_VERSE,
-    FEDERALIST_AUTHORS,
-    FEDERALIST_DISPUTED,
-    FEDERALIST_JOINT,
-    FEDERALIST_MARKER_RE,
     G8_PROFILES,
     G9_PROFILES,
     MILL_ENDNOTE_OPEN,
@@ -31,7 +27,7 @@ from .text import (
     is_verse,
     preserved_lines,
 )
-from .works import ATTRIBUTION_KEYS, G9_ATTRIBUTION
+from .works import G9_ATTRIBUTION
 
 
 def new_text(element, profile):
@@ -62,8 +58,6 @@ def new_text(element, profile):
     text = inline_text(element, preserve_lines=is_wollstonecraft_verse(profile, element))
     if (hook := hooks.text_after) is not None:
         text = hook(element, profile, text)
-    if profile == 'federalist':
-        text = FEDERALIST_MARKER_RE.sub('', text).strip()
     return text
 
 
@@ -72,22 +66,6 @@ def g8_heading(profile, element, state, context, division, text):
     upper = text.upper().replace('’', "'")
     if (hook := hooks_for(profile).g8_heading) is not None:
         hook(element, state, context, division, text, upper)
-    elif profile == 'federalist':
-        if match := re.match(r'^FEDERALIST NO\. (\d+)\.\s*(.*?)\.?$', upper):
-            number = int(match[1])
-            if not 1 <= number <= 85 or number in context.setdefault('papers', set()):
-                raise ValueError(f'Duplicate or invalid Federalist paper: {number}')
-            context['papers'].add(number)
-            division(f'Federalist No. {number}')
-            for field in ('author', 'section_title', *ATTRIBUTION_KEYS):
-                state.pop(field, None)
-            title = re.sub(r'^FEDERALIST No\. \d+\.\s*', '', text).rstrip('.')
-            state['division_title'] = state['section_title'] = title
-            context.update(paper=number, federalist_notes=False)
-        elif context['active'] and element.name == 'h3':
-            state['dateline'] = text
-        elif context['active']:
-            raise ValueError(f'Unexpected Federalist heading: {text}')
 
 
 def g8_body(profile, element, state, context, raw):
@@ -102,31 +80,6 @@ def g8_body(profile, element, state, context, raw):
     if (hook := hooks_for(profile).g8_body) is not None:
         if (reason := hook(profile, element, state, context, raw, upper)) is not PASS:
             return reason
-    elif profile == 'federalist':
-        if upper in FEDERALIST_AUTHORS:
-            if 'paper' not in context:
-                raise ValueError(f'Federalist author line before any paper: {raw}')
-            if state.get('author'):
-                raise ValueError('Duplicate Federalist author line')
-            paper = context['paper']
-            author = FEDERALIST_AUTHORS[upper]
-            if ((upper == 'MADISON, WITH HAMILTON') != (paper in FEDERALIST_JOINT)
-                    or paper in FEDERALIST_DISPUTED and author != 'James Madison'):
-                raise ValueError(f'Federalist No. {paper}: author line disagrees with attribution map')
-            state['author'] = author
-            if paper in FEDERALIST_DISPUTED or paper in FEDERALIST_JOINT:
-                joint = paper in FEDERALIST_JOINT
-                state.update(authorship='joint' if joint else 'disputed',
-                             author_candidates='James Madison; Alexander Hamilton',
-                             author_note='Printed as by Madison, with Hamilton.' if joint else
-                             'Authorship disputed between Hamilton and Madison; modern studies '
-                             '(Adair 1944; Mosteller and Wallace 1963) favour Madison; this edition prints Madison.')
-            return 'author line'
-        if upper.startswith('TO THE PEOPLE OF THE STATE OF NEW YORK'):
-            return 'salutation'
-        if upper == 'PUBLIUS':
-            context['federalist_notes'] = True
-            return 'author signature'
     # shared: lapsley, briggs
     if profile in {'lapsley', 'briggs'} and context['active'] and raw.startswith('[') and raw.endswith(']'):
         return 'interjection/editorial note'
@@ -136,9 +89,6 @@ def g8_body(profile, element, state, context, raw):
 def attribution_locator_note(profile, state):
     if (hook := hooks_for(profile).locator_note) is not None and (note := hook(profile, state)) is not PASS:
         return note
-    if profile == 'federalist' and state.get('authorship'):
-        return ('printed as by Madison, with Hamilton' if state['authorship']=='joint'
-                else 'authorship disputed: Madison or Hamilton')
     # shared: ford_essays, ford_pamphlets (G9)
     if profile in G9_PROFILES and state.get('authorship'):
         if not state.get('division'):
@@ -239,6 +189,4 @@ def note_text(element, profile, source_id):
         text = MILL_ENDNOTE_OPEN.sub('', text, count=1).removesuffix(']').rstrip()
     if (hook := hooks.note_text_late) is not None:
         text = hook(element, profile, source_id, text)
-    if profile == 'federalist':
-        text = re.sub(r'^(?:PUBLIUS\s+)?\d*\.?\s*', '', text, count=1)
     return text
