@@ -271,7 +271,7 @@ granularity = "per_item"           # "per_item" | "per_card"
 consistency_sample = 0.2
 controls_per_run = 4
 max_retries = 2
-prompts = { coverage = "judge_coverage_v1", claims = "judge_claims_v1", support = "judge_support_v1", refusal = "judge_refusal_v1", premise = "judge_premise_v1" }
+prompts = { coverage = "judge_coverage_v1", claims = "judge_claims_v1", support = "judge_support_v2", refusal = "judge_refusal_v1", premise = "judge_premise_v1" }
 
 # G1 survey: quoted positions and staged arguments cannot be cards for the author's views.
 [[eligibility.denylist]]

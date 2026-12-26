@@ -1,3 +1,4 @@
 runs/*/raw.jsonl
 runs/*/grades.jsonl
 *.lock
+.DS_Store

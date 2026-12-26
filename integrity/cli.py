@@ -52,6 +52,9 @@ def _lazy(module: str, func: str, phase: str) -> Callable[[argparse.Namespace, S
 _B = "integrity.builder.handlers"          # corpus, build
 _BS = "integrity.builder.handlers_sheet"   # review, publish, retire, sheet check
 _Q = "integrity.quiz.handlers"
+# The steps of ``integrity calib``; integrity.quiz.calib.handlers checks that it implements exactly these.
+CALIB_STEPS = ("init", "prereg", "draw-tests", "replace", "check-tests", "commit-tests", "draw-a", "tag-sheet",
+               "draw-missed", "rulings-sheet", "trapcheck", "decide", "draw-b", "reveal", "status")
 
 
 def apply_env_file(settings: Settings) -> None:
@@ -220,6 +223,21 @@ def build_parser() -> argparse.ArgumentParser:
     sp = add("calibrate", "[B] check a sample of judge verdicts and store the agreement rate", "B5", _lazy(_Q, "cmd_calibrate", "B5"))
     sp.add_argument("run_id", nargs="?", metavar="RUN_ID")
     sp.add_argument("--n", type=int, default=5)
+    sp.add_argument("--blind", action="store_true", help="the owner's blind session of a judge calibration sample")
+    sp.add_argument("--sample", metavar="ID")
+    sp.add_argument("--stage", choices=["a", "tag", "missed", "b"], default="a")
+    sp.add_argument("--private-dir", dest="private_dir", metavar="DIR")
+
+    sp = add("calib", "[B] the judge calibration plan's steps (JUDGE_CALIBRATION_PLAN.md)", "B5", _lazy(_Q, "cmd_calib", "B5"))
+    sp.add_argument("step", choices=CALIB_STEPS, metavar="STEP", help=", ".join(CALIB_STEPS))
+    sp.add_argument("--sample", required=True, metavar="ID")
+    sp.add_argument("--private-dir", dest="private_dir", metavar="DIR")
+    sp.add_argument("--test-id", dest="test_id", metavar="TNN", help="replace: the drawn test item the reviewer rejects")
+    sp.add_argument("--reason", help="replace: why it is rejected")
+    sp.add_argument("--provisional-run", dest="provisional_run", metavar="RUN_ID")
+    sp.add_argument("--provisional-data-dir", dest="provisional_data_dir", metavar="DIR")
+    sp.add_argument("--plan", action="store_true", help="trapcheck: count calls and tokens, make none")
+    sp.add_argument("--retry-errors", action="store_true", dest="retry_errors", help="trapcheck: retry judge errors once")
     return p
 
 

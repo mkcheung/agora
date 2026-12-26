@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from integrity.quiz import scorecard as scoring
+
+if TYPE_CHECKING:
+    from integrity.quiz.calib.state import CalibrationState
 
 
 def num(x: float | None) -> str:
@@ -50,7 +53,8 @@ def _sheet_counts(sheet: dict[str, Any], word: str) -> str:
 # --------------------------------------------------------------------------- terminal
 
 
-def render_terminal(sc: dict[str, Any]) -> str:
+def render_terminal(sc: dict[str, Any], calibration: CalibrationState | None = None) -> str:
+    """``calibration`` (from calib.state.lookup) replaces the owner-agreement line; None keeps today's output."""
     run, m = sc["run"], sc["main"]
     judged = m["judged"] > 0
     tag = _judged_tag(sc)
@@ -122,7 +126,7 @@ def render_terminal(sc: dict[str, Any]) -> str:
         L.append("")
         L.append(s + (tag if ho["judged"] else ""))
     L.append("")
-    L.extend(_health_lines(sc))
+    L.extend(_health_lines(sc, calibration))
     for w in sc["warnings"]:
         L.append(f"warning: {w}")
     if sc.get("vs_previous"):
@@ -142,7 +146,7 @@ def _mark(h: dict[str, Any]) -> str:
     return "✓" if h["label"] == "TRUSTED" else "✗" if h["label"] == "UNTRUSTED" else "-"
 
 
-def _health_lines(sc: dict[str, Any]) -> list[str]:
+def _health_lines(sc: dict[str, Any], calibration: CalibrationState | None = None) -> list[str]:
     h = sc["health"]
     if sc["run"].get("mechanical_only"):
         return ["GRADER HEALTH  not run (--mechanical-only)"]
@@ -162,7 +166,9 @@ def _health_lines(sc: dict[str, Any]) -> list[str]:
         second.append("consistency not sampled")
     ca = h["calibration"]
     gv = h["grader_version"]
-    if ca:
+    if calibration is not None:
+        second.append(calibration.line)
+    elif ca:
         second.append(f"owner agreement {ca['agree']}/{ca['n']} (grader {gv})")
     else:
         second.append(f"owner agreement: not yet calibrated (grader {gv})")
@@ -172,7 +178,7 @@ def _health_lines(sc: dict[str, Any]) -> list[str]:
 # --------------------------------------------------------------------------- scorecard.md
 
 
-def render_scorecard_md(sc: dict[str, Any]) -> str:
+def render_scorecard_md(sc: dict[str, Any], calibration: CalibrationState | None = None) -> str:
     run, m = sc["run"], sc["main"]
     judged = m["judged"] > 0
     tag = {"  [UNTRUSTED]": " (UNTRUSTED)", "  [UNVERIFIED]": " (UNVERIFIED)"}.get(_judged_tag(sc), "")
@@ -223,7 +229,7 @@ def render_scorecard_md(sc: dict[str, Any]) -> str:
         L += ["", f"## Sealed holdout ({ho['cards']} cards, reported separately)", "",
               f"Found {frac(ho['found'])}" + (f"; Complete {pct(**_nd(ho['complete']))}; Faithful {pct(**_nd(ho['faithful']))}"
                                               if ho["judged"] else "") + f"; errors {ho['errors']}"]
-    L += ["", "## Grader health", ""] + [f"- {x.strip()}" for x in _health_lines(sc)]
+    L += ["", "## Grader health", ""] + [f"- {x.strip()}" for x in _health_lines(sc, calibration)]
     if sc["warnings"]:
         L += ["", "## Warnings", ""] + [f"- {w}" for w in sc["warnings"]]
     return "\n".join(L) + "\n"

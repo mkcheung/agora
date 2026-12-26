@@ -25,11 +25,21 @@ def _progress(event: dict[str, Any]) -> None:
         print(f"re-checking a sample of {event['items']} judge items for consistency ...", file=sys.stderr)
 
 
-def _finish(s: api.RunSummary) -> int:
+def _calibration(settings: Settings, sc: dict[str, Any]) -> Any:
+    """The run's grader's calibration state for the report card (None: today's output, byte for byte)."""
+    from integrity.quiz.calib import state
+
+    found, warning = state.lookup(settings.data_dir, sc.get("run", {}).get("grader_version"))
+    if warning:
+        print(f"warning: {warning}", file=sys.stderr)
+    return found
+
+
+def _finish(s: api.RunSummary, settings: Settings) -> int:
     if s.message:
         print(s.message, end="" if s.message.endswith("\n") else "\n", file=sys.stderr)
     if s.scorecard:
-        print(report.render_terminal(s.scorecard), end="")
+        print(report.render_terminal(s.scorecard, _calibration(settings, s.scorecard)), end="")
     return s.exit_code
 
 
@@ -38,7 +48,7 @@ def cmd_quiz(args: argparse.Namespace, settings: Settings) -> int:
     s = api.run_quiz(sheet=args.sheet, limit=args.limit, authors=[args.author] if args.author else None, cards=cards,
                      agora=args.agora, namespace=args.namespace, mechanical_only=args.mechanical_only,
                      resume=args.resume, strict=args.strict, on_progress=_progress, settings=settings)
-    return _finish(s)
+    return _finish(s, settings)
 
 
 def cmd_report(args: argparse.Namespace, settings: Settings) -> int:
@@ -51,9 +61,9 @@ def cmd_report(args: argparse.Namespace, settings: Settings) -> int:
         if args.format == "json":
             text = json.dumps(sc, indent=2, ensure_ascii=False) + "\n"
         elif args.format == "md":
-            text = report.render_scorecard_md(sc)
+            text = report.render_scorecard_md(sc, _calibration(settings, sc))
         else:
-            text = report.render_terminal(sc)
+            text = report.render_terminal(sc, _calibration(settings, sc))
     except (KeyError, TypeError) as e:
         print(f"integrity report: the scorecard is malformed (missing {e})", file=sys.stderr)
         return 1
@@ -79,10 +89,17 @@ def cmd_compare(args: argparse.Namespace, settings: Settings) -> int:
 
 
 def cmd_regrade(args: argparse.Namespace, settings: Settings) -> int:
-    return _finish(api.regrade(args.run_id, settings=settings, on_progress=_progress))
+    return _finish(api.regrade(args.run_id, settings=settings, on_progress=_progress), settings)
 
 
 def cmd_calibrate(args: argparse.Namespace, settings: Settings) -> int:
+    if getattr(args, "blind", False):
+        from integrity.quiz.calib import handlers as calib_handlers
+
+        if not args.sample:
+            print("integrity calibrate: --blind needs --sample ID", file=sys.stderr)
+            return 1
+        return calib_handlers.cmd_blind(args, settings)
     from integrity.quiz import calibrate
 
     try:
@@ -90,3 +107,9 @@ def cmd_calibrate(args: argparse.Namespace, settings: Settings) -> int:
     except (FileNotFoundError, ValueError) as e:
         print(f"integrity calibrate: {e}", file=sys.stderr)
         return 1
+
+
+def cmd_calib(args: argparse.Namespace, settings: Settings) -> int:
+    from integrity.quiz.calib import handlers as calib_handlers
+
+    return calib_handlers.cmd_calib(args, settings)

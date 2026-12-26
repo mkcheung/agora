@@ -62,7 +62,7 @@ The build and quiz commands call these paid services. The `--dry-run`, `corpus`,
 .venv/bin/python -m integrity --help
 ```
 
-You should see a list of commands: corpus, build, review, publish, retire, sheet, quiz, report, compare, regrade, calibrate.
+You should see a list of commands: corpus, build, review, publish, retire, sheet, quiz, report, compare, regrade, calibrate, calib.
 
 ---
 
@@ -343,6 +343,43 @@ Before blaming Agora, check whether the card itself is at fault, for example a v
 
 **What happens:** five of the judge's decisions are shown with their evidence. You mark each one agree, disagree or unsure. Your agreement rate is printed on every later report card. Do this after your first quiz, and again whenever the judge's model or prompts change.
 
+#### The full calibration (JUDGE_CALIBRATION_PLAN.md)
+
+The quick check above is a spot check. The full calibration is a fixed, pre-registered test of the judge: you grade a blind sample of its verdicts, mixed with planted traps (claims changed so the passage no longer supports them) and decoys (real, unchanged claims). You never see which is which, or what the judge said. Rules written down before you start turn your answers into one result: PASS, FAIL, INCONCLUSIVE or, after a second inconclusive attempt, NOT CALIBRATED.
+
+**What the report card shows.** In the GRADER HEALTH lines, the owner-agreement part (`owner agreement: not yet calibrated`, or your spot-check rate) becomes one of:
+- `calibration PROVISIONAL: sample s1 pending (grader g-…)`: a calibration is under way for this grader;
+- `calibrated: PASS (sample s1), false-pass rate below 7.2% (grader g-…)`: the result, with any warnings;
+- `not calibrated (2 × inconclusive, sample s1) …`.
+
+A result belongs to one grader. Change the judge's model or prompts and the line goes back to the owner-agreement part.
+
+**Where the files live.**
+- Private: `../agora-calibration-private/<sample>/`, beside the project, never inside it. It holds the seeds, the traps, the stage sheets and your answers. Do not open its files until the reveal: seeing them would break the blinding.
+- Public: `integrity_data/calibration/<sample>/`. Only rules, totals and salted hashes of the private files are kept here until the reveal, so nobody can change a private file later unnoticed.
+- **Commit the public folder after every step that writes to it** (`git add integrity_data/calibration/s1 && git commit`), and push the commit. The step prints a reminder. The next step refuses to run while a file the steps wrote is uncommitted, or differs from its committed copy, or was ever changed or deleted in git's history: a public file is written once, so a deleted hash cannot re-open what it froze. Other files in the folder (a Finder `.DS_Store`) are ignored. A local history can be rewritten, so the record is only as safe as the remote you push to: use one that refuses force-pushes.
+
+**The steps, in order.** Each step refuses to run out of order or twice. `calib status --sample s1` shows which are done, from file names only.
+
+| Step | Command | Who | Cost |
+|---|---|---|---|
+| 1 | `calib init --sample s1` | you | free |
+| 2 | mark `eligible.json` (which claims may become each kind of trap or decoy) | the reviewer | free |
+| 3 | `calib prereg --sample s1` (the rules and the calibration code are frozen from here; commit the code first) | you | free |
+| 4 | `calib draw-tests`; for a drawn claim the reviewer rejects, `calib replace --test-id tNN --reason "…"`; build the traps into `tests.json`, then `calib check-tests` (re-runs the seeded draw: `tests.json` must keep exactly its claims) and `calib commit-tests` | you, the reviewer and the builder | free |
+| 5 | the provisional quiz of the 59 cards, by the official grader, on the live namespace, into a private data folder outside the project | you | **paid** |
+| 6 | `calib draw-a --sample s1 --provisional-run RUN --provisional-data-dir DIR`. It refuses a run that is unfinished, by another grader (or mechanical only), or on another corpus than the 59 cards' sheet: that is a mistake to fix, not a result. If the judge graded the run but it is UNTRUSTED or UNVERIFIED, this records the judge FAIL and you skip to step 11 | you | free |
+| 7 | `calibrate --blind --sample s1` (97 items, about 8–10 hours over several sittings) | you | free |
+| 8 | `calib tag-sheet` (freezes your Stage A answers), `calibrate --blind --sample s1 --stage tag`, the reviewer's tags in `reviewer-tags.json`, `calib draw-missed`, `calibrate --blind --sample s1 --stage missed` | you and the reviewer | free |
+| 9 | `calib rulings-sheet` writes `rulings-view.json` (for you) and `recheck-sheet.json` (for the reviewer); then `rulings.json` and `reviewer-recheck.json` are written | you and the reviewer | free |
+| 10 | `calib trapcheck --sample s1 --plan` (counts the calls), then `calib trapcheck --sample s1` twice: the first run checks and freezes the rulings and calls no judge; commit; the second run calls the judge and freezes its results once every trap is decided (after judge errors, `--retry-errors`) | you | **paid** (judge only) |
+| 11 | `calib decide --sample s1` prints only STOP or CONTINUE; on CONTINUE: `calib draw-b`, `calibrate --blind --sample s1 --stage b` (46 items), then `calib decide` once to freeze Stage B's answers, commit, and `calib decide` again | you | free |
+| 12 | `calib reveal --sample s1` (checks every hash, re-runs the trap draw, recomputes the decision and publishes the result); commit the public folder with its `revealed/` files and `result.json`, and the provisional run it copied into `integrity_data/runs/` | you | free |
+
+A repeat after INCONCLUSIVE is a new sample (`--sample s2`); `prereg` works out that it is the second attempt, and it never shows anything the first sample showed. The plan allows no third.
+
+**In a blind session:** answer with one key. `u` (unsure) shows the item once more. An answer that stays unsure counts against a PASS but never causes a FAIL. A break is offered after every 5 long items. `q`, Ctrl-C or closing the window keeps every answer so far; run the same command again to continue.
+
 ---
 
 ## 6. Routines
@@ -402,6 +439,8 @@ Re-grade your baseline with the new grader, so old and new runs are graded the s
 .venv/bin/python -m integrity calibrate --n 5
 ```
 
+A full calibration result (5.5) covers only the grader it was made with. After the change, the report card shows the owner-agreement part again until a new sample is calibrated.
+
 ### 6.5 Growing the answer sheet over time
 
 More cards give steadier numbers. Every so often:
@@ -450,6 +489,8 @@ Each build skips paragraphs already used, so you won't get duplicates.
 | `compare RUN_A RUN_B [--force]` | Compares two runs | No |
 | `regrade RUN_ID` | Re-grades saved answers without asking Agora | Yes (judge only) |
 | `calibrate [RUN_ID] [--n 5]` | You spot-check the judge | No |
+| `calibrate --blind --sample ID [--stage a\|tag\|missed\|b]` | Your blind session of a full calibration (5.5) | No |
+| `calib STEP --sample ID [--private-dir DIR]` | One step of a full calibration (5.5); `calib status` lists them | Only the `trapcheck` step (not with `--plan`) |
 
 ### 8.2 Exit codes
 
@@ -474,6 +515,8 @@ Each build skips paragraphs already used, so you won't get duplicates.
 | `integrity_data/sheets/CHANGELOG.md` | What changed in each version | Yes |
 | `integrity_data/runs/<run>/scorecard.md`, `failures.md`, `scorecard.json` | Report cards | Yes |
 | `integrity_data/runs/<run>/raw.jsonl`, `grades.jsonl` | Raw answers and grading detail | No (already ignored) |
+| `integrity_data/calibration/` | A full calibration's public files: the frozen 59 cards, the pre-registration, totals, hashes and the result | Yes |
+| `../agora-calibration-private/<sample>/` | A full calibration's private files (outside the project) | Not until `calib reveal` copies them in |
 
 ### 8.4 Discard and flag codes from `build`
 
