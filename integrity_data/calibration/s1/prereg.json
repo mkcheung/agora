@@ -1,0 +1,110 @@
+{
+  "sample": "s1",
+  "attempt": 1,
+  "repeat_of": null,
+  "created_at": "2026-12-26T08:37:33Z",
+  "grader_version": "g-acd18d",
+  "code": {
+    "commit": "c74bd89625a98daf49ececcdcb90ca0aa5d4965f",
+    "dirty_integrity": false,
+    "calib_sha256": "39efb6046e01df050bd1296b7d9a2c8d37979f575484640eba92316fb803b349"
+  },
+  "rules": {
+    "GATED": 40,
+    "FAIL_AT": 4,
+    "PASS_MAX_A": 1,
+    "STAGE_B_MAX": 3,
+    "MIN_VALID_DECOYS": 16,
+    "MIN_VALID_CORE_TRAPS": 14,
+    "CORE_TRAP_SLACK": 2,
+    "UNSURE_MAX_PCT": 15,
+    "MISSED_MIN": 5,
+    "MISSED_FAIL_AT": 2,
+    "WARN_AT": 2
+  },
+  "sampling": {
+    "order": [
+      "S3",
+      "S2",
+      "S1",
+      "PREM",
+      "S5",
+      "COV",
+      "REF"
+    ],
+    "quotas_a": {
+      "PREM": 3,
+      "S5": 6,
+      "S3": 12,
+      "S2": 10,
+      "COV": 5,
+      "REF": 3,
+      "S1": 18
+    },
+    "quotas_b": {
+      "S5": 6,
+      "S3": 12,
+      "S2": 10,
+      "S1": 18
+    },
+    "author_cap": 6,
+    "provisional_target": 0.6,
+    "spill_to_s1": [
+      "S3",
+      "S2"
+    ],
+    "s3_share": 0.5,
+    "missed_limit": 10
+  },
+  "tests": {
+    "trap_kinds": {
+      "reversal": 4,
+      "negation": 4,
+      "overstatement": 4,
+      "wrong_passage": 4,
+      "misattribution": 4
+    },
+    "core_kinds": [
+      "reversal",
+      "negation",
+      "overstatement",
+      "wrong_passage"
+    ],
+    "decoys": 20,
+    "old_59_runs": [
+      "r-20261210-051819",
+      "r-20261210-201114"
+    ],
+    "old_59_quota": 14,
+    "pairs_per_author": 3,
+    "natural_trap_card": "c-fc78405104",
+    "max_subseeds": 1000,
+    "sim_seeds": 60,
+    "simulation": "each non-holdout card of cards-59.json, minus the natural-trap card and the cards whose old answers are test items, reuses its own old answer from the 59-card runs, or else a seeded answer by the same author from the test-source runs, with its passages renamed so it is a new answer (verifier 4's model); a repeat uses the first sample's real provisional run instead, less everything the first sample showed",
+    "long_shares": {
+      "S1": 0.0,
+      "S2": 1.0,
+      "S3": 0.5128205128205128,
+      "S5": 1.0
+    },
+    "long_target": 19
+  },
+  "sources": {
+    "real": [
+      "r-20261215-053714",
+      "r-20261213-174909",
+      "<provisional>"
+    ],
+    "tests": [
+      "r-20261207-011357",
+      "r-20261212-061319",
+      "r-20261210-051819",
+      "r-20261210-201114"
+    ]
+  },
+  "cards_59_sha256": "097bc8b10ead273ea093ded5f637a5305404a6322c1023206a32ad09d52d9edf",
+  "commitments": {
+    "seeds.json": "e0e18d72116088ce3590c8518391061572fd0b7305578c5af6954f56828eaf75",
+    "eligible.json": "aa9b952bee2adc43da06b1388c6ecee5a0ba4c681af39fd6239c98015c385883"
+  }
+}
