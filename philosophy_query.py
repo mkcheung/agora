@@ -44,6 +44,7 @@ from reader import (
 from retrieval import retrieve
 from translation_requests import resolve_section_request, resolve_work_title
 from translation_strength import TranslationStrengthError, translate_with_strength_check
+from display_guards import label_unchecked_translation, modernized_or_checked
 
 SYSTEM_PROMPTS_DIR = Path(__file__).parent / "system_prompts"
 
@@ -275,7 +276,7 @@ def translate(state):
             return {"display_answer": "I couldn't produce a translation that preserves the source's level of certainty. Please try a shorter passage."}
         translations.append(translated_batch)
 
-    return {"translation": "\n\n".join(translations)}
+    return {"translation": label_unchecked_translation("\n\n".join(translations))}
 
 def retrieve_author(payload):
     question = payload["question"]
@@ -451,7 +452,7 @@ def modernize(state):
         {"responseAnswer": state['response'].Answer}
     )
     return {
-        'display_answer': display_answer.content
+        'display_answer': modernized_or_checked(state['response'].Answer, display_answer.content)
     }
 
 def deny(state):
