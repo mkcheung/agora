@@ -7,7 +7,8 @@ import integrity
 
 PKG = Path(integrity.__file__).parent
 ROOT = PKG.parent
-MAIN_MODULES = {"ask", "retrieval", "ingest", "parsers", "chunking", "config", "philosophy_query", "tools"}
+MAIN_MODULES = {"ask", "retrieval", "ingest", "parsers", "chunking", "config", "philosophy_query", "tools",
+                "agora_service", "display_guards"}
 
 
 def imports_of(path):

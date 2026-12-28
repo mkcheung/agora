@@ -138,8 +138,9 @@ def graph_changes(source):
     """Normalize exactly D3's changes against the real G7 file, including translate()."""
     baseline = subprocess.check_output(['git','show','1194b67:philosophy_query.py'],text=True)
     tree, old = ast.parse(source), ast.parse(baseline)
-    from g9_graph_scope import remove_approved_routing_connection
+    from g9_graph_scope import remove_approved_routing_connection, remove_display_guards
     if not remove_approved_routing_connection(tree):return False
+    if not remove_display_guards(tree):return False
     authors = {'Alexander Hamilton','James Madison','John Jay','Abraham Lincoln','Stephen A. Douglas',
                'John Adams','Daniel Leonard','Henry Highland Garnet','Federal Convention of 1787','First Federal Congress'}
     g9_authors = {'James Sullivan','James Winthrop','Elbridge Gerry','Oliver Ellsworth','Maryland Landholder',

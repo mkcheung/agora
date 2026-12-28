@@ -2,7 +2,7 @@
 import ast
 import subprocess
 from pathlib import Path
-from g9_graph_scope import remove_approved_routing_connection
+from g9_graph_scope import remove_approved_routing_connection, remove_display_guards
 
 ROOT=Path(__file__).resolve().parents[1]
 G9_AUTHORS={'James Sullivan','James Winthrop','Elbridge Gerry','Oliver Ellsworth','Maryland Landholder',
@@ -15,6 +15,7 @@ def unchanged_beyond_authors(source):
     old=ast.parse(subprocess.check_output(['git','show','b4bf2f2:philosophy_query.py'],cwd=ROOT,text=True))
     current=ast.parse(source)
     if not remove_approved_routing_connection(current):return False
+    if not remove_display_guards(current):return False
     author=next(n for n in current.body if isinstance(n,ast.Assign) and any(isinstance(t,ast.Name) and t.id=='Author' for t in n.targets))
     additions=[v.value for v in author.value.slice.elts if v.value in G9_AUTHORS]
     if len(additions)!=27 or set(additions)!=G9_AUTHORS:return False

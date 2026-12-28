@@ -252,7 +252,22 @@ Do this first after any big change to Agora, so you find crashes cheaply.
 .venv/bin/python -m integrity quiz --cards c-5dfcfaa442,c-0f68ac47dd
 .venv/bin/python -m integrity quiz --mechanical-only         # code checks only, no judge
 .venv/bin/python -m integrity quiz --strict                  # exits with an error if the grader is not TRUSTED
+.venv/bin/python -m integrity quiz --agora philosophy_query:app   # grade what the app shows (below)
 ```
+
+**Grading what readers actually see.** By default the quiz calls `ask.answer_question`, which skips most of
+the app: classify, document grading, the question rewrite, the web fallback, and the modernize step that rewrites
+the answer readers see. With `--agora philosophy_query:app` the quiz runs the whole app path instead, as the
+API does (through the app's own `agora_service.run_request`), and grades the text the app would show.
+- A denial, a failed citation check, a message from the translate step (a question back, a cost warning, or a
+  failure), a translation, or a question naming no single work counts as **declined**; `info.declined_reason`
+  says which (`deny`, `unverified`, `translate_message`, `translation`, `ambiguous`).
+- Each result's `info` records the kind of text shown (`route`), how many passages the answer was written from
+  (`relevant`: those that survived document grading, plus any web pages), whether a web page was used, whether the shown text was the modernized copy, and the model each graph step names
+  (`node_models`; `modernize` writes the shown text).
+- The passages reported are the ones the answering model was given, after document grading.
+- Answers will differ from a default run (more model calls, the modernized text). The run summary still compares
+  with the previous run of either kind, so compare graph runs with graph runs yourself.
 
 ### If a run is interrupted
 

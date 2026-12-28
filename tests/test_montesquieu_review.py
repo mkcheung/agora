@@ -154,9 +154,11 @@ def _graph_wiring_dumps(current_source):
     baseline = subprocess.check_output(["git", "show", "80b4490:philosophy_query.py"], cwd=ROOT, text=True)
     expected = ast.parse(baseline)
     current = ast.parse(current_source)
-    from g9_graph_scope import remove_approved_routing_connection
+    from g9_graph_scope import remove_approved_routing_connection, remove_display_guards
     if not remove_approved_routing_connection(current):
         return 'Unapproved classifier routing connection',ast.dump(expected)
+    if not remove_display_guards(current):
+        return 'Unapproved display guards',ast.dump(expected)
     # G7's accepted changes (CORPUS_G7_PLAN.md): its eleven authors, and two scope strings.
     g7_authors = {"Frederick Douglass", "Olaudah Equiano", "David Walker", "Thomas Clarkson", "John Milton",
                   "Henry David Thoreau", "Sarah Grimké", "Margaret Fuller", "Harriet Taylor Mill",

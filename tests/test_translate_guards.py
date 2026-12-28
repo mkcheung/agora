@@ -144,6 +144,12 @@ def pq(monkeypatch):
     return module
 
 
+def shown(pq, translation):
+    """The translation as readers see it: labelled unchecked once philosophy_query imports the label."""
+    label = getattr(pq, "label_unchecked_translation", None)
+    return label(translation) if label else translation
+
+
 def run(pq, monkeypatch, docs, question, sections=(), **llm):
     from translation_requests import WorkResolution
 
@@ -272,7 +278,7 @@ def test_actual_source_notes_translated_as_trailing_notes_survive(pq, monkeypatc
     rendered += '\n\nNote: ' + '\n\n'.join(doc.page_content for doc in notes)
     out, fake = run(pq, monkeypatch, docs, f'Translate {book}, Chapter {chapter}',
                     [f'{book}, Chapter {chapter}'], translate_reply=lambda _: rendered)
-    assert fake.translation_calls == 1 and out['translation'] == rendered
+    assert fake.translation_calls == 1 and out['translation'] == shown(pq, rendered)
 
 
 def test_note_free_batch_still_strips_added_commentary_after_note_bearing_batch(pq, monkeypatch):
@@ -285,7 +291,7 @@ def test_note_free_batch_still_strips_added_commentary_after_note_bearing_batch(
         return 'Second paragraph.\n\nTranslator\'s note: I updated the style.'
     out, fake = run(pq, monkeypatch, [first, second, note], 'Translate the whole work', translate_reply=render)
     assert fake.translation_calls == 2
-    assert out['translation'] == 'First paragraph.\n\nNote: A genuine source footnote.\n\nSecond paragraph.'
+    assert out['translation'] == shown(pq, 'First paragraph.\n\nNote: A genuine source footnote.\n\nSecond paragraph.')
 
 
 def test_failed_citations_are_a_service_message_without_modernization(pq, monkeypatch):
