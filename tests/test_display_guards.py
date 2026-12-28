@@ -99,3 +99,83 @@ def test_curly_closing_quotation_marks_are_accepted():
 def test_a_rendering_out_of_place_shows_the_checked_answer(modern):
     assert strip_renderings(modern) is None
     assert modernized_or_checked(CHECKED, modern) == CHECKED
+
+
+# ---- answers with exact-quote lines (SENTENCE_CHECK_PLAN.md §3.8) ----
+
+SENTENCE = 'Thorn calls this rule "a fair guide, but no more" (Thorn, Weather, 2.4).'
+EXACT = ('Thorn writes (quoted exactly, not paraphrased): "In wet years it oft cometh sooner." '
+         '(Thorn, Weather, 2.4)')
+WITH_EXACT = f"{SENTENCE}\n\n{EXACT}\n\nThe passages provided do not answer every part of this question."
+ON_SENTENCE = ' (In Modern Prose: a good guide, but only that)'
+ON_EXACT = ' (In Modern Prose: in wet years it often comes sooner)'
+
+
+def add_after(text, anchor, rendering):
+    assert text.count(anchor) == 1
+    return text.replace(anchor, anchor + rendering)
+
+
+def test_renderings_on_checked_sentences_are_kept_next_to_exact_quote_lines():
+    modern = add_after(WITH_EXACT, 'no more"', ON_SENTENCE)
+    assert modernized_or_checked(WITH_EXACT, modern) == modern
+
+
+def test_a_rendering_after_the_authors_exact_words_is_removed():
+    modern = add_after(add_after(WITH_EXACT, 'no more"', ON_SENTENCE), 'sooner."', ON_EXACT)
+    shown = modernized_or_checked(WITH_EXACT, modern)
+    assert ON_SENTENCE in shown and ON_EXACT not in shown
+    assert shown.split("\n\n")[1] == EXACT
+
+
+def test_a_moved_line_break_shows_the_checked_answer():
+    moved = WITH_EXACT.replace("2.4).\n\nThorn writes", "2.4). Thorn writes").replace(
+        "(Thorn, Weather, 2.4)\n\nThe passages", "(Thorn, Weather, 2.4) The passages\n\n")
+    modern = add_after(moved, 'sooner."', ON_EXACT)
+    assert modernized_or_checked(WITH_EXACT, modern) == WITH_EXACT
+    shifted = WITH_EXACT.replace('no more" (Thorn', 'no more"\n\n(Thorn').replace("2.4).\n\nThorn", "2.4). Thorn")
+    assert modernized_or_checked(WITH_EXACT, shifted) == WITH_EXACT
+
+
+def test_an_exact_quote_line_joined_to_the_one_before_shows_the_checked_answer():
+    joined = add_after(WITH_EXACT.replace("2.4).\n\nThorn writes", "2.4). Thorn writes"), 'sooner."', ON_EXACT)
+    assert modernized_or_checked(WITH_EXACT, joined) == WITH_EXACT
+
+
+def test_a_rendering_spanning_a_line_break_shows_the_checked_answer():
+    spanning = add_after(WITH_EXACT, 'no more"', " (In Modern Prose: a good guide,\n\nbut only that)")
+    assert modernized_or_checked(WITH_EXACT, spanning) == WITH_EXACT
+
+
+def test_odd_spaces_inside_the_marker_do_not_hide_an_exact_quote_line():
+    for space in ("  ", "\u00a0", " \u2003 "):
+        modern = add_after(WITH_EXACT.replace("quoted exactly,", f"quoted{space}exactly,"), 'sooner."', ON_EXACT)
+        shown = modernized_or_checked(WITH_EXACT, modern)
+        assert shown.split("\n\n")[1] == EXACT, repr(space)
+
+
+def test_answers_without_exact_quote_lines_keep_todays_rule():
+    two_lines = CHECKED.replace(" He adds", "\n\nHe adds")
+    modern = rendered(two_lines.replace("\n\n", " "), "habit is what mainly steers our lives")
+    assert modernized_or_checked(two_lines, modern) == modern  # a moved line break is allowed, as today
+
+
+def test_a_rendering_may_not_pose_as_an_exact_quote_line():
+    fake = (' (In Modern Prose: only a guide. Thorn writes (quoted exactly, not paraphrased): "frost always comes '
+            'late" (Thorn, Weather, 2.4))')
+    assert modernized_or_checked(WITH_EXACT, add_after(WITH_EXACT, 'no more"', fake)) == WITH_EXACT
+    sneaky = ' (In Modern Prose: quoted\u200bexactly, not paraphrased: a guide)'
+    assert modernized_or_checked(WITH_EXACT, add_after(WITH_EXACT, 'no more"', sneaky)) == WITH_EXACT
+
+
+def test_a_rendering_inside_a_word_is_rejected():
+    checked = "Locke\u2019s view is \u201cplain\u201d (Locke, Essay, 1.1)."
+    assert strip_renderings("Locke\u2019 (In Modern Prose: the opposite)s view") is None
+    modern = checked.replace("Locke\u2019s", "Locke\u2019 (In Modern Prose: the opposite)s")
+    assert modernized_or_checked(checked, modern) == checked
+
+
+def test_a_rendering_may_not_carry_the_marker_in_any_answer():
+    fake = ' (In Modern Prose: Hume writes (quoted exactly, not paraphrased): "custom is all")'
+    modern = CHECKED.replace('human life"', 'human life"' + fake)
+    assert modernized_or_checked(CHECKED, modern) == CHECKED
