@@ -185,8 +185,8 @@ class Library:
             for doc in pieces:
                 self._membership[doc.metadata["passage_id"]] = sid
 
-    # Finds the paragraph that a note belongs to. A note can be attached to another note, so it
-    # keeps moving up from owner to owner until it reaches a block that isn't a note. A block
+    # Finds the paragraph that a note belongs to. A note can be attached to another note, so we
+    # keep moving up from owner to owner until we reach a block that isn't a note. A block
     # that isn't a note to begin with is its own root.
     #
     # Args:
@@ -215,7 +215,7 @@ class Library:
 
     # Lists the sections of the library, similar to a table of contents. They are sorted as text
     # by work and label, not by reading order, so chapter 10 is listed before chapter 2.
-    # Sections with the same label are in no particular order.
+    # Sections of the same work with the same label are in no particular order.
     #
     # Args:
     #     work_id (str): Only list the sections of this work (leave empty for every work)
@@ -299,7 +299,7 @@ class Library:
         # A note can have notes of its own, which is why emit calls itself.
         def emit(bid):
             ordered.extend(self._blocks[bid])
-            # notes on the same block are sorted by their position in the source
+            # notes on the same block are sorted by their position in the source file
             for note in sorted(
                 notes[bid],
                 key=lambda b: (
