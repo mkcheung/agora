@@ -5,6 +5,7 @@ from langchain_core.tools import tool
 from langgraph.graph import END, START, StateGraph
 from langgraph.graph.message import add_messages
 from langgraph.prebuilt import ToolNode
+from langgraph.prebuilt.tool_node import ToolInvocationError
 
 @tool
 def lookup_practice(topic:str) -> str:
@@ -32,7 +33,10 @@ def build_first_agent(model):
 
     graph = StateGraph(FirstState)
     graph.add_node("model", ask_model)
-    graph.add_node("tools", ToolNode([lookup_practice], handle_tool_errors=(ValueError,)))
+    graph.add_node(
+        "tools",
+        ToolNode([lookup_practice], handle_tool_errors=(ValueError, ToolInvocationError)),
+    )
     graph.add_edge(START, "model")
     graph.add_conditional_edges("model", choose_next, ["tools", END])
     graph.add_edge("tools", "model")
