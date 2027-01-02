@@ -23,7 +23,9 @@ def build_researcher(model, searcher, author=""):
             raise ValueError("Use a question of 1..4000 characters")
         raw = model.with_structured_output(SearchPlan).invoke(
             "Write 1..3 short searches to investigate this question; do not answer it. "
-            + json.dumps({"question": state["question"], "assigned_author": author})
+            + json.dumps(
+                {"question": state["question"], "assigned_author": author}, ensure_ascii=False
+            )
         )
         planned = SearchPlan.model_validate(raw)
         if any(not q.strip() or len(q) > 1500 for q in planned.queries):

@@ -217,6 +217,11 @@ class Library:
     # by work and label, not by reading order, so chapter 10 is listed before chapter 2.
     # Sections of the same work with the same label are in no particular order.
     #
+    # There is one row for each section, not each work, so a work and its author are repeated
+    # on the row of every section it has. The rows are details only (such as the IDs, work,
+    # author and label), never the text; use section_docs for that. Everything is read from
+    # memory, without a request to Pinecone.
+    #
     # Args:
     #     work_id (str): Only list the sections of this work (leave empty for every work)
     #     author (str): Only list the sections by this author (leave empty for every author)
@@ -337,3 +342,156 @@ class Library:
                 raise SourceMismatch("Search result differs from the remote snapshot")
             checked.append(stored.model_copy(deep=True))
         return checked
+
+# Makes the four tools that the model can call to explore the library:
+#
+#   list_library            lists the works
+#   list_reading_sections   lists the sections of a work
+#   preview_section         reads a section, up to three passages at a time
+#   search_corpus           finds the passages closest to a question (made in search.py)
+#
+# Each list gives the model an ID for the next step: a work_id to list the sections of a work,
+# then a section_id to read one of them. Only search_corpus makes requests (to OpenAI and
+# Pinecone). The others read from the library, which is already in memory.
+#
+# Bad input, such as an unknown ID, goes back to the model to correct (see loop.py). The
+# docstring and arguments of each tool are sent to the model to explain it, so changing them
+# changes what the model is told.
+#
+# locked_author is set by our code. It isn't an argument of any tool, so the model can't change
+# it. It is for an agent that must keep to one author: a prompt can ask for that, but this
+# enforces it. Each tool needs it: search_corpus or preview_section without it could return
+# another author's text, and a list tool without it would show works that the other tools
+# won't let the model read.
+# (The author argument of search_corpus is different: it is an optional filter that the model
+# chooses for each search. With a locked_author, naming any other author is an error.)
+#
+# Args:
+#     library (Library): The library that the tools read from
+#     locked_author (str): The only author the tools can show (leave empty for every author)
+#
+# Returns:
+#     list[StructuredTool]: The four tools, ready to be given to build_agent
+def make_library_tools(library, locked_author=""):
+    # make sure the locked author is in the library (the name has to match exactly)
+    authors = {row["author"] for row in library.catalog()}
+    if locked_author and locked_author not in authors:
+        raise ValueError("Unknown assigned author")
+
+    # Lists the works for the model, one page at a time. They are sorted by work_id, not by
+    # title. A title can be listed more than once: The Federalist Papers is there once for each
+    # author, and The Spirit of Laws once for each volume (each volume has its own work_id).
+    #
+    # Args:
+    #     offset (int): How many works to skip, so 20 starts from the 21st
+    #     limit (int): The most works to list, from 1 to 20
+    #
+    # Returns:
+    #     str: JSON text with the corpus version, the works on this page and how many there are
+    #         to list in total
+    @tool
+    def list_library(offset: int = 0, limit: int = 20) -> str:
+        """List indexed works, with pagination. Not an original EPUB contents page."""
+        if offset < 0 or not 1 <= limit <= 20:
+            raise ValueError("Use offset >= 0 and limit=1..20")
+        # the catalog has a row for each section, so use a set to get rid of the repeats
+        works = {
+            (r["work_id"], r["work"], r["author"])
+            for r in library.catalog(author=locked_author)
+        }
+        # sort the works, then turn each one into a dictionary with these fields
+        rows = [dict(zip(("work_id", "work", "author"), w)) for w in sorted(works)]
+        return json.dumps(
+            {
+                "generation": library.generation,
+                # the total tells the model whether there are more pages
+                "total": len(rows),
+                "items": rows[offset : offset + limit],
+            },
+            # keep characters such as é readable, for authors such as Sarah Grimké
+            ensure_ascii=False,
+        )
+
+    # Lists the sections of a work for the model, one page at a time. They come in the same
+    # order as in catalog, so chapter 10 is listed before chapter 2.
+    #
+    # Args:
+    #     work_id (str): The work to list the sections of (leave empty for every work)
+    #     offset (int): How many sections to skip, so 20 starts from the 21st
+    #     limit (int): The most sections to list, from 1 to 20
+    #
+    # Returns:
+    #     str: JSON text with the sections on this page and how many there are in total
+    @tool
+    def list_reading_sections(work_id: str, offset: int = 0, limit: int = 20) -> str:
+        """List stored section groups for an exact work_id; labels are alphabetic."""
+        if offset < 0 or not 1 <= limit <= 20:
+            raise ValueError("Use offset >= 0 and limit=1..20")
+        rows = library.catalog(work_id, locked_author)
+        return json.dumps(
+            {"total": len(rows), "items": rows[offset : offset + limit]}, ensure_ascii=False
+        )
+
+    # Reads part of a section for the model, up to three passages at a time. They are in reading
+    # order, so each paragraph is followed by its notes. To keep reading, the model calls the
+    # tool again with next_offset as the offset.
+    #
+    # Args:
+    #     work_id (str): The work that the section belongs to
+    #     section_id (str): The section to read
+    #     offset (int): How many passages to skip (0 starts from the beginning of the section)
+    #
+    # Returns:
+    #     tuple: JSON text with the passages and next_offset for the model, then the same
+    #         passages as Documents for our own code (see search_corpus in search.py)
+    @tool(response_format="content_and_artifact")
+    def preview_section(work_id: str, section_id: str, offset: int = 0) -> tuple:
+        """Read up to three stored chunks. Partial preview; overlap is preserved."""
+        # the section has to be in this work and, if there is a locked author, by that author
+        rows = library.catalog(work_id, locked_author)
+        if section_id not in {r["section_id"] for r in rows}:
+            raise ValueError("Section is outside this work or author scope")
+        docs = library.section_docs(work_id, section_id)
+        if not 0 <= offset < len(docs):
+            raise ValueError("Offset is outside the stored section")
+        # take the next three passages, or fewer if the section ends first
+        # (offset + 3 is only where the slice stops; offset itself doesn't change)
+        selected = docs[offset : offset + 3]
+        end = offset + len(selected)
+        content = {
+            "coverage": "INDEXED CHUNK PREVIEW; overlap may repeat text",
+            "generation": library.generation,
+            "total_chunks": len(docs),
+            # where to continue from, or None if this is the end of the section
+            "next_offset": end if end < len(docs) else None,
+            # present returns JSON text, so turn it back into a list before adding it here
+            "excerpts": json.loads(present(selected)),
+        }
+        # this makes new JSON text, so characters such as é have to be kept readable again
+        return json.dumps(content, ensure_ascii=False), selected
+
+    from agora_agents.search import make_search_tool
+
+    return [
+        list_library,
+        list_reading_sections,
+        # the library is the searcher here, so each result is compared with the library's copy
+        make_search_tool(library, locked_author),
+        preview_section,
+    ]
+
+# Builds the library from the corpus version set in AGORA_NAMESPACE (see runtime.py). The first
+# call retrieves every passage from Pinecone, which takes hundreds of requests. @cache then
+# keeps the library, so later calls return the same one right away. If you change the corpus
+# version, restart the program, or you will keep getting the old one.
+#
+# Returns:
+#     Library: The library, ready to be given to make_library_tools
+@cache
+def default_library():
+    # imported here, so the rest of this file can be used without loading Pinecone and OpenAI
+    from agora_agents.runtime import default_search
+
+    # the searcher is used to retrieve the corpus now and to run the searches later
+    searcher = default_search()
+    return Library(remote_records(searcher), searcher)

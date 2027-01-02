@@ -39,6 +39,12 @@ Your prose is a draft; applications must validate evidence before publishing it.
 #   tools -> agent           the results go back to the model for another round
 #   tools -> limit -> END    max_rounds was reached, so the run is closed
 #
+# One ToolNode holds all of the tools and uses the name in each request to pick the right one.
+# The model can ask for up to four in one reply (any more ends the run with an exception), and
+# they are all run before it is called again. That counts as one round. Tools in the same round
+# can't use each other's results, so finding a section_id and then reading that section takes
+# at least two rounds, plus one more for the answer.
+#
 # Args:
 #     model: The chat model to use
 #     tools (list): The tools the model can ask for, such as search_corpus
@@ -53,6 +59,8 @@ def build_agent(model, tools, max_rounds=4, checkpointer=None, system=SYSTEM):
         raise ValueError("Choose 1..8 model rounds")
     # tell the model which tools it can ask for
     bound = model.bind_tools(tools)
+    # bind_tools only describes the tools to the model; the ToolNode is what runs them.
+    #
     # bad input goes back to the model to correct: a ValueError raised inside a tool (an empty
     # query or k=9), a missing argument, or one that can't be converted to the right type
     # (k="three"). Any other error inside a tool ends the run with an exception
